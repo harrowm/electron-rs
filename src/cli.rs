@@ -14,6 +14,7 @@ ARGS:
 
 OPTIONS:
     --tape FILE     put a UEF tape (plain or .gz) in the cassette recorder
+    --debug         open all the debugger windows
     -h, --help      show this message
 ";
 
@@ -21,6 +22,7 @@ OPTIONS:
 pub struct Options {
     pub rom_dir: Option<PathBuf>,
     pub tape: Option<PathBuf>,
+    pub debug: bool,
     pub help: bool,
 }
 
@@ -31,6 +33,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "-h" | "--help" => options.help = true,
+            "--debug" => options.debug = true,
             "--tape" => {
                 let file = args.next().ok_or("--tape needs a file name")?;
                 options.tape = Some(PathBuf::from(file));
@@ -61,7 +64,8 @@ mod tests {
 
     #[test]
     fn options_and_a_rom_folder() {
-        let o = parse_str(&["--tape", "game.uef", "my-roms"]).unwrap();
+        let o = parse_str(&["--tape", "game.uef", "--debug", "my-roms"]).unwrap();
+        assert!(o.debug);
         assert_eq!(o.tape, Some(PathBuf::from("game.uef")));
         assert_eq!(o.rom_dir, Some(PathBuf::from("my-roms")));
         assert!(!o.help);

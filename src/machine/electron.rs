@@ -5,6 +5,7 @@ use std::path::Path;
 use m6502::{Cpu, Nmos};
 
 use super::bus::ElectronBus;
+use super::debug::{HistoryEntry, StopReason};
 use super::memory::RomError;
 use super::ula::Ula;
 
@@ -65,7 +66,69 @@ impl Electron {
     /// Run one instruction (or interrupt entry), returning the CPU cycles it
     /// took. The time it took is in `bus.ticks`.
     pub fn step(&mut self) -> u64 {
-        self.cpu.step(&mut self.bus)
+        // The debugger's history and "step out" need to see each step; when
+        // neither is on this costs two flag checks.
+        let (recording, step_out) = (self.bus.debug.recording, self.bus.debug.step_out.is_some());
+        let pc = self.cpu.regs.pc;
+        let mut bytes = [0; 3];
+        if recording || step_out {
+            for (offset, byte) in bytes.iter_mut().enumerate() {
+                *byte = self.bus.peek(pc.wrapping_add(offset as u16));
+            }
+        }
+        if recording {
+            let entry = HistoryEntry {
+                cycle: self.bus.ticks,
+                regs: self.cpu.regs.clone(),
+                bytes,
+                interrupt: false,
+            };
+            self.bus.debug.record(entry);
+        }
+        let cycles = self.cpu.step(&mut self.bus);
+        let interrupted = self.cpu.took_interrupt();
+        if recording && interrupted {
+            self.bus.debug.mark_last_as_interrupt();
+        }
+        if step_out {
+            let pc_now = self.cpu.regs.pc;
+            self.bus
+                .debug
+                .note_step_for_step_out(bytes[0], interrupted, pc_now);
+        }
+        cycles
+    }
+
+    /// Run until at least `ticks` ticks have elapsed, or until a breakpoint
+    /// or watchpoint stops us (the reason is returned).
+    pub fn run_ticks(&mut self, ticks: u64) -> Option<StopReason> {
+        let end = self.bus.ticks + ticks;
+        while self.bus.ticks < end {
+            let pc = self.cpu.regs.pc;
+            // A breakpoint's condition is looked at only if there is one here.
+            let condition_holds = self
+                .bus
+                .debug
+                .conditions
+                .get(&pc)
+                .is_none_or(|condition| condition.holds(&self.cpu.regs, |a| self.bus.peek(a)));
+            if let Some(reason) = self.bus.debug.check_before_instruction(pc, condition_holds) {
+                return Some(reason);
+            }
+            self.step();
+            if let Some(reason) = self.bus.debug.stop.take() {
+                return Some(reason);
+            }
+        }
+        None
+    }
+
+    /// For "step over": if the next instruction is a `JSR`, the address just
+    /// after it (where the subroutine will return to).
+    pub fn step_over_target(&self) -> Option<u16> {
+        const JSR: u8 = 0x20;
+        let pc = self.cpu.regs.pc;
+        (self.bus.peek(pc) == JSR).then_some(pc.wrapping_add(3))
     }
 
     /// Run until the machine clock reaches `ticks` (instructions are not cut

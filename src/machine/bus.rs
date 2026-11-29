@@ -8,6 +8,7 @@
 
 use m6502::Bus;
 
+use super::debug::Debugger;
 use super::keyboard::Keyboard;
 use super::memory::{Memory, Region};
 use super::sound::Sampler;
@@ -26,6 +27,8 @@ pub struct ElectronBus {
     /// Machine time in ticks (2 MHz cycles) since power-on. This, not the
     /// CPU's cycle count, is the clock.
     pub ticks: u64,
+    /// Breakpoints and watchpoints.
+    pub debug: Debugger,
     /// Hold IRQ low from outside (the debugger's button, expansion devices).
     pub external_irq: bool,
     /// A falling edge on NMI is waiting to be seen by the CPU.
@@ -47,6 +50,7 @@ impl ElectronBus {
             tape: Tape::new(),
             sampler: Sampler::new(super::electron::CLOCK_HZ, 44_100.0),
             ticks: 0,
+            debug: Debugger::default(),
             external_irq: false,
             nmi_edge: false,
         }
@@ -71,6 +75,16 @@ impl ElectronBus {
             }
         }
         self.ticks += cost as u64;
+    }
+
+    /// Write to RAM without time passing, for the debugger. Returns false (and
+    /// does nothing) if the address is not RAM.
+    pub fn poke(&mut self, addr: u16, value: u8) -> bool {
+        let is_ram = addr < 0x8000;
+        if is_ram {
+            self.memory.ram[addr as usize] = value;
+        }
+        is_ram
     }
 
     /// The byte at `addr`, with no time passing and no side effects.
@@ -117,12 +131,18 @@ impl Bus for ElectronBus {
     fn read(&mut self, addr: u16) -> u8 {
         let region = Region::of(addr, self.ula.rom_page);
         self.wait_for(region);
+        if self.debug.watching() {
+            self.debug.note_access(addr, false, None, self.ticks);
+        }
         self.fetch(region, addr)
     }
 
     fn write(&mut self, addr: u16, value: u8) {
         let region = Region::of(addr, self.ula.rom_page);
         self.wait_for(region);
+        if self.debug.watching() {
+            self.debug.note_access(addr, true, Some(value), self.ticks);
+        }
         match region {
             Region::Ram => self.memory.ram[addr as usize] = value,
             Region::Sheila => self.ula.write(addr, value),

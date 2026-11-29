@@ -7,11 +7,13 @@ use std::time::Instant;
 use eframe::egui::{self, Key, TextureHandle, TextureOptions, Vec2};
 
 use super::audio::AudioOutput;
+use super::debug::{Command, DebugWindows};
 use super::keymap::KeyMap;
 use super::logic::{self, TickDebt};
 use super::screenshot;
 use crate::cli::Options;
 use crate::machine::Electron;
+use crate::machine::debug_session::DebugSession;
 use crate::machine::electron::CLOCK_HZ;
 use crate::machine::tape::TapeImage;
 use crate::machine::ula::display::{HEIGHT, WIDTH};
@@ -31,7 +33,9 @@ pub struct ElectronApp {
     rom_error: Option<String>,
     keymap: KeyMap,
     texture: Option<TextureHandle>,
-    paused: bool,
+    /// Running or stopped, and why; the debugger's view of the machine.
+    session: DebugSession,
+    debug_windows: DebugWindows,
     speed: f32,
     debt: TickDebt,
     last_update: Option<Instant>,
@@ -71,7 +75,8 @@ impl ElectronApp {
             rom_error,
             keymap: KeyMap::default(),
             texture: None,
-            paused: false,
+            session: DebugSession::default(),
+            debug_windows: DebugWindows::default(),
             speed: 1.0,
             debt: TickDebt::default(),
             last_update: None,
@@ -86,6 +91,16 @@ impl ElectronApp {
         };
         if let Some(tape) = options.tape {
             app.insert_tape_file(&tape);
+        }
+        if options.debug {
+            let windows = &mut app.debug_windows;
+            windows.show_cpu = true;
+            windows.show_disassembly = true;
+            windows.show_memory = true;
+            windows.show_breakpoints = true;
+            windows.show_console = true;
+            windows.show_history = true;
+            windows.show_hardware = true;
         }
         app
     }
@@ -143,7 +158,7 @@ impl ElectronApp {
     }
 
     fn running(&self) -> bool {
-        self.rom_error.is_none() && !self.paused
+        self.rom_error.is_none() && self.session.running
     }
 
     /// Run the Electron for the real time that has passed.
@@ -162,8 +177,12 @@ impl ElectronApp {
         let start_ticks = self.electron.bus.ticks;
         while let Some(slice) = self.debt.next_slice() {
             let before = self.electron.bus.ticks;
-            self.electron.run_until(before + slice);
+            let stopped = self.session.run_ticks(&mut self.electron, slice);
             self.debt.paid(self.electron.bus.ticks - before);
+            if stopped {
+                self.debt.forget(); // a breakpoint: stay stopped
+                break;
+            }
             if Instant::now() >= deadline {
                 self.debt.forget_backlog(); // too slow: do not spiral
                 break;
@@ -288,6 +307,16 @@ impl ElectronApp {
                     ui.close();
                 }
             });
+            ui.menu_button("Debug", |ui| {
+                let windows = &mut self.debug_windows;
+                ui.checkbox(&mut windows.show_cpu, "CPU");
+                ui.checkbox(&mut windows.show_disassembly, "Disassembly");
+                ui.checkbox(&mut windows.show_memory, "Memory");
+                ui.checkbox(&mut windows.show_breakpoints, "Breakpoints");
+                ui.checkbox(&mut windows.show_console, "Command box");
+                ui.checkbox(&mut windows.show_history, "Instruction history");
+                ui.checkbox(&mut windows.show_hardware, "ULA registers");
+            });
             ui.menu_button("Sound", |ui| {
                 ui.checkbox(&mut self.muted, "Mute");
                 ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).text("Volume"));
@@ -306,7 +335,15 @@ impl ElectronApp {
                     self.restart_audio();
                     ui.close();
                 }
-                ui.checkbox(&mut self.paused, "Pause");
+                let (label, command) = if self.session.running {
+                    ("Pause", Command::Pause)
+                } else {
+                    ("Resume", Command::Run)
+                };
+                if ui.button(label).clicked() {
+                    self.session.execute(&mut self.electron, command);
+                    ui.close();
+                }
                 ui.separator();
                 for (value, label) in SPEEDS {
                     ui.radio_value(&mut self.speed, value, label);
@@ -320,8 +357,11 @@ impl ElectronApp {
             let ula = &self.electron.bus.ula;
             ui.label(format!("MODE {}", ula.mode.number()));
             ui.separator();
-            if self.paused {
-                ui.label("paused");
+            if !self.session.running {
+                ui.label(match &self.session.stop_message {
+                    Some(message) => format!("stopped: {message}"),
+                    None => "paused".to_string(),
+                });
             } else {
                 ui.label(format!("{:.0}% of real time", self.achieved * 100.0));
             }
@@ -377,6 +417,13 @@ impl eframe::App for ElectronApp {
         egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui));
         egui::Panel::bottom("status").show(ui, |ui| self.status_bar(ui));
         egui::CentralPanel::default().show(ui, |ui| self.screen(ui));
+        // The debugger's windows, and what the user asked them to do.
+        let commands = self
+            .debug_windows
+            .show(ui.ctx(), &mut self.electron, &mut self.session);
+        for command in commands {
+            self.session.execute(&mut self.electron, command);
+        }
     }
 }
 
@@ -406,7 +453,9 @@ mod tests {
         let Some(mut app) = app() else { return };
         let ctx = egui::Context::default();
         draw(&mut app, &ctx);
-        app.paused = true;
+        app.session.running = false;
+        draw(&mut app, &ctx);
+        app.session.stop_message = Some("Breakpoint at $C000".into());
         draw(&mut app, &ctx);
         let mut broken = ElectronApp::new(PathBuf::from("no/such/folder"), Options::default());
         assert!(broken.rom_error.is_some());
@@ -426,7 +475,7 @@ mod tests {
             ran > 20_000 && ran < 140_000,
             "ran {ran} ticks in about 30 ms"
         );
-        app.paused = true;
+        app.session.running = false;
         let t1 = app.electron.bus.ticks;
         std::thread::sleep(std::time::Duration::from_millis(10));
         app.run_emulation();
@@ -504,5 +553,60 @@ mod tests {
         let reader = decoder.read_info().unwrap();
         assert_eq!((reader.info().width, reader.info().height), (640, 512));
         std::fs::remove_dir_all(dir).ok();
+    }
+}
+
+#[cfg(test)]
+mod debug_tests {
+    use super::*;
+
+    /// Draw the main panels and every debugger window once, headlessly.
+    #[test]
+    fn every_debugger_window_draws_with_the_machine_running_and_stopped() {
+        let roms = PathBuf::from("roms");
+        if !roms.join("os100.rom").exists() {
+            return;
+        }
+        let mut app = ElectronApp::new(roms, Options::default());
+        let ctx = egui::Context::default();
+        let windows = &mut app.debug_windows;
+        windows.show_cpu = true;
+        windows.show_disassembly = true;
+        windows.show_memory = true;
+        windows.show_breakpoints = true;
+        windows.show_console = true;
+        windows.show_history = true;
+        windows.show_hardware = true;
+        for running in [true, false] {
+            app.session.running = running;
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                let commands =
+                    app.debug_windows
+                        .show(ui.ctx(), &mut app.electron, &mut app.session);
+                assert!(commands.is_empty(), "nothing was clicked");
+            });
+            output.textures_delta.clear();
+        }
+    }
+
+    #[test]
+    fn a_breakpoint_stops_the_emulation_and_the_window_says_so() {
+        let roms = PathBuf::from("roms");
+        if !roms.join("os100.rom").exists() {
+            return;
+        }
+        let mut app = ElectronApp::new(roms, Options::default());
+        // A breakpoint where the CPU already is stops it before its first instruction.
+        let pc = app.electron.cpu.regs.pc;
+        app.electron.bus.debug.add_breakpoint(pc);
+        app.run_emulation();
+        std::thread::sleep(std::time::Duration::from_millis(30));
+        app.run_emulation();
+        assert!(!app.session.running, "stopped at the breakpoint");
+        assert!(app.session.stop_message.is_some());
+        let before = app.electron.bus.ticks;
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        app.run_emulation();
+        assert_eq!(app.electron.bus.ticks, before, "and it stays stopped");
     }
 }

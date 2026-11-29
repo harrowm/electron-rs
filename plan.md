@@ -553,3 +553,41 @@ Decisions and findings:
    tape just runs the machine at full speed while the motor runs). Sound could not be listened to; only
    measured.
 6. A scratch file `/tmp/display.rs.orig` and friends are mine only; nothing outside the repo is needed.
+
+## M6: debugger (done)
+
+**Result: atom-rs's debugger now drives the Electron: breakpoints (with conditions), watchpoints, logging
+watches, step / step over / step out / run to, instruction history, the command box, and a window for the ULA.
+Nine integration tests run it against the real OS.** Commit: M6.
+
+* Ported from atom-rs (copied, then adapted; names: `Atom` to `Electron`, cycles to ticks, `crate::cpu` to
+  `m6502`): `machine/debug.rs` (Debugger: breakpoints, watchpoints, traces, history, step-out counter),
+  `condition.rs` (`a==5 && [0200]>2`), `debug_session.rs` (`Command`, `DebugSession`: running or stopped and
+  why), `debug_console.rs` (Atomulator's commands plus `set`, `over`, `out`, `trace`, `history`).
+* `ElectronBus` has `debug: Debugger`; `read`/`write` note watched accesses (after the ULA has held the
+  clock, with the time in ticks), `poke` writes RAM without time. `Electron::step` records history and
+  feeds step-out; `run_ticks` is the debugger-aware run; `step_over_target` finds `JSR`'s return address.
+* UI: `ui/debug/` windows (CPU with editable registers and flags, disassembly following the PC, memory with
+  ROM/RAM/I-O colouring and a poke box, breakpoints, instruction history, command box) and a new
+  **ULA registers** window (`hardware_window.rs`: mode and screen start, the beam, interrupt status and
+  enables, ROM page, counter, comms mode, motor, palette, cassette). `Debug` menu opens them; `--debug`
+  opens them all. Pause/Resume is now the debug session's, and a breakpoint stops the emulation and says why
+  in the status bar.
+* Tests: the ported unit tests (about 120), plus `tests/debugger.rs` against the real OS: stop at `OSWRCH`
+  (`FFEE`), change A while stopped and the OS prints the changed letter; step over a call into the OS;
+  write watches on the screen memory (the OS erases the cursor then draws `Z`: its font rows `7E 06 ... 7E`
+  were seen); single-stepping and the JSR return address on the stack; the NMI and IRQ buttons reach the
+  real handlers; conditional breakpoint `if a==21` skips the first call; step out of an OS routine, and not
+  fooled by an NMI handler's RTI in the middle; history shows how it got to the breakpoint.
+
+Decisions and findings:
+
+1. The Electron has no video-RAM region of its own (the screen is RAM), so the memory window's "video RAM"
+   colour is gone, and `poke` accepts `0000-7FFF` only.
+2. The debugger's "frame" step is 40,000 ticks (20 ms), no longer the 6847's 262 lines of 64 cycles; the test
+   that pinned the 6847's frame length now checks two fields of 312 and 313 lines are 40,000 x 2 ticks.
+3. `OSWRCH` is at `FFEE` on the Electron (it was `FFF4` on the Atom).
+4. A UI timing test depended on the wall clock and failed once under load; it now checks only "ran, and
+   not more than the catch-up limit".
+5. Still not done in the debugger: clicking buttons in the windows is not tested (no UI harness; the same as
+   atom-rs), and breakpoints are not saved between sessions.
