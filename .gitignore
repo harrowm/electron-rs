@@ -1,0 +1,7 @@
+/target
+# External test data (see scripts/fetch_tests.sh)
+/testdata
+
+# cargo-mutants output
+/mutants.out/
+/mutants.out.old/

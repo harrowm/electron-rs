@@ -1,0 +1,144 @@
+# Runs on every push and pull request: formatting, lints, and the whole test
+# suite, including the 6502 CPU test suites and games from the software archive,
+# and a coverage check that no part of the program has less of its code tested
+# than before (see scripts/check_coverage.sh and coverage-floors.txt).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  # A test whose data is missing must FAIL here, not quietly skip, or a green
+  # tick could mean "nothing ran". (See tests/common/mod.rs.)
+  REQUIRE_TEST_DATA: "1"
+
+defaults:
+  run:
+    shell: bash # so a failure inside a pipe (`cargo test | tee`) fails the step
+
+jobs:
+  lint:
+    name: Format and lints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to commit the test-count badge
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Fetch the test data (captures, software)
+        run: ./scripts/fetch_testdata.sh
+
+      - name: Run the tests
+        run: cargo test --no-fail-fast 2>&1 | tee test.log
+
+      - name: Summarise
+        if: always()
+        run: |
+          awk '/^test result/ { passed += $4; failed += $6 }
+               END { printf "### Tests\n\n**%d passed**, %d failed\n", passed, failed }' \
+            test.log >> "$GITHUB_STEP_SUMMARY"
+
+      # Keep badges/tests.svg (shown in the README) in step with the real count.
+      # Only on main, and only when the count changed. A commit made with the
+      # built-in token does not start another run.
+      #
+      # It is cosmetic, so it must never turn a good build red: a push that
+      # fails (GitHub once answered "Internal Server Error") is retried, and if
+      # it still fails the step is allowed to fail (continue-on-error) and the
+      # badge simply catches up on the next run.
+      - name: Update the test-count badge
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          passed=$(awk '/^test result/ { p += $4 } END { print p }' test.log)
+          ./scripts/make_badge.sh "$passed" > badges/tests.svg
+          if git diff --quiet badges/tests.svg; then
+            echo "Badge already says $passed passed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add badges/tests.svg
+          git commit -m "Update test badge ($passed passed) [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            echo "Push attempt $attempt failed; trying again shortly."
+            sleep $((attempt * 5))
+          done
+          echo "::warning::Could not update the test badge; it will catch up on the next run."
+          exit 1
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # to commit the coverage badge
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: coverage
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Fetch the test data (captures, software)
+        run: ./scripts/fetch_testdata.sh
+
+      - name: Run the tests, recording coverage
+        run: cargo llvm-cov --no-report --no-fail-fast
+
+      - name: Check each module against its floor
+        id: floors
+        run: ./scripts/check_coverage.sh | tee coverage.txt
+
+      - name: Summarise
+        if: always()
+        run: |
+          { echo "### Coverage"; echo; echo '```'; cat coverage.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # Like the test-count badge: only on main, only when it changed, and
+      # never able to turn a good build red.
+      - name: Update the coverage badge
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          total=$(awk '/^TOTAL/ { gsub("%", "", $2); printf "%d", $2 }' coverage.txt)
+          ./scripts/make_badge.sh "${total}%" coverage > badges/coverage.svg
+          if git diff --quiet badges/coverage.svg; then
+            echo "Badge already says ${total}%."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add badges/coverage.svg
+          git commit -m "Update coverage badge (${total}%) [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            echo "Push attempt $attempt failed; trying again shortly."
+            sleep $((attempt * 5))
+          done
+          echo "::warning::Could not update the coverage badge; it will catch up on the next run."
+          exit 1

@@ -1,0 +1,358 @@
+# electron-rs: an Acorn Electron emulator in Rust: Plan
+
+A cycle-accurate emulator of the Acorn Electron (1983), built the way `atom-rs` was: all Rust, the CPU
+from the `m6502` crate, every module documented with the hardware it models, and a test suite that
+is part of the design rather than an afterthought.
+
+This plan was written **before any code**. It pulls together what the sources say (section 2), turns
+that into an architecture (sections 3 to 5), a test strategy (section 6) and milestones with gates
+(section 7), and lists what is still unknown or needs a decision (sections 8 and 9).
+
+## 1. Requirements (as understood)
+
+| # | Requirement | Notes |
+|---|-------------|-------|
+| R1 | Acorn Electron emulator in Rust, standard tooling | `cargo fmt`, `clippy -D warnings`, `cargo test`; edition 2024 |
+| R2 | CPU is the `m6502` crate (crates.io, local copy at `/Users/malcolm/m6502`) | NMOS 6502 (`Cpu<Nmos>`). The Electron has a Synertek SY6502A. No CPU code lives here |
+| R3 | Cycle-accurate, including the ULA's contention with the CPU | This is *the* hard part of the Electron (section 4) |
+| R4 | Same patterns as atom-rs: bus-driven clock, chips as small modules, headless-testable logic, debugger, save states, coverage floors, CI | See section 5 for what is reused |
+| R5 | Model the ULA from primary-ish sources, not just from another emulator | Reverse-engineered VHDL and real-hardware captures exist (section 2) |
+| R6 | Real ROMs boot to the BASIC prompt in a headless test, and real software runs | Same bar as atom-rs M3 and `tests/software.rs` |
+| R7 | Readable code: small functions, comments on the *why*, a doc comment per module | |
+
+**Scope for a first release (decided):** the Electron (32K RAM, OS 1.00, BASIC II), keyboard, video
+modes 0-6, sound, cassette (UEF/CSW), debugger, save states, **and the Plus 1 (cartridge slots,
+ADC joystick, printer port) and Plus 3 (WD1770 floppy, ADFS/DFS, SSD/DSD/ADF images) from day one**.
+The Plus 1 and 3 are designed in from M2 (address map, I/O decode, ROM slots), not bolted on after.
+**Later, optional:** Master RAM Board, turbo board, sideways RAM, ElkSD/MMFS, CSS sound.
+
+## 2. Sources, and what each one is good for
+
+I read these (clones and downloads are in this session's scratchpad, not in the repo).
+
+| Source | What it gives us | Trust |
+|---|---|---|
+| **atom-rs** (`/Users/malcolm/atom-rs`) | Architecture, test patterns, debugger, WD1770, tape, UI shell, CI, coverage floors | Ours; battle-tested |
+| **m6502** (`/Users/malcolm/m6502`) | The CPU. One `Bus::read`/`write` per cycle; `read_opcode` (SYNC), `rdy`/`stalled`, `irq_asserted`, `take_nmi_edge`; `serde`; passes SingleStepTests, Dormann, Clark | Ours; validated |
+| **hoglet67/ElectronFpga** `src/common/ElectronULA.vhd` (1,593 lines; GPL-3.0) | A cycle-level model of the whole ULA, by David Banks, reverse-engineered and checked against real machines: clock-enable/contention logic, line and frame counters, IRQ positions, screen address generator, palette, tape serialiser, sound divider | **Best single source**; TomHarte/CLK's `Video.cpp` says it is a transcription of it (via the JamSoft ULA) |
+| **hoglet67/ElectronFpga** `timings/` | **Real-hardware logic-analyser captures** of csync, IRQ and blue from a Ferranti ULA and a Synertek ULA, modes 4 and 6, plus `analyze.c`. 8 raw `.bin` files (4 MB each) and their logs | **Ground truth** for frame and IRQ timing |
+| **hoglet67/ElectronFpga** `roms/` | `os100.rom`, `Basic2.rom`, `mmfs_swram.rom`, a blank ROM | Where the ROMs come from (we commit them; see section 9) |
+| **stardot/elkulator** (Sarah Walker's emulator) | The famous one. `ula.c` (1,108 lines): registers, palette, per-8-pixel video loop, `waitforramsync()` contention; `mem.c`: the complete memory map including Plus 1 (`FC70` ADC, `FC72` status, `FC60-6F` serial) and Plus 3 (`FCC0-C7`), JIM paging; `1770.c`; keyboard matrix; MRB and turbo | Widely used, "runs all games AFAIK"; **simplified in places** (e.g. no 1 MHz stretch for I/O) |
+| **Thomas Harte's ElectrEm notes** (mdfs.net, `Techinfo.htm`) | Register-by-register behaviour: the screen-start-address-0 quirk, FE05 paging rule, keyboard-address OR-ing, mode 7 behaves as mode 4, tape shift direction, Plus 3 at FCC4-7 | Self-described "not gospel", but corroborated by the VHDL |
+| **Boddie ULA notes** (`The Acorn Electron ULA.txt`, from `hg.boddie.org.uk/ULA`, read via the huininga.nl mirror) | Prose on contention, RAM access pattern (RAS/CAS at 16 MHz), video timing arithmetic (1024 sixteen-MHz ticks per 64 us line), keyboard/ROM paging | Good explanations; the "enhancement" half is speculation to skip |
+| **MAME** `src/mame/acorn/electron_ula.cpp` (BSD-3) | A second, independent, simpler ULA model; notes that the Issue 4 ULA returns OS ROM data on unmapped ULA reads where Issue 6 returns `FE` | Cross-check |
+| **TomHarte/CLK** `Machines/Acorn/Electron` (MIT) | `Video.cpp` is explicitly a transcription of the VHDL into sequential code, which is exactly the shape we need; `run_for_access()` is a neat contention hook (`run_until_ram_slot`, `run_until_io_slot`) | Cross-check, and a model for structure |
+| **Acorn Advanced User Guide (AUG)** and **Service Manual** | The official documents. Ch. 13-15 cover the hardware | Not read directly in this session (only quoted by the sources above): **to do** in M1 (links: `rigpix.com/vcomp/acorn_electron_advanced_manual.pdf`, `acorn.chriswhy.co.uk/docs/Acorn/Manuals/Acorn_ElectronSM.pdf`, stardot AUG Issue 3 thread `t=23193`) |
+| **tom-seddon/electron_os_disassembly** | Commented OS 1.00 source, for debugging against | Reference |
+| **Atomulator** (hoglet67) | Already our reference for the Atom; its 1770 code descends from Elkulator's | Reused via atom-rs |
+
+Not found: any public cycle-exact *test ROM* suite for the Electron (searched; nothing). That is why
+section 6 leans on **co-simulating the VHDL** and **the real-hardware captures** instead.
+
+## 3. What is different from the Atom (and why the architecture changes)
+
+| | Atom (atom-rs) | Electron |
+|---|---|---|
+| Clock | 1 MHz, constant | CPU runs at **2 MHz or 1 MHz or is stopped**, decided access by access by the ULA |
+| Video | 6847, 64 cycles per line, 262 lines (NTSC) | **ULA**, 128 two-MHz ticks per 64 us line, **312/313 lines** (625-line interlaced pair), PAL only, 50 Hz |
+| Video RAM | Separate region at `8000`, snow only an approximation | **Main RAM is the video RAM**: the ULA reads screen bytes from the same 32K the CPU uses, so the CPU *must* be held off |
+| Chips | 8255, 6522, 6847, 8271 as separate chips | One ULA does video, sound, tape, keyboard scan, ROM paging, interrupts. Only the CPU, RAM and ROMs are separate |
+| Memory | RAM + ROMs + chip pages | 32K RAM (4 x 4164-class DRAM, 4 bits x 2 cycles), OS ROM at `C000`, 16 sideways ROM slots paged by `FE05`, I/O pages FRED/JIM/SHEILA (`FC/FD/FE`) |
+| Keyboard | 8255 matrix | Matrix read **through the address bus** (the low address bits select rows) while ROM slot 8 or 9 is paged in |
+| Interrupts | 6522 timers, 6847 FS | Five ULA sources (display end, 50 Hz RTC, tx empty, rx full, high tone) on one status/enable register |
+| Colour | 6847 fixed palette | 16 logical colours through an 8-register palette to 8 RGB colours |
+| Expansion | AtoMMC, RAMROM, SID, 8271/1770 | Plus 1 (cartridges, ADC, printer), Plus 3 (1770), and many third-party boards |
+
+The consequence is the one design decision that matters most: **the machine's time base is not the
+CPU's cycle count**. In atom-rs `Bus::read` ticks the other chips by exactly one cycle. Here the
+ULA decides how long each access takes, so `Bus::read` must advance machine time by a variable
+number of ticks, and `cpu.cycles` stops being the clock.
+
+## 4. The timing model (the core of the project)
+
+### 4.1 Time base
+
+* **One tick = one cycle of the 2 MHz clock (500 ns) = 8 ULA pixel clocks (16 MHz).**
+* One scanline = **128 ticks** (64 us). A field is 312 or 313 lines (alternating, so the pair is the
+  625-line frame; average field = 40,000 ticks = exactly 50 Hz). Confirmed by the real captures:
+  `frame length: 640000 (625 lines)` in 16 MHz units.
+* Counters in the ULA advance **one tick at a time**, drawing 8 pixels per tick (as Elkulator does).
+  This is coarser than the VHDL (which steps the 16 MHz clock) but not observable from the CPU,
+  because mode, palette and screen-address writes can only land on a CPU cycle boundary, which is a
+  2 MHz tick. **Spike to confirm** (M1): compare against the VHDL at tick granularity.
+* The machine owns a `ticks: u64` clock. `1 MHz phase = ticks & 1`.
+
+### 4.2 Access cost: the "clock stretch" function
+
+Every `Bus::read` and `Bus::write` calls one pure function and then advances the machine by the
+result:
+
+```rust
+/// How many 2 MHz ticks the CPU's access takes, given what is being accessed
+/// and what the ULA is doing right now.
+fn access_cost(kind: AccessKind, ula: &UlaPhase) -> u32
+```
+
+with `AccessKind` = `Rom` (OS, paged ROM and its sideways RAM), `Ram` (below `8000`), `Io`
+(`FC00-FEFF`, and the keyboard when paged). Rules, from the VHDL (`clk_gen1`, turbo "01" mode),
+Elkulator (`waitforramsync`) and ElectrEm:
+
+1. **ROM**: always a full 2 MHz cycle: **1 tick**, never delayed.
+2. **RAM**: the access can only complete on a **1 MHz boundary** (the ULA interleaves its own RAM
+   fetches). So it costs 1 or 2 ticks depending on `ticks & 1`: on average 1.5. (Boddie: "the CPU
+   will only ever be able to access RAM via the ULA at 1 MHz".)
+3. **RAM during active display in modes 0-3** (80 bytes per line): the ULA needs *every* RAM slot, so
+   the CPU is **stopped until the display window ends**. The window is 640 pixels = **80 of the 128
+   ticks** per line ("the middle 5/8ths", ElectrEm; `h_active = 640`, VHDL). Modes 4-6 (40 bytes per
+   line) get a free slot every other tick, so rule 2 alone applies. This is the `contention <= not
+   mode_40` line in the VHDL.
+4. **I/O** (`FC00-FEFF`) and the keyboard region: **1 MHz** access (VHDL `io_access`, `LimitIOSpeed`).
+   Note the sources disagree: the AUG (as quoted by ElectrEm) says the ULA registers are 2 MHz,
+   Elkulator does not stretch I/O at all, the VHDL stretches it to 1 MHz. See 8.1; the model takes
+   this as a setting (`IoSpeed`) so a test can pin whichever the real hardware proves.
+5. No contention outside the active lines (vertical blanking, borders) beyond rule 2.
+6. Turbo boards and the Master RAM Board shadow-RAM change these rules for part of the map. Leave a
+   seam for it (a `Region -> AccessKind` table in `memory.rs`), implement later.
+
+`access_cost` is a pure function of `(kind, tick-in-line, line-is-active, mode_40, ticks parity)`,
+which makes it table-testable exactly the way atom-rs tests the 6522 timers.
+
+### 4.3 How it plugs into m6502
+
+```
+ElectronBus (impl m6502::Bus)
+  read(addr):   cost = access_cost(...); self.advance(cost); self.fetch(addr)
+  write(addr,v): cost = access_cost(...); self.advance(cost); self.store(addr, v)
+  read_opcode(addr)  // SYNC: debugger trace, fast-tape hook
+  irq_asserted()  -> ula.irq_line()          // level, polled between instructions
+  take_nmi_edge() -> external NMI (Plus 3 / expansion)
+```
+
+`advance(n)` steps the ULA `n` ticks: video counters, display fetch, the 50 Hz and display
+interrupts, the sound divider, the tape serialiser, and the 1770 (at its own ratio). The wait is
+done **inside** `read`/`write`; we do *not* use m6502's `rdy`/`stalled` for it. Reason: on a real
+Electron the ULA stops the CPU's *clock*, so the stretched cycle is one CPU cycle that took longer,
+not extra cycles. Using `rdy` would make `cpu.cycles` count stall time (it does on a 6510/Atari,
+where RDY is a real pin). Keep `rdy` for later, for DMA-style expansions.
+
+The CPU is interrupted only between instructions (m6502's contract), which matches the VHDL's
+once-per-instruction IRQ sampling closely enough; M1 tests the edge cases (IRQ asserted during a
+stretched cycle, CLI/SEI delay) with the real OS's interrupt handler.
+
+### 4.4 Video, interrupts and the register file
+
+Everything below comes from the VHDL, cross-checked against the captures.
+
+* **Registers** (SHEILA `FE00-FEFF`, decoded on the low nibble; the top nibble is ignored):
+  `FE00` ISR (read) / IER (write); `FE02/03` screen start (bits 14..6, 64-byte resolution);
+  `FE04` tape shift register; `FE05` interrupt clear + ROM paging; `FE06` counter (sound/tape
+  divider); `FE07` misc (bits 1-2 comms mode: 00 tape in, 01 sound, 10 tape out; bits 3-5 display
+  mode; bit 6 motor; bit 7 caps LED); `FE08-FE0F` palette. Reads of write-only registers return the
+  byte underneath (ROM or open bus; Issue 4 and Issue 6 ULAs differ here, a `UlaRevision` setting).
+* **Modes** (display mode in `FE07` bits 3-5): 0 (640x256, 2 colours, 80 B/line, `3000`), 1 (320x256,
+  4), 2 (160x256, 16), 3 (80-col text, 25 rows of 10 lines, `4000`), 4 (320x256, 2, `5800`), 5
+  (160x256, 4), 6 (40-col text, `6000`); **mode 7 selects mode 4** (the OS fakes teletext in software).
+  Mode changes take effect at the next scanline.
+* **Screen address generator**: latched from `FE02/03` at the start of the frame (writes mid-frame
+  apply next frame); address 0 is replaced by the mode's minimum (`3000/4000/5800/6000`); the counter
+  wraps back to that minimum (ElectrEm quirk, to verify against the VHDL); text modes count 10 lines
+  per character row, graphics 8.
+* **Interrupts** (from the captures, both ULA revisions agree to within 62.5 ns):
+  * **RTC**: line **99** (0-based, first picture line = 0), 50 Hz.
+  * **Display end**: line **256** in graphics modes, **250** in text modes (3 and 6), on the hsync.
+  * VSync has no interrupt (ElectrEm: "VSYNC is not signalled in any way").
+  * Power-on bit (ISR bit 1) is set at reset and cleared by the first ISR read; IRQ clear is via
+    `FE05` bits 4-6.
+* **Palette**: `FE08-FE0F` hold inverted bit-fields for 16 logical colours; the VHDL's lookup table
+  (the 16 `when "0000"..."1111"` arms) and Elkulator's `writeula` agree and become a table-driven
+  test (every register value x every logical colour).
+* **Frame output**: 640x256 picture plus the border and blanking, drawn **tick by tick** so mid-frame
+  palette or mode changes work (raster effects are common in Electron games).
+* **Sound**: one-bit square wave, frequency 1 MHz / (16 x (S+1)) from `FE06`, on/off by comms mode;
+  counter values 0 and 1 are inaudible and act as a DC speaker toggle (games sample with it).
+* **Tape**: 1200 baud, start bit + 8 data bits + stop bit; `0` is one cycle of 1200 Hz, `1` is two
+  cycles of 2400 Hz. FE04 shifts bit 7 towards bit 0 on input (ElectrEm: opposite to the AUG).
+  Quirk worth a test: entering tape-out mode fires the Rx-full interrupt (Southern Belle depends on it).
+
+## 5. Architecture
+
+A single Cargo crate (library plus binary), like atom-rs. There is **no `cpu` module**: the CPU is
+`m6502`. Layout:
+
+```
+electron-rs/
+├── Cargo.toml                 # m6502 = { version = "0.1", features = ["serde"] }, eframe, cpal, ...
+├── plan.md  README.md  LICENSE
+├── coverage-floors.txt  rustfmt.toml (max_width = 100)  badges/
+├── scripts/                   # fetch_tests.sh, check_coverage.sh, make_badge.sh, make_games.sh
+├── roms/                      # OS 1.00, BASIC II, Plus 1, ADFS, DFS (committed; see section 9)
+├── testdata/                  # git-ignored: captures, golden VHDL traces, software, disks
+├── .github/workflows/         # ci.yml (lint, test, coverage), release.yml
+├── src/
+│   ├── main.rs  lib.rs  cli.rs
+│   ├── machine/
+│   │   ├── electron.rs        # `Electron` (CPU + bus), `Machine` kinds, run_frame
+│   │   ├── bus.rs             # `ElectronBus`: impl m6502::Bus; the access-cost hook
+│   │   ├── timing.rs          # `access_cost`, tick/line/frame constants (pure, no state)
+│   │   ├── memory.rs          # RAM, ROM slots, address decode (`Region`), sideways RAM
+│   │   ├── ula/
+│   │   │   ├── mod.rs         # the register file + `Ula::tick()`
+│   │   │   ├── video.rs       # h/v counters, field alternation, sync and IRQ positions
+│   │   │   ├── display.rs     # address generator and 8-pixel-per-tick pixel output
+│   │   │   ├── palette.rs     # FE08-FE0F decode, colour table
+│   │   │   ├── interrupts.rs  # ISR/IER/clear, RTC, display end, power-on bit
+│   │   │   ├── sound.rs       # counter divider + `Sampler` (from atom-rs)
+│   │   │   └── tape_io.rs     # FE04 shift register, 1200 baud, motor, comms mode
+│   │   ├── keyboard.rs        # 14x4 matrix, address-bus decode (OR of selected rows)
+│   │   ├── framebuffer.rs     # palette-indexed picture, border, blanking, PNG/RGBA
+│   │   ├── tape/              # uef.rs csw.rs (ported), catalogue, fast-tape hook
+│   │   ├── disk.rs  fdc1770.rs  adfs.rs   # ported 1770; SSD/DSD/ADF images
+│   │   ├── plus1.rs           # cartridge slots, ADC at FC70, printer, FC72 status
+│   │   ├── debug.rs  debug_session.rs  debug_console.rs  condition.rs   # ported
+│   │   ├── snapshot.rs  typist.rs  autoplay.rs                           # ported / adapted
+│   └── ui/                    # eframe app, cpal audio, keymap, settings, screenshot, help (ported)
+└── tests/                     # see section 6
+```
+
+### Reused from atom-rs (copy, then adapt)
+
+| atom-rs | Reuse | Change |
+|---|---|---|
+| `machine/debug*.rs`, `condition.rs` | Breakpoints, watchpoints, conditions, history, step over/out, console, `DebugSession` | Per-instruction stepping stays. Add ULA state window |
+| `machine/fdc1770.rs`, `disk.rs` | The WD1770 (already derived from Elkulator's) and disk images | Plus 3 register map `FCC0-C7`, interrupt wiring (the 1770's IRQ is *not* connected on a Plus 3), ADFS/DFS ROMs |
+| `machine/tape.rs`, `csw.rs` | UEF/CSW chunk decoding, catalogue, recorder | **1200 baud / 2400 Hz** rather than 300 baud; same container formats |
+| `machine/snapshot.rs` | Gzipped-JSON save states with a version number | New fields; ULA registers and counters |
+| `machine/typist.rs`, `autoplay.rs` | Scripted keys by frame count, press-play detection | Different prompt strings |
+| `machine/sound.rs` | Box-average sampler | One-bit speaker only |
+| `ui/*` | eframe shell, cpal audio with DC blocker, key-map table, settings JSON, screenshot, help | Display is 640x256 with border; PAL 50 Hz pacing |
+| `scripts/`, CI, coverage floors, badges, `tests/common` | Whole pattern | Rename |
+| `tests/robustness.rs` | Fuzz every parser | New parsers |
+
+**Decision for 8.4:** copy now, extract a shared `acorn-common` crate later once both emulators have
+stabilised. A shared crate on day one would slow the first month for no benefit.
+
+### Things deliberately not carried over
+
+PAL/NTSC `Standard` (the Electron is PAL only), the 6847, 8255, 6522, 8271, AtoMMC, SDDOS, RAMROM,
+SID and the software-archive downloader (there is an Electron equivalent in the stardot "Stairway to
+Hell" archive; park it as a possible later feature).
+
+## 6. Test strategy
+
+atom-rs's best habit: **independent oracles, not the author's own idea of the hardware**. The CPU
+gets SingleStepTests and Dormann; the video chip gets datasheet figures; software gets real games.
+The Electron equivalents:
+
+| Layer | Oracle | What it proves | Where |
+|---|---|---|---|
+| CPU | `m6502`'s own suites | Nothing to re-test. We test only the **bus contract**: one access per cycle, SYNC for opcode fetch, IRQ/NMI polling | `tests/cpu_bus.rs` |
+| Timing function | Table tests from the VHDL clock-enable logic and Elkulator's `waitforramsync` | `access_cost` for every (kind x phase x mode x line position); the 80-of-128 window; average 1.5 for RAM | `src/machine/timing.rs` unit tests |
+| **Frame and IRQ timing** | **Real-hardware captures** (`timings/` in ElectronFpga: Ferranti and Synertek ULAs, modes 4 and 6) | Field length 312/313 lines, RTC at line 99, display IRQ at 256 (graphics) / 250 (text), both revisions within one 16 MHz tick. A test script converts the captures with the logic of `analyze.c` and compares | `tests/hardware_timing.rs` (data in `testdata/`) |
+| **ULA, cycle for cycle** | **Co-simulation of `ElectronULA.vhd` under GHDL** (`ghdl` is already installed in `~/oss-cad-suite/bin`; not yet tried on this design) | A bus trace (addresses, R/W, data) with random mode, palette and screen-start writes is run through both the VHDL and our `Ula`; compare `cpu_clken` pattern, IRQ, vsync/hsync and RGB per tick. This is the Electron's SingleStepTests | `tests/vhdl_cosim.rs` + `scripts/gen_ula_traces.sh`; **M1 spike decides feasibility** (the entity pulls in `RAM_32K_DualPort`; Xilinx/Altera clock muxes are generics) |
+| Registers | AUG and ElectrEm tables | Every documented bit of FE00-FE0F; known quirks (start address 0, FE05 paging rule 8-11, mode 7 = mode 4, power-on bit, tape-out Rx-full) | `tests/ula_registers.rs` |
+| Pixels | Golden images per mode | Each of modes 0-6 pixel by pixel from a RAM image, palette, mid-frame mode/palette change, hardware scroll, border | `tests/video_modes.rs` |
+| Keyboard | AUG matrix | Every key reads back at the right row/bit; multiple selected rows OR together | `tests/keyboard.rs` |
+| Boot | **Real ROMs** | Reset to the BASIC banner; a typed `PRINT 6*7` appears on screen; `*TAPE`, `MODE n` | `tests/boot.rs` with a `screen_text()` helper that reads mode 3/6 cells using the OS font (the Electron has no text-RAM to peek at, unlike the Atom's video RAM) |
+| Interrupts and tape | Real OS save/load | `SAVE` then wipe then `LOAD` round trip through the ULA's FE04 serialiser (as atom-rs did with its tape) | `tests/tape.rs` |
+| Software | Real games from the archive | Starting titles, e.g. a mode-1 game with raster effects, a game that switches speed-sensitive code, Elite, Repton; screenshots compared by coarse hash and "not blank" | `tests/software.rs` (data downloaded by `scripts/`; `REQUIRE_TEST_DATA=1` in CI) |
+| Debugger, snapshot | Behavioural | Same suites as atom-rs; a restored machine runs identically (**including the ULA's phase**) | `tests/debugger.rs`, `snapshot.rs` |
+| Robustness | Damaged and random input | UEF, CSW, SSD/DSD/ADF, snapshots, command box and conditions never panic (`FUZZ_SCALE`) | `tests/robustness.rs` |
+| Mutation | `cargo mutants --in-place` over `ula/` and `timing.rs` | Tests really bite; found survivors in atom-rs's parsers | manual, recorded in this plan |
+
+Process, as in atom-rs: tests that need data call `skipped()` unless `REQUIRE_TEST_DATA` is set (CI sets it);
+coverage is measured with `cargo llvm-cov`, per-module floors live in `coverage-floors.txt` and only go
+up (`scripts/check_coverage.sh --raise`); test-count and coverage badges are committed by CI; `cargo
+test` is optimised (`[profile.test] opt-level = 3`).
+
+## 7. Milestones
+
+Each ends with `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` clean.
+
+| M | Deliverable | Gate |
+|---|---|---|
+| **M0 Setup** | `cargo init`, deps (m6502 from crates.io), `rustfmt.toml`, scripts, CI skeleton, licence, ROMs fetched, `tests/common` | CI green on an empty crate |
+| **M1 Timing spike** (read the AUG and Service Manual here) | `timing.rs`, the line/frame/field counters, RTC and display interrupts; a headless bus running the real OS to its first VBL-wait; the capture test; **try GHDL co-sim** and write down whether it works | IRQ positions match both real captures; decide GHDL go/no-go; `IoSpeed` question (8.1) answered or parameterised |
+| **M2 Headless Electron** | `memory.rs` (with the Plus 1/3 I/O decode and ROM slots 12-15 stubbed in), ULA registers and interrupts, keyboard matrix, ROM paging; real OS + BASIC boot to the prompt; `screen_text()` | `tests/boot.rs`: banner and a computed `PRINT` |
+| **M3 Video** | All modes 0-6, palette, border/blanking, mid-frame changes, hardware scroll, `Framebuffer` | Golden images for every mode; (if go) VHDL co-sim of the pixel stream |
+| **M4 Front end** | eframe window, 50 Hz paced run loop (2 MHz average), keymap, pause/reset/speed, menus | Smoke test; window verified by hand |
+| **M5 Sound and tape** | cpal output, speaker toggling, UEF/CSW, FE04 serialiser, motor, catalogue window, fast-tape via `read_opcode` | `SAVE`/`LOAD` round trip; real tape from the archive loads |
+| **M6 Debugger** | Port atom-rs windows and console; add a ULA window (registers, counters, palette) | Same debugger tests as atom-rs; breakpoint inside the OS |
+| **M7 Plus 1 and Plus 3** (address map and ROM slots already in place from M2) | Cartridge slots, ADC, printer, `FC72`; 1770 at `FCC4-C7`, drive control `FCC0`, ADFS and DFS, SSD/DSD/ADF | `*CAT`/`*LOAD`/`*SAVE` on both; joystick game reads the ADC |
+| **M8 Polish** | Save states, settings, screenshot, help/about, keymap window, CLI start-up options | Parity with atom-rs's polish list |
+| **M9 Releases** | Release workflow for six targets, README with screenshots | Download and run on each OS |
+| **Later** | Turbo board, MRB, sideways RAM, ElkSD/MMFS, CSS sound, joystick interfaces, MODE 7 expansion | |
+
+Order rationale: M1 comes before any UI because nothing else in the project is as likely to turn out
+to be wrong, and every later test depends on it.
+
+## 8. Risks and open questions
+
+1. **Does the CPU clock stretch I/O, and by how much?** The AUG (via ElectrEm) says the ULA registers
+   are accessed at 2 MHz; Elkulator does not stretch them; the VHDL makes `FC00-FEFF` and the keyboard
+   1 MHz. This changes the cycle count of every I/O access and so every timing-sensitive game. Approach:
+   `IoSpeed` setting, resolved by the GHDL co-sim and, if possible, by real-machine measurements from the
+   stardot "Electron memory contention" thread (found referenced by the Boddie notes; not yet read).
+2. **Granularity.** 2 MHz ticks (8 pixels) are assumed enough. If the VHDL co-sim shows a difference
+   at 16 MHz that software can observe, drop to 16 MHz ticks, at an 8x cost in the video loop.
+3. **NMI and the ULA.** The AUG says `FE05` bit 7 must be set after an NMI to restore normal ULA
+   memory access. Neither the VHDL (the `NMI_n` port is unused), Elkulator, nor CLK (`// TODO: NMI`)
+   models any such behaviour. Probably a no-op for emulation; confirm and document.
+4. **Two ULA revisions.** Ferranti and Synertek parts differ slightly (captures differ by one 16 MHz
+   tick; unmapped-read behaviour differs between Issue 4 and 6). Default to one, offer a setting only if
+   a real game needs it.
+5. **Interlace.** The real signal alternates 312/313 lines; the display will be shown progressive. The
+   field parity can still affect the RTC IRQ's tick position; the captures show it (`line 99` at
+   101360 vs 421360 sixteen-MHz units: 320,000 apart, i.e. exactly one field).
+6. **Video performance.** Drawing 8 pixels per tick at 2 M ticks per second must not regress the
+   run speed; atom-rs's bench harness (`examples/bench`) comes along. Budget: at least 20x real time.
+7. **`m6502` limits.** No half-cycle (PHI1/PHI2) model and `cpu.cycles` is not the clock. Both are fine
+   here. If a test needs mid-cycle accuracy we will raise it upstream, not work around it locally.
+8. **Test data availability.** The VHDL sim, the captures and the games must be fetchable by script
+   (like `fetch_tests.sh`); `testdata/` stays out of git.
+
+## 9. Decisions
+
+Settled:
+
+1. **Licence: GPL-3.0-or-later** (the best ULA reference, ElectronFpga, is GPL-3.0). Check Elkulator's
+   `COPYING` before copying any of its code; MAME (BSD-3) and CLK (MIT) are compatible.
+2. **ROMs are committed in `roms/`**, as in atom-rs: they are old Acorn ROMs, and `os100.rom` and
+   `Basic2.rom` come unchanged from the ElectronFpga repository, which has distributed them for years.
+   The README gets a "The ROMs" section like atom-rs's: the files are not covered by the project
+   licence and are not the author's work, are copyright Acorn Computers (and the other authors of
+   the Plus 1, ADFS and DFS ROMs), are copied unchanged from a named repository, are there because
+   the emulator cannot start without them, and **anyone who holds the rights and objects can open an
+   issue and the file will be removed**. Record each ROM's source repository and SHA-256 in that section.
+3. **Scope:** Plus 1 and Plus 3 are in the first release (section 1).
+4. **Shared code:** copy and adapt from atom-rs now; extract an `acorn-common` crate later.
+5. **Name and repo:** `electron-rs`, GitHub repo of the same name.
+6. **GHDL co-simulation:** yes, attempted in M1; committed traces keep ordinary CI free of GHDL.
+
+Still open: the questions in section 8 (I/O speed above all), which M1 is designed to answer.
+
+## 10. Next step
+
+Start M0 and M1 together: create the crate, then build `timing.rs` and the video counters against the
+real captures and the VHDL before any other chip, because everything else depends on them.
+
+---
+
+# Progress log and decisions
+
+Written as the work is done, newest last. Each phase is one commit.
+
+## M0: setup (done)
+
+* Crate `electron-rs` 0.1.0, edition 2024, GPL-3.0-or-later (`LICENSE` is the FSF text). Same
+  `rustfmt.toml`, `.gitignore`, test profile (`opt-level = 3`) and dev profile as atom-rs. Dependencies
+  are added when first needed (only `m6502` and `serde` now), so early builds stay fast.
+* **Branch is `main`**; CI triggers on `main` (atom-rs used `master`).
+* ROMs: `roms/os100.rom` and `roms/basic2.rom`, unchanged from ElectronFpga, with `roms/SHA256SUMS`,
+  `scripts/fetch_roms.sh` to re-check them, and the README ROM notice (decision 2 of section 9).
+  Sanity test in `tests/roms.rs`. The Plus 1, ADFS and DFS ROMs are not here yet (M7).
+* Scripts copied from atom-rs: `check_coverage.sh`, `make_badge.sh`. New: `fetch_testdata.sh`
+  (downloads the real-hardware capture logs only; the 4 MB `.bin` files are not needed because the logs
+  are `analyze.c`'s own output).
+* CI (`.github/workflows/ci.yml`): lint, test, coverage jobs as in atom-rs. The sound-library install
+  step is removed until the UI needs it. `coverage-floors.txt` is created when there is code to cover.
+* `tests/common/mod.rs`: `skipped()` and `testdata()` with the `REQUIRE_TEST_DATA` rule.

@@ -1,0 +1,23 @@
+[package]
+name = "electron-rs"
+version = "0.1.0"
+edition = "2024"
+description = "A cycle-accurate Acorn Electron emulator (learning project)"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+m6502 = { version = "0.1", features = ["serde"] }
+serde = { version = "1.0.229", features = ["derive"] }
+
+
+
+# Tests run millions of cycles; optimise them so a plain `cargo test` is fast.
+[profile.test]
+opt-level = 3
+
+# Emulators need speed even in debug builds.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
