@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Regenerates tests/golden/ula_clken.{script,log}.gz: the reference timing of the
+# real ULA design, from a VHDL simulation. Needs GHDL; ordinary `cargo test`
+# does not (it reads the committed files).
+#
+#   GHDL=/path/to/ghdl [GHDL_PREFIX=/path/to/lib/ghdl] [GHDL1=/path/to/ghdl1-llvm] \
+#       ./scripts/gen_ula_traces.sh
+#
+# The ULA design is hoglet67/ElectronFpga (GPL-3.0), downloaded into testdata/vhdl.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${GHDL:?set GHDL to the ghdl executable}"
+dir=testdata/vhdl
+mkdir -p "$dir"
+base=https://raw.githubusercontent.com/hoglet67/ElectronFpga/master/src/common
+fetch() { [ -s "$dir/$(basename "$1")" ] || curl -fsSL "$base/$1" -o "$dir/$(basename "$1")"; }
+for f in ElectronULA.vhd RAM/RAM_32K_DualPort.vhd RAM/RAM_20K_DualPort.vhd MC6522/m6522.vhd \
+         mode7/mc6845.vhd mode7/saa5050.vhd mode7/saa5050_rom_dual_port.vhd \
+         mode7/saa5050_rom_dual_port_uninitialized.vhd mist_scandoubler.vhd; do fetch "$f"; done
+cp scripts/vhdl/tb.vhd "$dir/tb.vhd"
+# An FPGA starts every register at 0; a simulator starts them undefined ('U'),
+# and the video counters never recover. Give the design's signals initial
+# values (in a copy, leaving the download untouched).
+python3 -I - "$dir/ElectronULA.vhd" "$dir/ElectronULA_init.vhd" <<'PY'
+import re, sys
+src = open(sys.argv[1]).read()
+src = re.sub(r"^(\s*signal [\w, ]+:\s*std_logic_vector\([^)]*\));", r"\1 := (others => '0');", src, flags=re.M)
+src = re.sub(r"^(\s*signal [\w, ]+:\s*std_logic);", r"\1 := '0';", src, flags=re.M)
+src = re.sub(r"(signal palette\s*: palette_type);", r"\1 := (others => (others => '0'));", src)
+open(sys.argv[2], "w").write(src)
+PY
+python3 -I scripts/vhdl/gen_script.py tests/golden/ula_clken.script
+opts=(--std=08 -frelaxed --ieee=synopsys)
+[ -n "${GHDL1:-}" ] && opts=("--GHDL1=$GHDL1" "${opts[@]}")
+( cd "$dir" &&
+  for f in RAM_32K_DualPort RAM_20K_DualPort m6522 mc6845 saa5050_rom_dual_port \
+           saa5050_rom_dual_port_uninitialized saa5050 mist_scandoubler ElectronULA_init tb; do
+    "$GHDL" -a "${opts[@]}" "$f.vhd"
+  done
+  "$GHDL" -e "${opts[@]}" tb
+  "$GHDL" -r "${opts[@]}" tb -gscript_name=../../tests/golden/ula_clken.script \
+      -glog_name=../../tests/golden/ula_clken.log --max-stack-alloc=0 --ieee-asserts=disable )
+wc -l tests/golden/ula_clken.script tests/golden/ula_clken.log
+# Committed compressed (the tests decompress them).
+gzip -9 -n -f tests/golden/ula_clken.script tests/golden/ula_clken.log
+ls -l tests/golden

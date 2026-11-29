@@ -356,3 +356,56 @@ Written as the work is done, newest last. Each phase is one commit.
 * CI (`.github/workflows/ci.yml`): lint, test, coverage jobs as in atom-rs. The sound-library install
   step is removed until the UI needs it. `coverage-floors.txt` is created when there is code to cover.
 * `tests/common/mod.rs`: `skipped()` and `testdata()` with the `REQUIRE_TEST_DATA` rule.
+
+## M1: timing spike (done)
+
+**Result: the timing model matches both the real hardware and the VHDL design, and the GHDL
+co-simulation works.** Gate met except "run the real OS to its first VBL-wait", which moves to M2
+(it needs the memory map). Commit: M1.
+
+What exists:
+
+* `machine/timing.rs`: `access_cost(kind, start_tick, contended)`. Rules, as derived from the VHDL:
+  ROM = 1 tick; RAM and I/O = 2 ticks when the cycle starts on a 1 MHz boundary (even tick), 3 when it
+  does not; RAM is additionally held while the ULA reads the screen in modes 0-3, until tick 82 of the
+  line (the check happens once per 1 MHz cycle, on odd ticks 1 to 79 are held, 81 passes).
+  *Correction to section 4.2 of this plan:* RAM costs 2 or 3 ticks, not 1 or 2: the access completes
+  on the 1 MHz boundary, so a 2 MHz cycle is lost only when the access starts off the boundary.
+* `machine/ula/video.rs`: `Raster` (tick, line, field, row_line), `DisplayMode`, `RasterEvents` (RTC,
+  display end, new line, new field), `Raster::contended`/`contended_after`.
+* `machine/ula/interrupts.rs`: the five sources, status/enable/clear semantics, power-on bit.
+* **`tests/hardware_timing.rs`** (real captures, Ferranti and Synertek ULAs, modes 4 and 6): the gaps
+  between RTC and display-end interrupts match to within 8 sixteenth-microseconds (one tick), which
+  is tight enough to tell tick 96 from tick 98 (verified by mutation).
+* **`tests/vhdl_cosim.rs`** (the Electron's SingleStepTests): 114,007 scripted bus accesses through all
+  seven modes, over whole fields in modes 0-3; every completion time equals the VHDL's, cycle for
+  cycle. Mutating the display window (80 to 78 ticks), the blank character-row lines, the text-mode
+  picture height, or the field alternation each makes it fail. Goldens are committed gzipped
+  (`tests/golden/ula_clken.{script,log}.gz`, 1 MB); `scripts/gen_ula_traces.sh` regenerates them with
+  GHDL; ordinary test runs and CI need no GHDL.
+
+Decisions and findings:
+
+1. **GHDL on this Mac**: the `oss-cad-suite` `ghdl` binary refuses to start (macOS 27 dyld rejects its
+   duplicate `LC_RPATH`). Worked around without touching the install: a private copy of `libexec/ghdl`
+   with the extra rpaths removed and re-signed, run with `--GHDL1=` and `GHDL_PREFIX=`; the other files
+   are symlinked. `gen_ula_traces.sh` takes `GHDL`, `GHDL1` and `GHDL_PREFIX`. (Not needed unless the
+   goldens are regenerated.)
+2. The ULA VHDL has no power-on initial values (an FPGA starts at 0, a simulator at 'U'). The
+   script patches a *copy* to add them. The VHDL needs `--ieee=synopsys` and `-frelaxed`.
+3. **Display end IRQ is at tick 98 of line 255 (graphics) / 249 (text)**, not the VHDL's hsync start
+   (96): the real captures show it ~15 sixteenths of a microsecond (1.9 ticks) later than RTC-relative
+   VHDL timing predicts, both ULA revisions agreeing. The VHDL models internal events, the capture
+   measures the IRQ pin. We follow the hardware. (The VHDL-based co-sim covers CPU clock timing, not
+   IRQ timing, so the two oracles do not conflict.)
+4. **Interlace is modelled as the real machine does it**: field 0 = 312 lines, field 1 = 313; RTC at
+   line 99 tick 0 (field 0) or tick 64 (field 1) so it is exactly 40,000 ticks apart (50.000 Hz); display
+   end alternates 39,936 / 40,064 ticks apart.
+5. **`IoSpeed` (open question 8.1) resolved for now in favour of the VHDL**: I/O (`FC00-FEFF`) and
+   keyboard accesses are 1 MHz. The co-sim proves our model equals the VHDL, not that the VHDL equals a
+   real Electron; the author documents it as "match original Electron". If a game or the OS later shows
+   otherwise, `AccessKind::Io` is the one place to change. Not made configurable (no evidence yet).
+6. **Granularity (8.2) resolved**: 2 MHz ticks are enough for CPU-visible timing (the co-sim compares at
+   16 MHz resolution and agrees exactly). Video pixel output is still to be checked in M3.
+7. The co-sim start-up offset (first access starts at tick 2) is a testbench artefact, documented in the test.
+8. Not done in M1 (moved): the IRQ line itself against the VHDL (the captures cover it); the real OS run.
