@@ -1,4 +1,11 @@
 //! The Electron: a 6502 wired to the ULA, RAM and ROMs.
 
+pub mod bus;
+pub mod electron;
+pub mod keyboard;
+pub mod memory;
+pub mod screen;
 pub mod timing;
 pub mod ula;
+
+pub use electron::Electron;

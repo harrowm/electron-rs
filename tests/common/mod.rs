@@ -31,3 +31,45 @@ pub fn testdata(relative: &str) -> Option<PathBuf> {
         None
     }
 }
+
+use electron_rs::machine::Electron;
+use electron_rs::machine::keyboard::{find_key, key_for_char};
+
+/// An Electron that has booted for `frames` frames (50 a second), or `None`
+/// if the ROMs are missing.
+pub fn booted_electron(frames: u32) -> Option<Electron> {
+    if !Path::new(ROM_DIR).join("os100.rom").exists() {
+        skipped(format!("no ROMs in {ROM_DIR}/"));
+        return None;
+    }
+    let mut electron = Electron::new();
+    electron.load_roms(Path::new(ROM_DIR)).expect("ROMs load");
+    for _ in 0..frames {
+        electron.run_frame();
+    }
+    Some(electron)
+}
+
+/// Hold a key down for a few frames, then release it, like a (fast) typist.
+pub fn tap(electron: &mut Electron, key: &str, shift: bool) {
+    let pos = find_key(key).expect("key exists");
+    let shift_pos = find_key("SHIFT").unwrap();
+    electron.bus.keyboard.set_key(shift_pos, shift);
+    electron.bus.keyboard.set_key(pos, true);
+    for _ in 0..4 {
+        electron.run_frame();
+    }
+    electron.bus.keyboard.set_key(pos, false);
+    electron.bus.keyboard.set_key(shift_pos, false);
+    for _ in 0..4 {
+        electron.run_frame();
+    }
+}
+
+/// Type a line of text (use `\n` for RETURN).
+pub fn type_text(electron: &mut Electron, text: &str) {
+    for c in text.chars() {
+        let (key, shift) = key_for_char(c).unwrap_or_else(|| panic!("cannot type {c:?}"));
+        tap(electron, key, shift);
+    }
+}

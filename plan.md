@@ -409,3 +409,47 @@ Decisions and findings:
    16 MHz resolution and agrees exactly). Video pixel output is still to be checked in M3.
 7. The co-sim start-up offset (first access starts at tick 2) is a testbench artefact, documented in the test.
 8. Not done in M1 (moved): the IRQ line itself against the VHDL (the captures cover it); the real OS run.
+
+## M2: headless Electron (done)
+
+**Result: the real OS 1.00 and BASIC II boot on our ULA, bus and `m6502`, first time, and run typed
+commands and programs.** Commit: M2.
+
+* `machine/memory.rs`: RAM, OS ROM, 16 paged ROM slots, `RomPage` (the `FE05` rule that slots 8 to 11
+  ignore a write with bit 3 clear), `Region::of(addr, page)`, and each region's `AccessKind`. Slots 8 and 9
+  are the keyboard; 10 and 11 are the one BASIC ROM; the FC/FD/FE pages are `Fred`/`Jim`/`Sheila`.
+* `machine/keyboard.rs`: the 14x4 matrix read through the address bus (OR of the selected lines, high
+  nibble 0), key names, `key_for_char`. Layout from Elkulator, cross-checked with ElectrEm's table.
+* `machine/ula/mod.rs`: all of `FE00-FE0F` (enable/status, screen start, data shift, interrupt clear plus
+  paging, counter, `FE07` mode/motor/caps/comms, palette), `Ula::tick`, `UlaRevision`.
+* `machine/bus.rs`: `ElectronBus` implements `m6502::Bus`. Every read and write calls `access_cost`,
+  advances the ULA by that many ticks, then does the access. `ticks` is the machine clock; `cpu.cycles`
+  is not. IRQ is the ULA (or an external line); NMI is an edge flag.
+* `machine/electron.rs`: `Electron { cpu, bus }`, `power_on`, `reset` (BREAK: RAM kept), `step`,
+  `run_until`, `run_frame` (40,000 ticks).
+* `machine/screen.rs`: `screen_text()` decodes the bitmap of text modes 3 and 6 with the OS ROM's own
+  font (96 glyphs at `C000`, found by inspection), including the ULA's address wrap.
+* Tests: `tests/boot.rs` (banner, exact prompt screen, `PRINT 6*7` = 42, a FOR loop program,
+  `MODE 3`/`MODE 1` reach the ULA); `tests/cpu_bus.rs` (ROM code runs at exactly 2 MHz, RAM code at 1
+  MHz, reset, RTC interrupt 50 times a second in 100 frames, display-end and RTC separately cleared,
+  BREAK vs power-on, NMI edge) using hand-assembled "OS" images; unit tests everywhere.
+  `examples/dump_screen.rs` prints the screen of a booted machine.
+
+Decisions and findings:
+
+1. **Reads of write-only ULA registers** (`FE01-3`, `5-F` bar `0` and `4`): `0xFE` by default
+   (`UlaRevision::Issue6`, as MAME documents); `Issue4` returns the OS ROM byte. Both exist, default Issue 6.
+2. **Unused FRED/JIM space and empty ROM slots read as the high byte of the address** ("open bus", as in
+   Elkulator and atom-rs). A guess for real hardware, harmless for software that does not probe.
+3. **Power-on RAM is all zeros.** atom-rs found that a reference emulator's start-up state is part of
+   the contract of old ROMs. Elkulator's `resetmem` zeroes too. Revisit if a program needs random RAM.
+4. **BREAK resets the ULA registers but not the beam or the power-on flag**; power-on resets everything.
+5. **The start-up mode is 6** (set by the OS soon after, but also by the ULA's default).
+6. **The banner has one glyph we show as `?`** (a character the OS draws itself after "Acorn Electron";
+   bytes `18 3C 3C 7E 7E 00 7E 3C`). It is what the OS produced, not a defect. The prompt cursor is the
+   OS's underline (`_`).
+7. Typing: a key is held 4 frames and released for 4 (the OS scans on the 50 Hz interrupts); BASIC prints
+   numbers right-aligned in 10 columns, so tests compare trimmed lines.
+8. The M1 gate item "run the real OS to its first VBL-wait" is superseded by the whole boot working.
+9. Coverage floors were reset to per-module values (the M1 placeholder floor of 98% for all of `src/`
+   was only right for a three-file crate). They go up from here.

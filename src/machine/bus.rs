@@ -1,0 +1,262 @@
+//! The CPU's view of the Electron: every access is timed by the ULA.
+//!
+//! [`ElectronBus`] implements the CPU's [`Bus`] trait. On each access it
+//! asks [`access_cost`] how long the ULA holds the CPU's clock, advances the
+//! rest of the machine by that many ticks, and then does the access. So the
+//! CPU drives the clock, and everything stays in lock-step, as in atom-rs, but
+//! the time an access takes is decided by the ULA and not fixed at one cycle.
+
+use m6502::Bus;
+
+use super::keyboard::Keyboard;
+use super::memory::{Memory, Region};
+use super::timing::access_cost;
+use super::ula::Ula;
+
+pub struct ElectronBus {
+    pub memory: Memory,
+    pub ula: Ula,
+    pub keyboard: Keyboard,
+    /// Machine time in ticks (2 MHz cycles) since power-on. This, not the
+    /// CPU's cycle count, is the clock.
+    pub ticks: u64,
+    /// Hold IRQ low from outside (the debugger's button, expansion devices).
+    pub external_irq: bool,
+    /// A falling edge on NMI is waiting to be seen by the CPU.
+    pub nmi_edge: bool,
+}
+
+impl Default for ElectronBus {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ElectronBus {
+    pub fn new() -> Self {
+        ElectronBus {
+            memory: Memory::new(),
+            ula: Ula::power_on(),
+            keyboard: Keyboard::default(),
+            ticks: 0,
+            external_irq: false,
+            nmi_edge: false,
+        }
+    }
+
+    /// Hold the CPU's clock as the ULA does for an access to `region`, and
+    /// advance the machine by that long.
+    fn wait_for(&mut self, region: Region) {
+        let start = self.ticks;
+        let mode = self.ula.mode;
+        let raster = self.ula.raster;
+        let cost = access_cost(region.access_kind(), start, |at| {
+            raster.contended_after(at - start, mode)
+        });
+        for _ in 0..cost {
+            self.ula.tick();
+        }
+        self.ticks += cost as u64;
+    }
+
+    /// The byte at `addr`, with no time passing and no side effects.
+    pub fn peek(&self, addr: u16) -> u8 {
+        match Region::of(addr, self.ula.rom_page) {
+            Region::Ram => self.memory.ram[addr as usize],
+            Region::Keyboard => self.keyboard.read(addr),
+            region @ (Region::Os | Region::PagedRom(_)) => {
+                self.memory.read_rom(region, addr).unwrap_or(open_bus(addr))
+            }
+            Region::Sheila => match addr & 0xF {
+                0 => self.ula.interrupts.peek_status(),
+                4 => self.ula.data_shift,
+                _ => open_bus(addr),
+            },
+            Region::Fred | Region::Jim => open_bus(addr),
+        }
+    }
+
+    fn fetch(&mut self, region: Region, addr: u16) -> u8 {
+        match region {
+            Region::Ram => self.memory.ram[addr as usize],
+            Region::Keyboard => self.keyboard.read(addr),
+            Region::Os | Region::PagedRom(_) => {
+                self.memory.read_rom(region, addr).unwrap_or(open_bus(addr))
+            }
+            Region::Sheila => {
+                let os = self.memory.os_byte(addr);
+                self.ula.read(addr, os)
+            }
+            Region::Fred | Region::Jim => open_bus(addr),
+        }
+    }
+}
+
+/// What a read from nowhere returns. The real bus floats; the high byte of
+/// the address is what Elkulator returns, and what was last on the bus is
+/// often the operand's high byte.
+pub fn open_bus(addr: u16) -> u8 {
+    (addr >> 8) as u8
+}
+
+impl Bus for ElectronBus {
+    fn read(&mut self, addr: u16) -> u8 {
+        let region = Region::of(addr, self.ula.rom_page);
+        self.wait_for(region);
+        self.fetch(region, addr)
+    }
+
+    fn write(&mut self, addr: u16, value: u8) {
+        let region = Region::of(addr, self.ula.rom_page);
+        self.wait_for(region);
+        match region {
+            Region::Ram => self.memory.ram[addr as usize] = value,
+            Region::Sheila => self.ula.write(addr, value),
+            _ => {} // ROM, keyboard and unused expansion space ignore writes
+        }
+    }
+
+    fn irq_asserted(&mut self) -> bool {
+        self.ula.irq() || self.external_irq
+    }
+
+    fn take_nmi_edge(&mut self) -> bool {
+        std::mem::take(&mut self.nmi_edge)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::machine::memory::ROM_SIZE;
+
+    fn bus() -> ElectronBus {
+        let mut bus = ElectronBus::new();
+        let mut os = [0u8; ROM_SIZE];
+        os[0] = 0xAA; // C000
+        bus.memory.load_os(&os).unwrap();
+        bus.memory.load_rom(10, &[0x55; ROM_SIZE]).unwrap();
+        bus.ula.write(0xFE05, 0x0A);
+        bus
+    }
+
+    #[test]
+    fn ram_round_trip() {
+        let mut b = bus();
+        b.write(0x1234, 0x99);
+        assert_eq!(b.read(0x1234), 0x99);
+        assert_eq!(b.peek(0x1234), 0x99);
+    }
+
+    #[test]
+    fn rom_reads_and_ignored_writes() {
+        let mut b = bus();
+        assert_eq!(b.read(0xC000), 0xAA);
+        assert_eq!(b.read(0x8000), 0x55, "BASIC in slot 10");
+        b.write(0xC000, 0x11);
+        b.write(0x8000, 0x11);
+        assert_eq!(b.read(0xC000), 0xAA);
+        assert_eq!(b.read(0x8000), 0x55);
+    }
+
+    #[test]
+    fn empty_rom_slot_reads_open_bus() {
+        let mut b = bus();
+        b.ula.write(0xFE05, 0x0C); // out of BASIC's protected slot first
+        b.ula.write(0xFE05, 0x04); // slot 4, nothing fitted
+        assert_eq!(b.read(0x9ABC), 0x9A);
+    }
+
+    #[test]
+    fn keyboard_is_read_through_slot_8() {
+        let mut b = bus();
+        b.keyboard.set_key((12, 2), true); // A
+        b.ula.write(0xFE05, 0x08);
+        assert_eq!(b.read(0x8000), 0x04);
+        assert_eq!(b.read(0xBFFF), 0);
+        b.ula.write(0xFE05, 0x0A);
+        assert_eq!(b.read(0x8000), 0x55, "BASIC again");
+    }
+
+    #[test]
+    fn ula_registers_through_the_bus() {
+        let mut b = bus();
+        b.write(0xFE07, 0b0011_0010);
+        assert_eq!(b.ula.mode.number(), 6);
+        assert_eq!(b.read(0xFE00) & 0x80, 0x80);
+        assert_eq!(b.read(0xFE02), 0xFE, "unreadable on an Issue 6 ULA");
+    }
+
+    #[test]
+    fn unused_expansion_space_reads_open_bus() {
+        let mut b = bus();
+        assert_eq!(b.read(0xFC40), 0xFC);
+        assert_eq!(b.read(0xFD10), 0xFD);
+    }
+
+    #[test]
+    fn time_passes_as_the_ula_dictates() {
+        let mut b = bus();
+        // Mode 6 (40 columns): no screen contention. ROM = 1 tick.
+        assert_eq!(b.ticks, 0);
+        b.read(0xC000);
+        assert_eq!(b.ticks, 1);
+        b.read(0x1000); // RAM from an odd tick: 3
+        assert_eq!(b.ticks, 4);
+        b.read(0x1000); // RAM from an even tick: 2
+        assert_eq!(b.ticks, 6);
+        b.read(0xFE00); // I/O: 2
+        assert_eq!(b.ticks, 8);
+    }
+
+    #[test]
+    fn ram_waits_for_the_screen_in_an_80_column_mode() {
+        let mut b = bus();
+        b.write(0xFE07, 0); // mode 0
+        let before = b.ticks;
+        assert_eq!(b.raster_tick(), before as u32 % 128);
+        // Run to the start of a line, then read RAM.
+        while b.ula.raster.tick != 0 {
+            b.read(0xC000);
+        }
+        let start = b.ticks;
+        b.read(0x1000);
+        assert_eq!(b.ticks - start, 82, "held until the display window ends");
+    }
+
+    #[test]
+    fn the_beam_moves_with_time() {
+        let mut b = bus();
+        for _ in 0..200 {
+            b.read(0xC000);
+        }
+        assert_eq!(b.ula.raster.tick + b.ula.raster.line * 128, 200);
+    }
+
+    #[test]
+    fn irq_comes_from_the_ula_or_outside() {
+        let mut b = bus();
+        assert!(!b.irq_asserted());
+        b.external_irq = true;
+        assert!(b.irq_asserted());
+        b.external_irq = false;
+        b.ula.write(0xFE00, 0x08);
+        b.ula.interrupts.raise(crate::machine::ula::interrupts::RTC);
+        assert!(b.irq_asserted());
+    }
+
+    #[test]
+    fn nmi_edge_is_seen_once() {
+        let mut b = bus();
+        assert!(!b.take_nmi_edge());
+        b.nmi_edge = true;
+        assert!(b.take_nmi_edge());
+        assert!(!b.take_nmi_edge());
+    }
+
+    impl ElectronBus {
+        fn raster_tick(&self) -> u32 {
+            (self.ticks % 128) as u32
+        }
+    }
+}
