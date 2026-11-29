@@ -49,7 +49,7 @@ pub fn access_cost(
     }
     // The 1 MHz cycle that ends this access is checked in its second tick:
     // the one after the start if we start on a boundary, two after if not.
-    let mut check = if start_tick % 2 == 0 {
+    let mut check = if start_tick.is_multiple_of(2) {
         start_tick + 1
     } else {
         start_tick + 2
