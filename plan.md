@@ -654,3 +654,53 @@ Findings and decisions (several were found by disassembling the ROMs with `examp
    `Memory::load_rom`, but there is no menu item yet), banked cartridges (Mega Games Cartridge), RS423, JIM
    paged RAM, ADFS formatting (needs `*FORM` and the write-track command: atom-rs's chip clears the track only),
    saving disc changes automatically (use Disc > Save disc image).
+
+## M8: polish (done)
+
+* **Save states** (`machine/snapshot.rs`): gzipped JSON of the CPU, RAM, ULA (registers, beam, the cassette
+  engine), keyboard, Plus 1, and the Plus 3's discs and control register. Not saved: ROMs, breakpoints, the
+  picture (redrawn from the next field), the tape deck, the 1770's internal state (it starts idle). Loading fits
+  or removes the Plus 1 and Plus 3 to match, checks the needed ROMs exist *before* changing anything, and
+  refuses a bad file, a newer version, or missing ROMs leaving the machine untouched. File menu (Save/Load
+  state...) and F6 / F7 quick save and load. `tests/snapshot.rs`: a restored machine runs identically to the
+  original (same RAM, registers, clock, ULA state and screen after typing and running more), the picture is
+  redrawn the same, a snapshot with a Plus 1, a Plus 3 and a disc with a saved file loads into a bare Electron
+  and the file is there (`LOAD`, `RUN`), and the other way round; size under 120 KB.
+* **Settings** (`ui/settings.rs`, from atom-rs): `~/.config/electron-rs/settings.json` (Plus 1, Plus 3,
+  volume, mute, fast tape, keyboard joystick, speed); missing settings take their defaults; the command line
+  wins; the file is written only when something changes (and never in tests: `ElectronApp::new` does not persist,
+  `with_settings(.., persist = true)` does). The GUI was run and wrote no file until something changed.
+* **Help and About** (`ui/help_window.rs`, F1); the special keys and every menu are tested to be mentioned.
+* A race fixed: a screenshot test changed the process's working directory, breaking other tests that ran
+  at the same time (found when a snapshot test could not see `roms/`). Screenshots now take a folder.
+* Not done: a key-mapping window (the map is fixed in `ui/keymap.rs`), `--run TEXT` auto-typing, a cartridge
+  menu.
+
+## M9: releases (done as far as it can be here)
+
+* `.github/workflows/release.yml` (from atom-rs): pushing a tag `v*` builds Linux x86_64 and arm64 (on Ubuntu
+  22.04, glibc 2.35), macOS arm64 and x86_64, Windows x86_64 and arm64; tests the ones that can run what they
+  built; smoke-tests the program (`--help` prints `USAGE:` and `electron-rs [OPTIONS]`; a bad option exits 2);
+  packages each with `roms/`, the README and the licence; adds `SHA256SUMS.txt` and creates the release.
+  `.github/release-notes.md` is the download table. **Not run: there is no GitHub remote and I did not push or
+  tag anything.** `tests/binary.rs` runs the same smoke test locally against the built binary.
+* README rewritten: what it is, what is checked against what, build and run, the test table, limitations, the
+  licence and ROM notice. Screenshots in `docs/` (`boot.png`, `colours.png` mode 2, `graphics.png` mode 1) made
+  by `examples/screenshot.rs`, and looked at.
+* Badges (`badges/tests.svg`, `coverage.svg`) are set to today's numbers; CI updates them on `main`.
+
+## Where this leaves things
+
+All nine milestones are done and committed, with the exceptions listed above. What has *not* been done and
+needs a human:
+
+1. **Create the GitHub repository and push** (there is no remote). CI and the release workflow are untried.
+2. **Listen to it and watch the window.** Sound and the egui window were measured and smoke-tested only.
+3. **The DFS ROM** (M7 finding 5) does not read discs; probably a status bit or the control register's unknown
+   bits. A trace against Elkulator would settle it.
+4. **Play real software.** There is no game archive for the Electron in the tests (the first piece of real
+   software beyond the OS and BASIC is Acorn's Welcome disc, read but not run). Raster-effect games are the test of
+   the video timing at sub-tick level.
+5. Decisions I made on your behalf, to review: the licence header (GPL-3.0-or-later) and the ROM sources
+   (section 9 of this plan and the README); the default of Plus 1 on and Plus 3 off; ADC semantics copied from
+   Elkulator; sound pitch following the VHDL.

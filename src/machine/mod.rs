@@ -12,6 +12,7 @@ pub mod fdc1770;
 pub mod keyboard;
 pub mod memory;
 pub mod screen;
+pub mod snapshot;
 pub mod sound;
 pub mod tape;
 pub mod timing;

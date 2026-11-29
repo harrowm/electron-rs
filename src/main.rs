@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use electron_rs::cli;
 use electron_rs::ui::app::ElectronApp;
+use electron_rs::ui::settings::Settings;
 
 /// Where the ROMs are if none were named: `roms/` here, or beside the program.
 fn default_rom_dir() -> PathBuf {
@@ -40,6 +41,13 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Acorn Electron",
         native_options,
-        Box::new(move |_cc| Ok(Box::new(ElectronApp::new(rom_dir, options)))),
+        Box::new(move |_cc| {
+            let (settings, problem) = Settings::load();
+            let mut app = ElectronApp::with_settings(rom_dir, options, settings, true);
+            if let Some(problem) = problem {
+                app.set_status(problem);
+            }
+            Ok(Box::new(app))
+        }),
     )
 }

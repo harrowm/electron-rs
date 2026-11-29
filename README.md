@@ -4,22 +4,94 @@
 ![Coverage](badges/coverage.svg)
 ![Rust 2024](https://img.shields.io/badge/rust-2024%20edition-orange.svg)
 
+<p align="center">
+  <img src="docs/graphics.png" alt="MODE 1 graphics drawn by BASIC" width="480">
+  <img src="docs/colours.png" alt="MODE 2 colours" width="480"><br>
+  <em>BASIC drawing in MODE 1 (left) and printing in MODE 2's 16 colours (right), on the emulated Electron.</em>
+</p>
+
 A cycle-accurate emulator of the Acorn Electron (1983), written in Rust. The
 CPU is the [`m6502`](https://crates.io/crates/m6502) crate; the ULA (video,
 sound, tape, memory contention, interrupts), memory, keyboard, Plus 1 and
 Plus 3 are modelled here. It is the sister project of
-[atom-rs](https://github.com/harrowm/atom-rs) and follows the same patterns.
+[atom-rs](https://github.com/harrowm/atom-rs) and follows the same patterns:
+all Rust, every chip a small documented module, and tests that compare against
+independent oracles rather than the author's own idea of the hardware.
 
-**Status:** under construction. See [`plan.md`](plan.md) for the design, the
-sources, the milestones and the decision log.
+* **The ULA is checked against the real design.** hoglet67's
+  [ElectronULA.vhd](https://github.com/hoglet67/ElectronFpga) (a
+  reverse-engineered model of the real chip) is simulated with GHDL, and our
+  model must agree with it: when the CPU's clock is held for every one of
+  114,007 scripted bus accesses in all seven modes, and what is drawn on every
+  scanline over about 10,000 lines (all modes, awkward screen start addresses,
+  random palettes). Interrupt and frame timing are also compared with
+  logic-analyser captures of two real Electrons (Ferranti and Synertek ULAs).
+* **The Electron's contention is modelled.** The ULA stops the CPU's clock
+  to share RAM: ROM at 2 MHz, RAM and I/O at 1 MHz, and in modes 0 to 3 RAM is
+  held until the line's picture is over.
+* **Machine:** 32K RAM, OS 1.00, BBC BASIC II, all modes 0 to 6 drawn tick by
+  tick (so mid-frame changes work), the keyboard read through the address
+  bus, palette, sound, 1200 baud cassette in and out (UEF files).
+* **Expansions:** the Plus 1 (analogue joysticks, printer port, its ROM) and the
+  Plus 3 (WD1770 disc controller with two drives, ADFS; `.adf` `.adl` `.ssd`
+  `.dsd` images).
+* **Front end:** an [egui/eframe](https://github.com/emilk/egui) window; sound
+  through cpal; a debugger made of separate windows (CPU, disassembly, memory,
+  breakpoints with conditions, watchpoints, instruction history, a command box,
+  and the ULA's registers); save states; remembered settings; screenshots.
 
-## Build and test
+See [`plan.md`](plan.md) for the design, the sources it drew on, the
+milestones and a log of every decision and finding.
+
+## Build and run
+
+You need Rust (stable). The ROMs are in `roms/`, so there is nothing to fetch.
 
 ```sh
-cargo test                       # unit and integration tests
-./scripts/fetch_testdata.sh      # real-hardware captures used by the timing tests
-REQUIRE_TEST_DATA=1 cargo test   # fail, rather than skip, if test data is missing
+cargo run --release                          # a plain Electron with the Plus 1
+cargo run --release -- --tape game.uef       # with a tape in the recorder
+cargo run --release -- --plus3 --disk game.adf    # the Plus 3, with a disc
+cargo run --release -- --debug               # with all the debugger windows
+cargo build --release                        # binary: target/release/electron-rs
 ```
+
+Options: `--tape FILE`, `--plus3`, `--no-plus1`, `--disk FILE`, `--disk1 FILE`,
+`--debug`, and a ROM folder as the last argument. Press **F1** in the window
+for the keys and menus (F12 is BREAK, F6 / F7 quick save and load, F10 takes a
+screenshot). Loading a tape: `*TAPE` if a Plus 3 is fitted, then `CHAIN ""`
+(or `*RUN`), and the machine runs flat out while the tape plays.
+
+## Testing
+
+```sh
+cargo test                       # unit and integration tests (about 350)
+./scripts/fetch_testdata.sh      # real-hardware captures, Acorn's Welcome disc
+REQUIRE_TEST_DATA=1 cargo test   # fail, rather than skip, if test data is missing
+cargo llvm-cov                   # coverage; floors per module in coverage-floors.txt
+```
+
+| What | Against what |
+|---|---|
+| CPU | the `m6502` crate's own suites (SingleStepTests, Klaus Dormann, Bruce Clark) |
+| Clock stretching, every access in every mode | the ULA VHDL under GHDL (`tests/vhdl_cosim.rs`) |
+| Every scanline of every mode | the ULA VHDL under GHDL (`tests/vhdl_video.rs`) |
+| Frame and interrupt timing | logic-analyser captures of real machines (`tests/hardware_timing.rs`) |
+| The whole machine | the real OS, BASIC, Plus 1 and ADFS ROMs: boot, typing, `SAVE`/`LOAD` through the tape and disc hardware, sound pitch, joystick, printer, the debugger |
+| Parsers | damaged and random input of every kind (UEF, discs, save states, settings) |
+
+`./scripts/gen_ula_traces.sh` regenerates the VHDL reference traces (it needs
+GHDL; ordinary test runs and CI do not).
+
+## Limitations
+
+* The Plus 3's DFS ROM starts but does not read discs yet (ADFS, the Plus 3's
+  own filing system, works fully). See the M7 notes in `plan.md`.
+* No CSW tapes, no cartridge-slot menu, no RS423, no Master RAM Board or turbo
+  board, no teletext (the Electron has none).
+* The video is drawn progressively (the real signal alternates 312 and 313
+  lines; the interrupt timing models that exactly).
+* I could not listen to the sound or watch the window; both were measured and
+  smoke-tested, not experienced.
 
 ## Licence
 

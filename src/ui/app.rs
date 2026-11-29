@@ -8,14 +8,17 @@ use eframe::egui::{self, Key, TextureHandle, TextureOptions, Vec2};
 
 use super::audio::AudioOutput;
 use super::debug::{Command, DebugWindows};
+use super::help_window;
 use super::keymap::KeyMap;
 use super::logic::{self, TickDebt};
 use super::screenshot;
+use super::settings::Settings;
 use crate::cli::Options;
 use crate::machine::Electron;
 use crate::machine::debug_session::DebugSession;
 use crate::machine::disk::DiskImage;
 use crate::machine::electron::{CLOCK_HZ, DiscRoms};
+use crate::machine::snapshot;
 use crate::machine::tape::TapeImage;
 use crate::machine::ula::display::{HEIGHT, WIDTH};
 
@@ -52,10 +55,30 @@ pub struct ElectronApp {
     fast_tape: bool,
     /// The arrow keys and Space work the Plus 1's joystick.
     joystick_keys: bool,
+    /// The last quick save (F6), in memory.
+    quick_state: Option<Vec<u8>>,
+    help_open: bool,
+    about_open: bool,
+    /// What the settings file last held; written again only when it changes.
+    saved_settings: Settings,
+    /// Write the settings file? (Not in tests.)
+    persist: bool,
 }
 
 impl ElectronApp {
+    /// The default settings, and nothing remembered (what the tests use).
     pub fn new(rom_dir: PathBuf, options: Options) -> Self {
+        Self::with_settings(rom_dir, options, Settings::default(), false)
+    }
+
+    /// Start with these settings (the command line wins over them). `persist`
+    /// says whether to write the settings file when they change.
+    pub fn with_settings(
+        rom_dir: PathBuf,
+        options: Options,
+        settings: Settings,
+        persist: bool,
+    ) -> Self {
         let mut electron = Electron::new();
         let rom_error = electron.load_roms(&rom_dir).err().map(|e| e.to_string());
         // No sound card (or no permission to open it) is not an error.
@@ -88,16 +111,22 @@ impl ElectronApp {
             window_ticks: 0,
             status: String::new(),
             audio,
-            muted: false,
-            volume: 0.5,
-            fast_tape: true,
-            joystick_keys: false,
+            muted: settings.muted,
+            volume: settings.volume,
+            fast_tape: settings.fast_tape,
+            joystick_keys: settings.joystick_keys,
+            quick_state: None,
+            help_open: false,
+            about_open: false,
+            saved_settings: settings.clone(),
+            persist,
         };
+        app.speed = settings.speed;
         if rom_error_free(&app) {
-            if !options.no_plus1 {
+            if settings.plus1 && !options.no_plus1 {
                 app.set_plus1(true);
             }
-            if options.plus3 {
+            if settings.plus3 || options.plus3 {
                 app.set_plus3(true);
             }
             for (drive, path) in options.disks.iter().enumerate() {
@@ -120,6 +149,83 @@ impl ElectronApp {
             windows.show_hardware = true;
         }
         app
+    }
+
+    pub fn set_status(&mut self, message: String) {
+        self.status = message;
+    }
+
+    /// The settings as they are now.
+    pub fn settings(&self) -> Settings {
+        Settings {
+            plus1: self.electron.bus.plus1.is_some(),
+            plus3: self.electron.bus.plus3.is_some(),
+            volume: self.volume,
+            muted: self.muted,
+            fast_tape: self.fast_tape,
+            joystick_keys: self.joystick_keys,
+            speed: self.speed,
+        }
+    }
+
+    /// Write the settings file if they changed (and not mid-drag of a slider).
+    fn save_settings_if_changed(&mut self, ctx: &egui::Context) {
+        if !self.persist || ctx.input(|i| i.pointer.any_down()) {
+            return;
+        }
+        let now = self.settings();
+        if now != self.saved_settings {
+            if let Err(e) = now.save() {
+                self.status = format!("Cannot save the settings: {e}");
+            }
+            self.saved_settings = now;
+        }
+    }
+
+    /// Freeze the machine to memory (F6).
+    pub fn quick_save(&mut self) {
+        match snapshot::save(&self.electron) {
+            Ok(bytes) => {
+                self.quick_state = Some(bytes);
+                self.status = "Quick saved".to_string();
+            }
+            Err(e) => self.status = format!("Cannot save the state: {e}"),
+        }
+    }
+
+    /// Bring the quick save back (F7).
+    pub fn quick_load(&mut self) {
+        let Some(bytes) = self.quick_state.clone() else {
+            self.status = "Nothing quick saved yet (F6)".to_string();
+            return;
+        };
+        self.apply_state(&bytes, "Quick loaded");
+    }
+
+    pub fn save_state_file(&mut self, path: &std::path::Path) {
+        self.status = match snapshot::save(&self.electron)
+            .and_then(|bytes| std::fs::write(path, bytes).map_err(|e| e.to_string()))
+        {
+            Ok(()) => format!("State saved: {}", path.display()),
+            Err(e) => format!("Cannot save {}: {e}", path.display()),
+        };
+    }
+
+    pub fn load_state_file(&mut self, path: &std::path::Path) {
+        match std::fs::read(path) {
+            Ok(bytes) => self.apply_state(&bytes, &format!("State loaded: {}", path.display())),
+            Err(e) => self.status = format!("Cannot read {}: {e}", path.display()),
+        }
+    }
+
+    fn apply_state(&mut self, bytes: &[u8], done: &str) {
+        self.status = match snapshot::load(&mut self.electron, bytes, &self.rom_dir) {
+            Ok(()) => {
+                self.restart_audio();
+                done.to_string()
+            }
+            Err(e) => format!("Cannot load the state: {e}"),
+        };
     }
 
     /// Fit or remove the Plus 1 (and start the machine afresh).
@@ -280,8 +386,17 @@ impl ElectronApp {
     }
 
     fn update_keyboard(&mut self, ctx: &egui::Context) {
-        let (keys_down, modifiers, screenshot_key) =
-            ctx.input(|i| (i.keys_down.clone(), i.modifiers, i.key_pressed(Key::F10)));
+        let (keys_down, modifiers, screenshot_key, quick_save, quick_load, help_key) =
+            ctx.input(|i| {
+                (
+                    i.keys_down.clone(),
+                    i.modifiers,
+                    i.key_pressed(Key::F10),
+                    i.key_pressed(Key::F6),
+                    i.key_pressed(Key::F7),
+                    i.key_pressed(Key::F1),
+                )
+            });
         let mut held: std::collections::HashSet<Key> = keys_down.into_iter().collect();
         if self.joystick_keys
             && let Some(plus1) = &mut self.electron.bus.plus1
@@ -311,9 +426,23 @@ impl ElectronApp {
         if screenshot_key {
             self.save_screenshot();
         }
+        if quick_save {
+            self.quick_save();
+        }
+        if quick_load {
+            self.quick_load();
+        }
+        if help_key {
+            self.help_open = !self.help_open;
+        }
     }
 
     fn save_screenshot(&mut self) {
+        self.save_screenshot_in(std::path::Path::new("."));
+    }
+
+    /// Save the picture as a PNG in `folder`.
+    fn save_screenshot_in(&mut self, folder: &std::path::Path) {
         let rgba = self.electron.bus.ula.display.framebuffer.to_rgba();
         // The picture is shown twice as tall as it is stored (a PAL line is
         // twice as high as a pixel is wide), so the file is too.
@@ -328,7 +457,7 @@ impl ElectronApp {
             .map_or(0, |d| d.as_secs());
         let name = screenshot::file_name(seconds);
         self.status = match screenshot::encode_png(WIDTH as u32, 2 * HEIGHT as u32, &doubled)
-            .and_then(|bytes| std::fs::write(&name, bytes).map_err(|e| e.to_string()))
+            .and_then(|bytes| std::fs::write(folder.join(&name), bytes).map_err(|e| e.to_string()))
         {
             Ok(()) => format!("Saved {name}"),
             Err(e) => format!("Could not save the screenshot: {e}"),
@@ -353,6 +482,36 @@ impl ElectronApp {
             ui.menu_button("File", |ui| {
                 if ui.button("Save screenshot (F10)").clicked() {
                     self.save_screenshot();
+                    ui.close();
+                }
+                ui.separator();
+                if ui.button("Save state...").clicked() {
+                    if let Some(path) = rfd::FileDialog::new()
+                        .set_file_name("electron.state")
+                        .save_file()
+                    {
+                        self.save_state_file(&path);
+                    }
+                    ui.close();
+                }
+                if ui.button("Load state...").clicked() {
+                    if let Some(path) = rfd::FileDialog::new().pick_file() {
+                        self.load_state_file(&path);
+                    }
+                    ui.close();
+                }
+                if ui.button("Quick save (F6)").clicked() {
+                    self.quick_save();
+                    ui.close();
+                }
+                if ui
+                    .add_enabled(
+                        self.quick_state.is_some(),
+                        egui::Button::new("Quick load (F7)"),
+                    )
+                    .clicked()
+                {
+                    self.quick_load();
                     ui.close();
                 }
                 ui.separator();
@@ -511,6 +670,16 @@ impl ElectronApp {
                 ui.checkbox(&mut windows.show_history, "Instruction history");
                 ui.checkbox(&mut windows.show_hardware, "ULA registers");
             });
+            ui.menu_button("Help", |ui| {
+                if ui.button("Help (F1)").clicked() {
+                    self.help_open = true;
+                    ui.close();
+                }
+                if ui.button("About").clicked() {
+                    self.about_open = true;
+                    ui.close();
+                }
+            });
             ui.menu_button("Sound", |ui| {
                 ui.checkbox(&mut self.muted, "Mute");
                 ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).text("Volume"));
@@ -604,6 +773,7 @@ impl eframe::App for ElectronApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.update_keyboard(ctx);
         self.run_emulation();
+        self.save_settings_if_changed(ctx);
         ctx.request_repaint(); // keep emulating even when nothing else changes
     }
 
@@ -611,6 +781,12 @@ impl eframe::App for ElectronApp {
         egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui));
         egui::Panel::bottom("status").show(ui, |ui| self.status_bar(ui));
         egui::CentralPanel::default().show(ui, |ui| self.screen(ui));
+        egui::Window::new("Help")
+            .open(&mut self.help_open)
+            .show(ui.ctx(), help_window::show_help);
+        egui::Window::new("About")
+            .open(&mut self.about_open)
+            .show(ui.ctx(), help_window::show_about);
         // The debugger's windows, and what the user asked them to do.
         let commands = self
             .debug_windows
@@ -732,10 +908,7 @@ mod tests {
         let Some(mut app) = app() else { return };
         let dir = std::env::temp_dir().join(format!("electron-rs-shot-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let old = std::env::current_dir().unwrap();
-        std::env::set_current_dir(&dir).unwrap();
-        app.save_screenshot();
-        std::env::set_current_dir(old).unwrap();
+        app.save_screenshot_in(&dir);
         assert!(app.status.starts_with("Saved electron-"), "{}", app.status);
         let file = std::fs::read_dir(&dir)
             .unwrap()
@@ -938,5 +1111,102 @@ mod expansion_tests {
                 .is_down(crate::machine::keyboard::find_key("RIGHT").unwrap()),
             "the arrow did not also type"
         );
+    }
+}
+
+#[cfg(test)]
+mod polish_tests {
+    use super::*;
+
+    fn app() -> Option<ElectronApp> {
+        let roms = PathBuf::from("roms");
+        roms.join("adfs.rom")
+            .exists()
+            .then(|| ElectronApp::new(roms, Options::default()))
+    }
+
+    #[test]
+    fn quick_save_and_load_bring_the_machine_back() {
+        let Some(mut app) = app() else { return };
+        app.quick_load();
+        assert!(app.status.contains("Nothing quick saved"), "{}", app.status);
+        app.electron.bus.memory.ram[0x2000] = 0x42;
+        app.quick_save();
+        assert_eq!(app.status, "Quick saved");
+        app.electron.bus.memory.ram[0x2000] = 0x99;
+        app.quick_load();
+        assert_eq!(app.status, "Quick loaded");
+        assert_eq!(app.electron.bus.memory.ram[0x2000], 0x42);
+    }
+
+    #[test]
+    fn states_go_to_files_and_bad_ones_are_reported() {
+        let Some(mut app) = app() else { return };
+        let dir = std::env::temp_dir().join(format!("electron-rs-state-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("a.state");
+        app.electron.bus.memory.ram[0x1234] = 7;
+        app.save_state_file(&file);
+        assert!(app.status.starts_with("State saved"), "{}", app.status);
+        app.electron.bus.memory.ram[0x1234] = 8;
+        app.load_state_file(&file);
+        assert!(app.status.starts_with("State loaded"), "{}", app.status);
+        assert_eq!(app.electron.bus.memory.ram[0x1234], 7);
+        std::fs::write(&file, b"junk").unwrap();
+        app.load_state_file(&file);
+        assert!(
+            app.status.starts_with("Cannot load the state"),
+            "{}",
+            app.status
+        );
+        app.load_state_file(&dir.join("missing"));
+        assert!(app.status.starts_with("Cannot read"), "{}", app.status);
+        app.save_state_file(&dir.join("no/such/folder/x"));
+        assert!(app.status.starts_with("Cannot save"), "{}", app.status);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn the_settings_reflect_the_machine_and_apply_at_start() {
+        let Some(mut app) = app() else { return };
+        let s = app.settings();
+        assert_eq!(s, Settings::default(), "a fresh app has the defaults");
+        app.volume = 0.2;
+        app.muted = true;
+        app.set_plus3(true);
+        let s = app.settings();
+        assert!(s.plus1 && s.plus3 && s.muted && s.volume == 0.2);
+        // Starting from those settings gives the same machine.
+        let again =
+            ElectronApp::with_settings(PathBuf::from("roms"), Options::default(), s.clone(), false);
+        assert_eq!(again.settings(), s);
+        // The command line wins: --no-plus1 beats a saved "plus1".
+        let off = ElectronApp::with_settings(
+            PathBuf::from("roms"),
+            Options {
+                no_plus1: true,
+                ..Options::default()
+            },
+            Settings::default(),
+            false,
+        );
+        assert!(!off.settings().plus1);
+    }
+
+    #[test]
+    fn help_and_about_open_and_close() {
+        let Some(mut app) = app() else { return };
+        let ctx = egui::Context::default();
+        app.help_open = true;
+        app.about_open = true;
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            egui::Window::new("Help")
+                .open(&mut app.help_open)
+                .show(ui.ctx(), help_window::show_help);
+            egui::Window::new("About")
+                .open(&mut app.about_open)
+                .show(ui.ctx(), help_window::show_about);
+        });
+        output.textures_delta.clear();
     }
 }

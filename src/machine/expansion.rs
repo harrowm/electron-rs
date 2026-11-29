@@ -13,6 +13,8 @@
 //! The registers follow Elkulator's `mem.c` and `adc.c` (the only complete
 //! description there is); the converter is the simple 8-bit one it uses.
 
+use serde::{Deserialize, Serialize};
+
 use super::disk::DiskImage;
 use super::fdc1770::{
     CONTROL_REGISTER, DATA_REGISTER, Fdc1770, SECTOR_REGISTER, STATUS_REGISTER, TRACK_REGISTER,
@@ -32,7 +34,7 @@ pub const DFS_ROM_SLOT: u8 = 3;
 const CONVERSION_TICKS: u32 = 80;
 
 /// One analogue joystick: both axes from -128 to 127 and a fire button.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Stick {
     pub x: i16,
     pub y: i16,
@@ -45,7 +47,7 @@ impl Stick {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Plus1 {
     pub sticks: [Stick; 2],
     adc_data: u8,
@@ -213,6 +215,11 @@ impl Plus3 {
 
     pub fn control(&self) -> u8 {
         self.control
+    }
+
+    /// Put the control register back as it was (after loading a save state).
+    pub fn restore_control(&mut self, value: u8) {
+        self.write(0xFCC0, value);
     }
 }
 
