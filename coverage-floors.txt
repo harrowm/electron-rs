@@ -8,7 +8,7 @@ src/machine/memory.rs    97
 src/machine/keyboard.rs  99
 src/machine/screen.rs    95
 src/machine/electron.rs  94
-src/ui/app.rs            52
+src/ui/app.rs            55
 src/ui/logic.rs          97
 src/ui/keymap.rs         99
 src/ui/screenshot.rs     97
@@ -20,3 +20,6 @@ src/ui/audio.rs          57
 src/machine/debug        99
 src/machine/condition.rs 98
 src/ui/debug             90
+src/machine/expansion.rs 99
+src/machine/disk.rs      97
+src/machine/fdc1770.rs   95

@@ -591,3 +591,66 @@ Decisions and findings:
    not more than the catch-up limit".
 5. Still not done in the debugger: clicking buttons in the windows is not tested (no UI harness; the same as
    atom-rs), and breakpoints are not saved between sessions.
+
+## M7: Plus 1 and Plus 3 (done, with one known limitation)
+
+**Result: the real Plus 1 ROM, the Plus 3's ADFS ROM and a WD1770 model work: `ADVAL` reads joysticks
+through an emulated converter, the printer port captures output, the Plus 3 boots as "Acorn ADFS", lists
+Acorn's Welcome disc, and `SAVE`/`LOAD`/`RUN` round-trip a program on an ADFS disc image, every byte of a
+transfer an NMI.** Commit: M7.
+
+* **ROMs** (committed, README notice extended, `scripts/fetch_roms.sh` re-checks them): `plus1.rom` (4K,
+  "Electron Expansion 1.00", including an RS423 menu entry), `adfs.rom` ("Acorn ADFS 1.00"), `dfs.rom` ("ACP
+  1770 DFS 2.20"), all from the `roms` folder of the Elkulator v1.0 Windows release
+  (`elkulator.acornelectron.co.uk`). Found by checking GitHub (no ROMs in any emulator repo: ElectrEm's README
+  says the copyright status is uncertain) and then the emulators' own download pages. Its OS and BASIC are byte for
+  byte our `os100.rom` and `basic2.rom` (same SHA-256), which independently confirms both sources.
+  `testdata/discs/WelcomeDisc.adf` (Acorn's Welcome disc, 320K ADFS) is fetched by `scripts/fetch_testdata.sh`
+  from the same zip (not committed).
+* `machine/expansion.rs`: `Plus1` (ADC at `FC70` with Elkulator's reading of the converter, status at `FC72`
+  with fire buttons low and a busy bit for 80 ticks, printer data at `FC71` collected in `printer`; two
+  analogue `Stick`s) and `Plus3` (the WD1770 at `FCC4-FCC7` and a control register at `FCC0`; the chip model
+  is atom-rs's `fdc1770.rs` unchanged except that its register constants are public and it reports its data
+  request; the Plus 3 translates its own control bits to the chip's: bit 1 selects drive 1, bit 2 the side,
+  bit 3 single density).
+* `machine/disk.rs` (from atom-rs, generalised): `sectors_per_track` and `sequential` (ADFS images are 16
+  sectors a track and two-sided ones hold side 0 then side 1), `from_adfs_bytes`, `from_file` (by
+  extension: `.ssd .dsd .adf .adl .adm .ads`).
+* `Electron::fit_plus1/fit_plus3/remove_*`, `insert_disk`, `eject_disk`, `DiscRoms`. The bus gives `FC00-FCFF`
+  to the expansions, ticks the Plus 1 each tick and the 1770 each 1 MHz cycle, and turns the controller's data
+  request into NMI edges. `Memory::load_rom_repeated` (a 4K ROM fills its 16K slot by repeating).
+* UI: Hardware menu (Plus 1, Plus 3, joystick on arrow keys + Space, save printer output), Disc menu (insert,
+  eject, save image per drive), `--plus3`, `--no-plus1`, `--disk FILE`, `--disk1 FILE`. Plus 1 is on by default,
+  Plus 3 off (a Plus 3 makes ADFS the default filing system, so tapes then need `*TAPE`).
+* Tests: 14 expansion unit tests (converter channels and clamping, status bits, printer, control translation,
+  a sector read with 256 NMI edges, geometry, extensions) and `tests/expansion.rs` with the real ROMs: `*HELP`
+  lists the Plus 1 ROM and not without it; `ADVAL(1)`, `(2)`, `(3)` follow the sticks (32768 centred, 256 and
+  65280 at the extremes; `ADVAL(0)` shows both fire buttons); `*FX5,1: VDU 2` sends `PRINT` output to the
+  printer port and `VDU 3` stops it; the Plus 3 boots into ADFS, `*CAT` lists the Welcome disc, a program is
+  saved to the disc, `NEW`, loaded, listed and run, the catalogue then lists it; `*INFO`. All pass.
+
+Findings and decisions (several were found by disassembling the ROMs with `examples/dis.rs`):
+
+1. **The ADFS ROM probes the hardware and silently disables itself on failure.** It reads back `FCC5` and
+   then reads **`FCC0`, requiring bits 0-1 not both clear**; an open bus reads `FC` (so it failed), Elkulator
+   returns `FE`. Reads of `FCC0-FCC3` now give `FE`. (The `*HELP` list and boot banner simply lacked ADFS until
+   this was found: its workspace byte `DFF` held `40`.)
+2. **The DFS ROM pages itself in with a fixed `FE05 = 83`**, so it must be in ROM slot 3 (it spun forever
+   executing open bus in slot 14). ADFS may be anywhere; slot 15 is highest priority, so ADFS is the default.
+3. **NMI source: data request only.** ElectrEm's notes say the Plus 3 has the 1770's interrupt line
+   unconnected. With the interrupt request also on NMI, ADFS worked but the DFS ROM was thrown off; data
+   request only works for ADFS too.
+4. The Plus 1 ADC follows Elkulator's `adc.c`: the result is the difference of two axes centred on 128, the
+   axis inverted (`-pos`); the busy bit clears after 80 ticks. Plus 1 registers are exact addresses
+   (`FC70-FC72`); the real chip's decoding may mirror them. The RS423 ports (`FC60-FC6F`) are not emulated
+   (the ROM lists them).
+5. **KNOWN LIMITATION: the DFS ROM does not read discs.** It starts ("ACP 1770 DFS" banner), `*CAT` runs, but after
+   a probing seek to track 2 it issues no read command, so the catalogue is always empty and `SAVE` prints
+   `Syntax error`. Elkulator runs the same ROM, so a status bit or the unknown bits of the control register
+   (`FCC0`, DFS writes `29`) differ. The controller itself completes a single-density seek (unit-tested). The DFS option
+   exists in the API (`DiscRoms`) and has an `#[ignore]` test documenting the failure; the UI only fits ADFS.
+   ADFS is the Plus 3's own filing system and is complete for these purposes.
+6. Not done: the cartridge slots as a feature (any ROM can be loaded into a slot through
+   `Memory::load_rom`, but there is no menu item yet), banked cartridges (Mega Games Cartridge), RS423, JIM
+   paged RAM, ADFS formatting (needs `*FORM` and the write-track command: atom-rs's chip clears the track only),
+   saving disc changes automatically (use Disc > Save disc image).

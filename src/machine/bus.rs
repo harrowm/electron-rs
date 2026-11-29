@@ -9,6 +9,7 @@
 use m6502::Bus;
 
 use super::debug::Debugger;
+use super::expansion::{Plus1, Plus3};
 use super::keyboard::Keyboard;
 use super::memory::{Memory, Region};
 use super::sound::Sampler;
@@ -22,6 +23,10 @@ pub struct ElectronBus {
     pub keyboard: Keyboard,
     /// The cassette deck.
     pub tape: Tape,
+    /// The Plus 1 (joysticks, printer, cartridges), if fitted.
+    pub plus1: Option<Plus1>,
+    /// The Plus 3 (floppy disks), if fitted.
+    pub plus3: Option<Plus3>,
     /// The speaker, turned into audio samples (off until a sound card wants them).
     pub sampler: Sampler,
     /// Machine time in ticks (2 MHz cycles) since power-on. This, not the
@@ -48,6 +53,8 @@ impl ElectronBus {
             ula: Ula::power_on(),
             keyboard: Keyboard::default(),
             tape: Tape::new(),
+            plus1: None,
+            plus3: None,
             sampler: Sampler::new(super::electron::CLOCK_HZ, 44_100.0),
             ticks: 0,
             debug: Debugger::default(),
@@ -65,13 +72,23 @@ impl ElectronBus {
         let cost = access_cost(region.access_kind(), start, |at| {
             raster.contended_after(at - start, mode)
         });
-        for _ in 0..cost {
+        for i in 0..cost as u64 {
             let cas_in = self.tape.level();
             let out = self.ula.tick_io(&self.memory.ram[..], cas_in);
             self.tape.advance(self.ula.motor);
             self.sampler.tick(out.serial.speaker_high as f32 / 8.0);
             if let Some(event) = out.serial.tx {
                 self.tape.record(event);
+            }
+            if let Some(plus1) = &mut self.plus1 {
+                plus1.tick();
+            }
+            // The disk controller runs on a 1 MHz clock: every other tick.
+            if let Some(plus3) = &mut self.plus3
+                && (start + i).is_multiple_of(2)
+                && plus3.tick()
+            {
+                self.nmi_edge = true;
             }
         }
         self.ticks += cost as u64;
@@ -100,7 +117,12 @@ impl ElectronBus {
                 4 => self.ula.data_shift,
                 _ => open_bus(addr),
             },
-            Region::Fred | Region::Jim => open_bus(addr),
+            Region::Fred => self
+                .plus1
+                .as_ref()
+                .and_then(|p| p.peek(addr))
+                .unwrap_or(open_bus(addr)),
+            Region::Jim => open_bus(addr),
         }
     }
 
@@ -115,8 +137,19 @@ impl ElectronBus {
                 let os = self.memory.os_byte(addr);
                 self.ula.read(addr, os)
             }
-            Region::Fred | Region::Jim => open_bus(addr),
+            Region::Fred => self.read_fred(addr),
+            Region::Jim => open_bus(addr),
         }
+    }
+
+    /// A read from the 1 MHz bus: the Plus 1 or Plus 3 if they answer, else
+    /// nothing does.
+    fn read_fred(&mut self, addr: u16) -> u8 {
+        self.plus1
+            .as_mut()
+            .and_then(|p| p.read(addr))
+            .or_else(|| self.plus3.as_mut().and_then(|p| p.read(addr)))
+            .unwrap_or(open_bus(addr))
     }
 }
 
@@ -146,6 +179,14 @@ impl Bus for ElectronBus {
         match region {
             Region::Ram => self.memory.ram[addr as usize] = value,
             Region::Sheila => self.ula.write(addr, value),
+            Region::Fred => {
+                if let Some(plus1) = &mut self.plus1 {
+                    plus1.write(addr, value);
+                }
+                if let Some(plus3) = &mut self.plus3 {
+                    plus3.write(addr, value);
+                }
+            }
             _ => {} // ROM, keyboard and unused expansion space ignore writes
         }
     }

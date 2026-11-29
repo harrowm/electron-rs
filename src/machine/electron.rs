@@ -6,11 +6,30 @@ use m6502::{Cpu, Nmos};
 
 use super::bus::ElectronBus;
 use super::debug::{HistoryEntry, StopReason};
+use super::disk::DiskImage;
+use super::expansion::{ADFS_ROM_SLOT, DFS_ROM_SLOT, PLUS1_ROM_SLOT, Plus1, Plus3};
 use super::memory::RomError;
 use super::ula::Ula;
 
 /// Ticks in 20 ms, the length of a frame (two fields add up to 80,000).
 pub const TICKS_PER_FRAME: u64 = 40_000;
+
+/// Which disc filing system ROMs the Plus 3 carries.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DiscRoms {
+    pub adfs: bool,
+    pub dfs: bool,
+}
+
+impl Default for DiscRoms {
+    /// ADFS and DFS both (ADFS takes priority).
+    fn default() -> Self {
+        DiscRoms {
+            adfs: true,
+            dfs: true,
+        }
+    }
+}
 
 /// The CPU clock when nothing holds it: 2 MHz.
 pub const CLOCK_HZ: f64 = 2_000_000.0;
@@ -42,6 +61,68 @@ impl Electron {
         Ok(())
     }
 
+    /// Fit the Plus 1 (its ROM comes from `plus1.rom` in `dir`).
+    pub fn fit_plus1(&mut self, dir: &Path) -> Result<(), RomError> {
+        let rom = std::fs::read(dir.join("plus1.rom"))
+            .map_err(|e| RomError(format!("plus1.rom: {e}")))?;
+        self.bus.memory.load_rom_repeated(PLUS1_ROM_SLOT, &rom)?;
+        self.bus.plus1.get_or_insert_with(Plus1::new);
+        Ok(())
+    }
+
+    pub fn remove_plus1(&mut self) {
+        self.bus.memory.unload_rom(PLUS1_ROM_SLOT);
+        self.bus.plus1 = None;
+    }
+
+    /// Fit the Plus 3 with the disc filing systems chosen (ADFS from `adfs.rom`,
+    /// DFS from `dfs.rom`, both in `dir`). With both fitted ADFS has priority
+    /// (it is in the higher ROM slot) and starts up as the default; with only
+    /// DFS the machine starts as a DFS machine.
+    pub fn fit_plus3(&mut self, dir: &Path, roms: DiscRoms) -> Result<(), RomError> {
+        let read = |name: &str| {
+            std::fs::read(dir.join(name)).map_err(|e| RomError(format!("{name}: {e}")))
+        };
+        match roms.adfs {
+            true => self
+                .bus
+                .memory
+                .load_rom(ADFS_ROM_SLOT, &read("adfs.rom")?)?,
+            false => self.bus.memory.unload_rom(ADFS_ROM_SLOT),
+        }
+        match roms.dfs {
+            true => self.bus.memory.load_rom(DFS_ROM_SLOT, &read("dfs.rom")?)?,
+            false => self.bus.memory.unload_rom(DFS_ROM_SLOT),
+        }
+        self.bus.plus3.get_or_insert_with(Plus3::new);
+        Ok(())
+    }
+
+    pub fn remove_plus3(&mut self) {
+        self.bus.memory.unload_rom(ADFS_ROM_SLOT);
+        self.bus.memory.unload_rom(DFS_ROM_SLOT);
+        self.bus.plus3 = None;
+    }
+
+    /// Is a ROM fitted in a paged slot? (For tests and the status display.)
+    pub fn memory_has_rom_for_tests(&self, slot: u8) -> bool {
+        self.bus.memory.has_rom(slot)
+    }
+
+    /// Put a disk in a drive (0 or 1) of the Plus 3.
+    pub fn insert_disk(&mut self, drive: usize, image: DiskImage) -> Result<(), String> {
+        let plus3 = self.bus.plus3.as_mut().ok_or("the Plus 3 is not fitted")?;
+        *plus3
+            .drives
+            .get_mut(drive)
+            .ok_or("a Plus 3 has drives 0 and 1")? = Some(image);
+        Ok(())
+    }
+
+    pub fn eject_disk(&mut self, drive: usize) -> Option<DiskImage> {
+        self.bus.plus3.as_mut()?.drives.get_mut(drive)?.take()
+    }
+
     /// Switch on: the RAM is cleared, the ULA starts fresh, and the CPU
     /// starts from the reset vector.
     pub fn power_on(&mut self) {
@@ -51,6 +132,12 @@ impl Electron {
         self.bus.ticks = 0;
         self.bus.external_irq = false;
         self.bus.nmi_edge = false;
+        if let Some(plus1) = &mut self.bus.plus1 {
+            *plus1 = Plus1::new();
+        }
+        if let Some(plus3) = &mut self.bus.plus3 {
+            plus3.reset();
+        }
         self.cpu = Cpu::new();
         self.cpu.reset(&mut self.bus);
     }
@@ -58,6 +145,9 @@ impl Electron {
     /// The BREAK key: reset the CPU and the ULA's registers; RAM is kept.
     pub fn reset(&mut self) {
         self.bus.ula.reset();
+        if let Some(plus3) = &mut self.bus.plus3 {
+            plus3.reset();
+        }
         self.bus.external_irq = false;
         self.bus.nmi_edge = false;
         self.cpu.reset(&mut self.bus);

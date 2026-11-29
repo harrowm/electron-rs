@@ -14,7 +14,8 @@ use super::screenshot;
 use crate::cli::Options;
 use crate::machine::Electron;
 use crate::machine::debug_session::DebugSession;
-use crate::machine::electron::CLOCK_HZ;
+use crate::machine::disk::DiskImage;
+use crate::machine::electron::{CLOCK_HZ, DiscRoms};
 use crate::machine::tape::TapeImage;
 use crate::machine::ula::display::{HEIGHT, WIDTH};
 
@@ -49,6 +50,8 @@ pub struct ElectronApp {
     volume: f32,
     /// Run at top speed while the tape is playing.
     fast_tape: bool,
+    /// The arrow keys and Space work the Plus 1's joystick.
+    joystick_keys: bool,
 }
 
 impl ElectronApp {
@@ -88,7 +91,21 @@ impl ElectronApp {
             muted: false,
             volume: 0.5,
             fast_tape: true,
+            joystick_keys: false,
         };
+        if rom_error_free(&app) {
+            if !options.no_plus1 {
+                app.set_plus1(true);
+            }
+            if options.plus3 {
+                app.set_plus3(true);
+            }
+            for (drive, path) in options.disks.iter().enumerate() {
+                if let Some(path) = path {
+                    app.insert_disk_file(drive, path);
+                }
+            }
+        }
         if let Some(tape) = options.tape {
             app.insert_tape_file(&tape);
         }
@@ -103,6 +120,70 @@ impl ElectronApp {
             windows.show_hardware = true;
         }
         app
+    }
+
+    /// Fit or remove the Plus 1 (and start the machine afresh).
+    pub fn set_plus1(&mut self, on: bool) {
+        if on {
+            if let Err(e) = self.electron.fit_plus1(&self.rom_dir) {
+                self.status = format!("Cannot fit the Plus 1: {e}");
+                return;
+            }
+        } else {
+            self.electron.remove_plus1();
+        }
+        self.restart();
+    }
+
+    /// Fit or remove the Plus 3 (and start the machine afresh).
+    pub fn set_plus3(&mut self, on: bool) {
+        if on {
+            if let Err(e) = self.electron.fit_plus3(&self.rom_dir, DiscRoms::default()) {
+                self.status = format!("Cannot fit the Plus 3: {e}");
+                return;
+            }
+        } else {
+            self.electron.remove_plus3();
+        }
+        self.restart();
+    }
+
+    fn restart(&mut self) {
+        self.electron.power_on();
+        self.restart_audio();
+    }
+
+    /// Put the disc image in `path` in drive 0 or 1 of the Plus 3.
+    pub fn insert_disk_file(&mut self, drive: usize, path: &std::path::Path) {
+        let name = path
+            .file_name()
+            .map_or(String::new(), |n| n.to_string_lossy().to_string());
+        let result = std::fs::read(path)
+            .map_err(|e| e.to_string())
+            .and_then(|bytes| DiskImage::from_file(&name, bytes))
+            .and_then(|image| self.electron.insert_disk(drive, image));
+        self.status = match result {
+            Ok(()) => format!("Drive {drive}: {name}"),
+            Err(e) => format!("Cannot use {}: {e}", path.display()),
+        };
+    }
+
+    /// Write the disc in a drive (with what the Electron has saved to it) to a file.
+    pub fn save_disk_file(&mut self, drive: usize, path: &std::path::Path) {
+        let image = self
+            .electron
+            .bus
+            .plus3
+            .as_ref()
+            .and_then(|p| p.drives.get(drive))
+            .and_then(|d| d.as_ref());
+        self.status = match image {
+            None => format!("Drive {drive} is empty"),
+            Some(image) => match std::fs::write(path, image.to_bytes()) {
+                Ok(()) => format!("Saved {}", path.display()),
+                Err(e) => format!("Cannot save {}: {e}", path.display()),
+            },
+        };
     }
 
     /// Put the tape in `path` (a UEF file, plain or gzipped) in the recorder.
@@ -201,7 +282,22 @@ impl ElectronApp {
     fn update_keyboard(&mut self, ctx: &egui::Context) {
         let (keys_down, modifiers, screenshot_key) =
             ctx.input(|i| (i.keys_down.clone(), i.modifiers, i.key_pressed(Key::F10)));
-        let held = keys_down.into_iter().collect();
+        let mut held: std::collections::HashSet<Key> = keys_down.into_iter().collect();
+        if self.joystick_keys
+            && let Some(plus1) = &mut self.electron.bus.plus1
+        {
+            plus1.sticks[0] = logic::stick_from_keys(&held);
+            // The arrow keys steer the stick instead of typing cursor keys;
+            // Space is fire and still types a space.
+            for key in [
+                Key::ArrowLeft,
+                Key::ArrowRight,
+                Key::ArrowUp,
+                Key::ArrowDown,
+            ] {
+                held.remove(&key);
+            }
+        }
         let brk = logic::apply_keys(
             &mut self.electron.bus.keyboard,
             &self.keymap,
@@ -262,6 +358,104 @@ impl ElectronApp {
                 ui.separator();
                 if ui.button("Quit").clicked() {
                     ui.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+            });
+            ui.menu_button("Hardware", |ui| {
+                let mut plus1 = self.electron.bus.plus1.is_some();
+                if ui
+                    .checkbox(&mut plus1, "Plus 1 (joysticks, printer, cartridges)")
+                    .changed()
+                {
+                    self.set_plus1(plus1);
+                }
+                let mut plus3 = self.electron.bus.plus3.is_some();
+                if ui
+                    .checkbox(&mut plus3, "Plus 3 (disc drives, ADFS)")
+                    .changed()
+                {
+                    self.set_plus3(plus3);
+                }
+                ui.label("(changing either switches the Electron off and on)");
+                ui.separator();
+                ui.add_enabled(
+                    self.electron.bus.plus1.is_some(),
+                    egui::Checkbox::new(
+                        &mut self.joystick_keys,
+                        "Joystick on the arrow keys and Space",
+                    ),
+                );
+                let has_printer = self
+                    .electron
+                    .bus
+                    .plus1
+                    .as_ref()
+                    .is_some_and(|p| !p.printer.is_empty());
+                if ui
+                    .add_enabled(has_printer, egui::Button::new("Save printer output..."))
+                    .clicked()
+                {
+                    if let Some(path) = rfd::FileDialog::new()
+                        .set_file_name("printer.txt")
+                        .save_file()
+                    {
+                        let bytes = self
+                            .electron
+                            .bus
+                            .plus1
+                            .as_mut()
+                            .map(|p| p.take_printer_output());
+                        self.status = match bytes.map(|b| std::fs::write(&path, b)) {
+                            Some(Ok(())) => format!("Printer output saved: {}", path.display()),
+                            Some(Err(e)) => format!("Cannot save: {e}"),
+                            None => String::new(),
+                        };
+                    }
+                    ui.close();
+                }
+            });
+            ui.menu_button("Disc", |ui| {
+                let fitted = self.electron.bus.plus3.is_some();
+                if !fitted {
+                    ui.label("Fit the Plus 3 from the Hardware menu");
+                }
+                for drive in 0..2usize {
+                    let loaded = self
+                        .electron
+                        .bus
+                        .plus3
+                        .as_ref()
+                        .is_some_and(|p| p.drives[drive].is_some());
+                    ui.menu_button(format!("Drive {drive}"), |ui| {
+                        if ui
+                            .add_enabled(fitted, egui::Button::new("Insert disc..."))
+                            .clicked()
+                        {
+                            if let Some(path) = rfd::FileDialog::new()
+                                .add_filter(
+                                    "Disc image",
+                                    &["adf", "adl", "adm", "ads", "ssd", "dsd"],
+                                )
+                                .pick_file()
+                            {
+                                self.insert_disk_file(drive, &path);
+                            }
+                            ui.close();
+                        }
+                        if ui.add_enabled(loaded, egui::Button::new("Eject")).clicked() {
+                            self.electron.eject_disk(drive);
+                            self.status = format!("Drive {drive} ejected");
+                            ui.close();
+                        }
+                        if ui
+                            .add_enabled(loaded, egui::Button::new("Save disc image..."))
+                            .clicked()
+                        {
+                            if let Some(path) = rfd::FileDialog::new().save_file() {
+                                self.save_disk_file(drive, &path);
+                            }
+                            ui.close();
+                        }
+                    });
                 }
             });
             ui.menu_button("Tape", |ui| {
@@ -608,5 +802,141 @@ mod debug_tests {
         std::thread::sleep(std::time::Duration::from_millis(20));
         app.run_emulation();
         assert_eq!(app.electron.bus.ticks, before, "and it stays stopped");
+    }
+}
+
+/// Did the ROMs load? (Expansions are only fitted if they did.)
+fn rom_error_free(app: &ElectronApp) -> bool {
+    app.rom_error.is_none()
+}
+
+#[cfg(test)]
+mod expansion_tests {
+    use super::*;
+
+    fn app_with(options: Options) -> Option<ElectronApp> {
+        let roms = PathBuf::from("roms");
+        roms.join("adfs.rom")
+            .exists()
+            .then(|| ElectronApp::new(roms, options))
+    }
+
+    #[test]
+    fn the_plus_1_is_fitted_by_default_and_the_plus_3_on_request() {
+        let Some(app) = app_with(Options::default()) else {
+            return;
+        };
+        assert!(app.electron.bus.plus1.is_some());
+        assert!(app.electron.bus.plus3.is_none());
+        let Some(app) = app_with(Options {
+            plus3: true,
+            no_plus1: true,
+            ..Options::default()
+        }) else {
+            return;
+        };
+        assert!(app.electron.bus.plus1.is_none());
+        assert!(app.electron.bus.plus3.is_some());
+    }
+
+    #[test]
+    fn expansions_can_be_switched_on_and_off() {
+        let Some(mut app) = app_with(Options::default()) else {
+            return;
+        };
+        app.set_plus3(true);
+        assert!(app.electron.bus.plus3.is_some());
+        assert!(
+            app.electron
+                .memory_has_rom_for_tests(crate::machine::expansion::ADFS_ROM_SLOT)
+        );
+        app.set_plus3(false);
+        assert!(app.electron.bus.plus3.is_none());
+        assert!(
+            !app.electron
+                .memory_has_rom_for_tests(crate::machine::expansion::ADFS_ROM_SLOT)
+        );
+        app.set_plus1(false);
+        assert!(app.electron.bus.plus1.is_none());
+        // Missing ROMs are reported, not fatal.
+        app.rom_dir = PathBuf::from("no/such/folder");
+        app.set_plus1(true);
+        assert!(
+            app.status.starts_with("Cannot fit the Plus 1"),
+            "{}",
+            app.status
+        );
+        app.set_plus3(true);
+        assert!(
+            app.status.starts_with("Cannot fit the Plus 3"),
+            "{}",
+            app.status
+        );
+    }
+
+    #[test]
+    fn discs_are_inserted_saved_and_ejected() {
+        let Some(mut app) = app_with(Options {
+            plus3: true,
+            ..Options::default()
+        }) else {
+            return;
+        };
+        let dir = std::env::temp_dir().join(format!("electron-rs-disc-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let adf = dir.join("blank.adf");
+        std::fs::write(&adf, vec![0u8; 40 * 16 * 256]).unwrap();
+        app.insert_disk_file(0, &adf);
+        assert_eq!(app.status, "Drive 0: blank.adf");
+        assert!(app.electron.bus.plus3.as_ref().unwrap().drives[0].is_some());
+        app.insert_disk_file(1, &dir.join("missing.adf"));
+        assert!(app.status.starts_with("Cannot use"), "{}", app.status);
+        let bad = dir.join("bad.txt");
+        std::fs::write(&bad, b"hello").unwrap();
+        app.insert_disk_file(0, &bad);
+        assert!(
+            app.status.contains("not a disc image") || app.status.contains("not a disk image"),
+            "{}",
+            app.status
+        );
+        let out = dir.join("out.adf");
+        app.save_disk_file(0, &out);
+        assert!(app.status.starts_with("Saved"), "{}", app.status);
+        assert_eq!(std::fs::read(&out).unwrap().len(), 40 * 16 * 256);
+        app.save_disk_file(1, &out);
+        assert_eq!(app.status, "Drive 1 is empty");
+        app.electron.eject_disk(0);
+        app.save_disk_file(0, &out);
+        assert_eq!(app.status, "Drive 0 is empty");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn the_arrow_keys_drive_the_joystick_when_asked() {
+        let Some(mut app) = app_with(Options::default()) else {
+            return;
+        };
+        app.joystick_keys = true;
+        let ctx = egui::Context::default();
+        let mut input = egui::RawInput::default();
+        input.events.push(egui::Event::Key {
+            key: Key::ArrowRight,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+        let mut output = ctx.run_ui(input, |_| {});
+        output.textures_delta.clear();
+        app.update_keyboard(&ctx);
+        let stick = app.electron.bus.plus1.as_ref().unwrap().sticks[0];
+        assert_eq!(stick.x, 127);
+        assert!(
+            !app.electron
+                .bus
+                .keyboard
+                .is_down(crate::machine::keyboard::find_key("RIGHT").unwrap()),
+            "the arrow did not also type"
+        );
     }
 }

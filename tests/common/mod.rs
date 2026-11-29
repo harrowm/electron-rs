@@ -33,6 +33,7 @@ pub fn testdata(relative: &str) -> Option<PathBuf> {
 }
 
 use electron_rs::machine::Electron;
+use electron_rs::machine::electron::DiscRoms;
 use electron_rs::machine::keyboard::{find_key, key_for_char};
 
 /// An Electron that has booted for `frames` frames (50 a second), or `None`
@@ -71,5 +72,43 @@ pub fn type_text(electron: &mut Electron, text: &str) {
     for c in text.chars() {
         let (key, shift) = key_for_char(c).unwrap_or_else(|| panic!("cannot type {c:?}"));
         tap(electron, key, shift);
+    }
+}
+
+/// An Electron with the Plus 1 and/or Plus 3 fitted, booted for `frames`
+/// frames; `None` if the ROMs are missing.
+pub fn booted_expanded(plus1: bool, plus3: bool, frames: u32) -> Option<Electron> {
+    booted_with(plus1, plus3.then(DiscRoms::default), frames)
+}
+
+/// As [`booted_expanded`], choosing which disc ROMs the Plus 3 has.
+pub fn booted_with(plus1: bool, plus3: Option<DiscRoms>, frames: u32) -> Option<Electron> {
+    if !Path::new(ROM_DIR).join("adfs.rom").exists() {
+        skipped(format!("no expansion ROMs in {ROM_DIR}/"));
+        return None;
+    }
+    let mut e = Electron::new();
+    e.bus
+        .memory
+        .load_standard_roms(Path::new(ROM_DIR))
+        .expect("ROMs load");
+    if plus1 {
+        e.fit_plus1(Path::new(ROM_DIR)).expect("Plus 1 ROM");
+    }
+    if let Some(roms) = plus3 {
+        e.fit_plus3(Path::new(ROM_DIR), roms).expect("Plus 3 ROMs");
+    }
+    e.power_on();
+    for _ in 0..frames {
+        e.run_frame();
+    }
+    Some(e)
+}
+
+/// Type a line and let the machine work on it for `frames` frames.
+pub fn command(e: &mut Electron, line: &str, frames: u32) {
+    type_text(e, &format!("{line}\n"));
+    for _ in 0..frames {
+        e.run_frame();
     }
 }

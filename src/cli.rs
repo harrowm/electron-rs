@@ -14,6 +14,10 @@ ARGS:
 
 OPTIONS:
     --tape FILE     put a UEF tape (plain or .gz) in the cassette recorder
+    --plus3         fit the Plus 3 disc system (Plus 1 is fitted unless --no-plus1)
+    --no-plus1      leave the Plus 1 off (no joysticks, printer or expansion ROM)
+    --disk FILE     put a disc image (.adf .adl .ssd .dsd) in drive 0 (implies --plus3)
+    --disk1 FILE    ... in drive 1
     --debug         open all the debugger windows
     -h, --help      show this message
 ";
@@ -23,6 +27,9 @@ pub struct Options {
     pub rom_dir: Option<PathBuf>,
     pub tape: Option<PathBuf>,
     pub debug: bool,
+    pub plus3: bool,
+    pub no_plus1: bool,
+    pub disks: [Option<PathBuf>; 2],
     pub help: bool,
 }
 
@@ -34,6 +41,13 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
         match arg.as_str() {
             "-h" | "--help" => options.help = true,
             "--debug" => options.debug = true,
+            "--plus3" => options.plus3 = true,
+            "--no-plus1" => options.no_plus1 = true,
+            "--disk" | "--disk1" => {
+                let file = args.next().ok_or(format!("{arg} needs a file name"))?;
+                options.disks[(arg == "--disk1") as usize] = Some(PathBuf::from(file));
+                options.plus3 = true;
+            }
             "--tape" => {
                 let file = args.next().ok_or("--tape needs a file name")?;
                 options.tape = Some(PathBuf::from(file));
@@ -71,6 +85,19 @@ mod tests {
         assert!(!o.help);
         assert!(parse_str(&["-h"]).unwrap().help);
         assert!(parse_str(&["--help"]).unwrap().help);
+    }
+
+    #[test]
+    fn expansion_options() {
+        let o = parse_str(&["--no-plus1", "--disk", "a.adf", "--disk1", "b.ssd"]).unwrap();
+        assert!(o.no_plus1 && o.plus3, "a disc implies the Plus 3");
+        assert_eq!(
+            o.disks,
+            [Some(PathBuf::from("a.adf")), Some(PathBuf::from("b.ssd"))]
+        );
+        let o = parse_str(&["--plus3"]).unwrap();
+        assert!(o.plus3 && !o.no_plus1 && o.disks == [None, None]);
+        assert!(parse_str(&["--disk"]).unwrap_err().contains("--disk needs"));
     }
 
     #[test]

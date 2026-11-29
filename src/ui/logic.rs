@@ -87,6 +87,20 @@ pub fn centred_samples(samples: &[f32], volume: f32) -> Vec<f32> {
     samples.iter().map(|s| (s - 0.5) * gain).collect()
 }
 
+/// The Plus 1 joystick as the arrow keys and Space make it: full deflection
+/// either way, and fire.
+pub fn stick_from_keys(held: &HashSet<Key>) -> crate::machine::expansion::Stick {
+    let axis = |negative: Key, positive: Key| {
+        (held.contains(&positive) as i16 - held.contains(&negative) as i16) * 127
+    };
+    crate::machine::expansion::Stick {
+        x: axis(Key::ArrowLeft, Key::ArrowRight),
+        // Up is negative on the screen but the stick reads up as positive.
+        y: axis(Key::ArrowDown, Key::ArrowUp),
+        fire: held.contains(&Key::Space),
+    }
+}
+
 /// The largest whole number of times the 640x512 picture fits in `available`
 /// (width, height), but at least 1.
 pub fn integer_scale(available: (f32, f32), picture: (f32, f32)) -> f32 {
@@ -186,6 +200,19 @@ mod tests {
         assert!(sound_is_audible(false, 1.0));
         assert!(!sound_is_audible(true, 1.0));
         assert!(!sound_is_audible(false, 2.0));
+    }
+
+    #[test]
+    fn arrow_keys_make_a_joystick() {
+        let held = |keys: &[Key]| keys.iter().copied().collect::<HashSet<Key>>();
+        let rest = stick_from_keys(&held(&[]));
+        assert_eq!((rest.x, rest.y, rest.fire), (0, 0, false));
+        let up_right = stick_from_keys(&held(&[Key::ArrowUp, Key::ArrowRight, Key::Space]));
+        assert_eq!((up_right.x, up_right.y, up_right.fire), (127, 127, true));
+        let down_left = stick_from_keys(&held(&[Key::ArrowDown, Key::ArrowLeft]));
+        assert_eq!((down_left.x, down_left.y), (-127, -127));
+        let both = stick_from_keys(&held(&[Key::ArrowLeft, Key::ArrowRight]));
+        assert_eq!(both.x, 0, "opposite keys cancel");
     }
 
     #[test]

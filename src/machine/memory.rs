@@ -147,6 +147,24 @@ impl Memory {
         Ok(())
     }
 
+    /// Fit a ROM smaller than 16K (the Plus 1's is 4K): it repeats to fill the
+    /// slot, as a smaller chip with unconnected address lines would.
+    pub fn load_rom_repeated(&mut self, slot: u8, bytes: &[u8]) -> Result<(), RomError> {
+        if bytes.is_empty() || !ROM_SIZE.is_multiple_of(bytes.len()) {
+            return Err(RomError(format!(
+                "ROM {slot} is {} bytes: not a size that divides 16K",
+                bytes.len()
+            )));
+        }
+        let repeated: Vec<u8> = bytes.iter().copied().cycle().take(ROM_SIZE).collect();
+        self.load_rom(slot, &repeated)
+    }
+
+    /// Take a ROM out of its slot.
+    pub fn unload_rom(&mut self, slot: u8) {
+        self.roms[slot as usize] = None;
+    }
+
     /// Load the OS and BASIC from `dir` (`os100.rom`, `basic2.rom`).
     pub fn load_standard_roms(&mut self, dir: &Path) -> Result<(), RomError> {
         let read = |name: &str| {
@@ -276,6 +294,23 @@ mod tests {
         m.load_os(&os).unwrap();
         assert_eq!(m.os_byte(0xC000), 0x11);
         assert_eq!(m.os_byte(0xFFFF), 0x22);
+    }
+
+    #[test]
+    fn small_roms_repeat_to_fill_the_slot_and_can_be_removed() {
+        let mut m = Memory::new();
+        m.load_rom_repeated(12, &[1, 2, 3, 4].repeat(1024)).unwrap(); // 4K
+        assert_eq!(m.read_rom(Region::PagedRom(12), 0x8000), Some(1));
+        assert_eq!(m.read_rom(Region::PagedRom(12), 0x8003), Some(4));
+        assert_eq!(
+            m.read_rom(Region::PagedRom(12), 0x9000),
+            Some(1),
+            "repeated"
+        );
+        assert!(m.load_rom_repeated(12, &[0; 3000]).is_err());
+        assert!(m.load_rom_repeated(12, &[]).is_err());
+        m.unload_rom(12);
+        assert!(!m.has_rom(12));
     }
 
     #[test]

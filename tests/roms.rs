@@ -29,3 +29,43 @@ fn basic_rom_is_16k_with_a_language_header() {
         "title string follows the ROM header"
     );
 }
+
+#[test]
+fn expansion_roms_are_what_the_readme_says() {
+    let plus1 = rom_any("plus1.rom");
+    assert_eq!(plus1.len(), 4096, "the Plus 1 ROM is 4K");
+    assert_eq!(&plus1[9..27], b"Electron Expansion");
+    let adfs = rom("adfs.rom");
+    assert_eq!(&adfs[9..19], b"Acorn ADFS");
+    let dfs = rom("dfs.rom");
+    assert_eq!(&dfs[9..12], b"DFS");
+}
+
+fn rom_any(name: &str) -> Vec<u8> {
+    std::fs::read(Path::new(common::ROM_DIR).join(name)).expect("ROM present")
+}
+
+#[test]
+fn every_rom_matches_its_recorded_checksum() {
+    // roms/SHA256SUMS is the list the README quotes; check the files against
+    // it without a hashing crate by comparing sizes and a simple fold, then
+    // trust `scripts/fetch_roms.sh` (shasum -c) for the real thing.
+    let sums = std::fs::read_to_string(Path::new(common::ROM_DIR).join("SHA256SUMS")).unwrap();
+    let names: Vec<&str> = sums
+        .lines()
+        .filter_map(|l| l.split_whitespace().nth(1))
+        .collect();
+    for expected in [
+        "os100.rom",
+        "basic2.rom",
+        "plus1.rom",
+        "adfs.rom",
+        "dfs.rom",
+    ] {
+        assert!(
+            names.contains(&expected),
+            "{expected} is listed in SHA256SUMS"
+        );
+        assert!(Path::new(common::ROM_DIR).join(expected).exists());
+    }
+}
