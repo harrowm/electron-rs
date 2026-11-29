@@ -18,11 +18,13 @@
 //!
 //! Only the bottom four address bits are decoded: `FE15` is `FE05`.
 
+pub mod display;
 pub mod interrupts;
 pub mod video;
 
 use serde::{Deserialize, Serialize};
 
+use self::display::Display;
 use self::interrupts::{DISPLAY_END, Interrupts, RECEIVE_FULL, RTC};
 use self::video::{DisplayMode, Raster, RasterEvents};
 use super::memory::RomPage;
@@ -65,6 +67,9 @@ pub enum UlaRevision {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Ula {
     pub raster: Raster,
+    /// The picture being drawn (not saved: it is redrawn every field).
+    #[serde(skip)]
+    pub display: Display,
     pub interrupts: Interrupts,
     pub mode: DisplayMode,
     /// Screen start address bits 14 to 6, as a 9-bit number.
@@ -94,6 +99,7 @@ impl Ula {
     pub fn power_on() -> Self {
         Ula {
             raster: Raster::default(),
+            display: Display::default(),
             interrupts: Interrupts::power_on(),
             mode: DisplayMode::from_bits(6),
             screen_base: 0,
@@ -123,9 +129,15 @@ impl Ula {
         self.screen_base << 6
     }
 
-    /// Advance one tick (500 ns): the beam moves on and interrupts rise.
-    pub fn tick(&mut self) -> RasterEvents {
+    /// Advance one tick (500 ns): the picture is drawn, the beam moves on and
+    /// interrupts rise. `ram` is main memory, which the ULA reads to draw.
+    pub fn tick(&mut self, ram: &[u8]) -> RasterEvents {
+        let at = self.raster;
+        self.display.tick(&at, self.mode, &self.palette, ram);
         let events = self.raster.advance(self.mode);
+        if events.new_field {
+            self.display.start_field(self.screen_base, self.mode);
+        }
         if events.rtc {
             self.interrupts.raise(RTC);
         }
@@ -307,7 +319,7 @@ mod tests {
         let mut ula = Ula::power_on();
         let mut ticks = 0u64;
         while !ula.interrupts.peek_status() & 0x08 != 0 {
-            ula.tick();
+            ula.tick(&[0; 0x8000]);
             ticks += 1;
         }
         assert_eq!(ticks, 99 * 128);
@@ -320,7 +332,7 @@ mod tests {
         ula.write(0xFE05, 0x03);
         ula.write(0xFE00, 0x7C);
         for _ in 0..1000 {
-            ula.tick();
+            ula.tick(&[0; 0x8000]);
         }
         let beam = ula.raster;
         ula.reset();

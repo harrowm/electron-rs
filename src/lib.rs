@@ -4,3 +4,4 @@
 //! tape, the Plus 1 and Plus 3) is in [`machine`].
 
 pub mod machine;
+pub mod ui;

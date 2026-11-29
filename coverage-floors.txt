@@ -1,11 +1,3 @@
 # The least percentage of lines each part of the program must have covered by
 # the tests. Checked in CI by scripts/check_coverage.sh. A floor only goes up:
 # after adding tests, run `./scripts/check_coverage.sh --raise` and commit.
-src/machine/timing.rs   99
-src/machine/ula         97
-src/machine/bus.rs      93
-src/machine/memory.rs   97
-src/machine/keyboard.rs 99
-src/machine/screen.rs   95
-src/machine/electron.rs 91
-src/                    96

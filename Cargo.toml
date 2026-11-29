@@ -8,6 +8,8 @@ license = "GPL-3.0-or-later"
 [dependencies]
 m6502 = { version = "0.1", features = ["serde"] }
 flate2 = "1.1.11"
+eframe = "0.37.0"
+png = "0.18.1"
 serde = { version = "1.0.229", features = ["derive"] }
 
 

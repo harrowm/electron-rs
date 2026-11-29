@@ -54,7 +54,7 @@ impl ElectronBus {
             raster.contended_after(at - start, mode)
         });
         for _ in 0..cost {
-            self.ula.tick();
+            self.ula.tick(&self.memory.ram[..]);
         }
         self.ticks += cost as u64;
     }

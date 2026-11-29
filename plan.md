@@ -453,3 +453,55 @@ Decisions and findings:
 8. The M1 gate item "run the real OS to its first VBL-wait" is superseded by the whole boot working.
 9. Coverage floors were reset to per-module values (the M1 placeholder floor of 98% for all of `src/`
    was only right for a three-file crate). They go up from here.
+
+## M3: video (done)
+
+**Result: the picture matches the real ULA design pixel for pixel, scanline by scanline, in all seven
+modes, over awkward screen start addresses, with random palettes.** Commit: M3 + M4 (see below).
+
+* `machine/ula/display.rs`: `Display` (the address counters of the VHDL: a 12-bit cell counter in units of
+  8 bytes, a 9-bit row start in units of 64; loaded from `FE02/03` at the start of each field; stepping
+  through the 640-pixel line, rewinding at hsync except on a row's last line; wrapping any address below
+  `0800` to the mode's start), `Framebuffer` (640x256, one byte per pixel, colour bits R=1 G=2 B=4,
+  `to_rgba`), the palette lookup `colour_of` (the VHDL's 16-entry table, as data), `pixel_value` (1, 2 and 4
+  bits per pixel; interleaved bits).
+* `Ula::tick(ram)` now draws: one tick = 8 pixels in the 80-byte modes; in the 40-byte modes a byte lasts
+  two ticks and each pixel is two clocks wide. Blank lines (below the picture, and the two spare lines of a
+  text row) are drawn black.
+* **`tests/vhdl_video.rs`**: the second GHDL co-simulation. `scripts/vhdl/tb_video.vhd` hashes the RGB
+  output of the real design for every 1024-cycle scanline; the script (16 set-ups: each mode, mode 7, start
+  addresses `0000`, `0400`, `7E00`, `7400`, `7000`, `3140`, `7F80`, `6A40`) writes the mode, a random
+  palette and the start address, then idles 2.5 fields. We hash our own pixels the same way, compare every
+  line of every quiet field (about 10,000 lines), and they are identical. The VHDL's pixel output lags
+  its beam by exactly 2 sixteenths-of-a-microsecond clocks (found by trying 0 to 16).
+  `tests/golden/ula_video.{script,log}.gz` are committed (50 KB).
+  Mutation checks: the wrap threshold, the text-mode row length, the 40-column pixel width, one palette
+  entry, the row advance and the wrap base each make it fail.
+* Finding: the first version of the script let a random palette show every colour the same, so one
+  set-up checked nothing (a mutant survived). The generator now insists on contrast (it carries a copy of the
+  palette map) and the test asserts every set-up's picture has at least 2 colours.
+* Not done in M3 (deliberately): sub-tick effects (a register changing mid-tick), the border (outside
+  the 640x256 picture the display is black), interlace (fields are drawn over each other).
+
+## M4: front end (done)
+
+* `ui/app.rs`: an eframe window: the 640x256 picture shown twice as tall (PAL lines are 2x a pixel) at an
+  integer scale, menu bar (File: screenshot, quit; Run: BREAK, power off/on, pause, speed 25% to 1000%), a
+  status line (mode, speed). F12 = BREAK, F10 = screenshot (PNG, `electron-YYYYMMDD-HHMMSS.png`). The
+  emulation is paced by `ui/logic.rs::TickDebt` (ported from atom-rs's `CycleDebt`, now in 2 MHz ticks):
+  it owes ticks for elapsed real time, runs them in slices of at most 40,000, and drops a backlog
+  rather than spiral.
+* `ui/keymap.rs`: host key to Electron key by position (US layout): host `;` is the Electron's `;`, host `'`
+  is `:`, Tab = FUNC, End = COPY, Backspace/Delete = DELETE, F12 = BREAK; Shift/Ctrl/Alt = SHIFT/CTRL/FUNC.
+  Not yet rebindable (atom-rs has a key-map window; later).
+* `main.rs`: `electron-rs [ROM_DIR]`, `--help`; the ROM folder defaults to `roms/` then the folder beside
+  the program.
+* Tests: pure logic (`TickDebt`, scaling, key application), the window drawn headlessly through egui in
+  three states (running, paused, no ROMs), emulation following the wall clock, screenshot written and
+  decoded. The real window was launched: it starts and keeps running (checked for 6 s); I cannot watch it.
+* **Speed** (`examples/bench.rs`, release, while a GHDL simulation was also running): about 38x real
+  time in mode 6 and 19x in mode 0 (mode 0 draws and stalls the CPU more). The plan's budget was 20x.
+  Fast enough; the per-tick work is cheap and there is headroom (nothing has been optimised yet).
+* `examples/screenshot.rs` writes the picture of a booted (and optionally typing) Electron as a PPM;
+  looking at it confirmed the boot screen is right ("Acorn Electron" and its logo glyph, BASIC, `>`). The `?`
+  of M2's notes is the Electron logo character.
