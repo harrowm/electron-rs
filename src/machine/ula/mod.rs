@@ -20,12 +20,14 @@
 
 pub mod display;
 pub mod interrupts;
+pub mod serial;
 pub mod video;
 
 use serde::{Deserialize, Serialize};
 
 use self::display::Display;
 use self::interrupts::{DISPLAY_END, Interrupts, RECEIVE_FULL, RTC};
+use self::serial::{Serial, SerialIo, SerialOutput};
 use self::video::{DisplayMode, Raster, RasterEvents};
 use super::memory::RomPage;
 
@@ -64,6 +66,13 @@ pub enum UlaRevision {
     Issue6,
 }
 
+/// What a tick of the ULA produced.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TickOutput {
+    pub events: RasterEvents,
+    pub serial: SerialOutput,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Ula {
     pub raster: Raster,
@@ -71,6 +80,8 @@ pub struct Ula {
     #[serde(skip)]
     pub display: Display,
     pub interrupts: Interrupts,
+    /// The speaker and cassette engine.
+    pub serial: Serial,
     pub mode: DisplayMode,
     /// Screen start address bits 14 to 6, as a 9-bit number.
     screen_base: u16,
@@ -101,6 +112,7 @@ impl Ula {
             raster: Raster::default(),
             display: Display::default(),
             interrupts: Interrupts::power_on(),
+            serial: Serial::default(),
             mode: DisplayMode::from_bits(6),
             screen_base: 0,
             palette: [0; 8],
@@ -129,9 +141,16 @@ impl Ula {
         self.screen_base << 6
     }
 
-    /// Advance one tick (500 ns): the picture is drawn, the beam moves on and
-    /// interrupts rise. `ram` is main memory, which the ULA reads to draw.
+    /// Advance one tick with nothing playing on the cassette input.
     pub fn tick(&mut self, ram: &[u8]) -> RasterEvents {
+        self.tick_io(ram, false).events
+    }
+
+    /// Advance one tick (500 ns): the picture is drawn, the beam moves on,
+    /// interrupts rise, and the speaker and cassette run. `ram` is main
+    /// memory, which the ULA reads to draw; `cas_in` is the level of the
+    /// cassette input.
+    pub fn tick_io(&mut self, ram: &[u8], cas_in: bool) -> TickOutput {
         let at = self.raster;
         self.display.tick(&at, self.mode, &self.palette, ram);
         let events = self.raster.advance(self.mode);
@@ -144,7 +163,20 @@ impl Ula {
         if events.display_end {
             self.interrupts.raise(DISPLAY_END);
         }
-        events
+        let mut io = SerialIo {
+            mode: self.comms,
+            counter: self.counter,
+            motor: self.motor,
+            data_shift: &mut self.data_shift,
+            interrupts: &mut self.interrupts,
+        };
+        let serial = self.serial.tick(&mut io, cas_in);
+        TickOutput { events, serial }
+    }
+
+    /// The cassette output level.
+    pub fn cas_out(&self) -> bool {
+        self.serial.cas_out(self.data_shift)
     }
 
     pub fn irq(&self) -> bool {

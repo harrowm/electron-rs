@@ -505,3 +505,51 @@ modes, over awkward screen start addresses, with random palettes.** Commit: M3 +
 * `examples/screenshot.rs` writes the picture of a booted (and optionally typing) Electron as a PPM;
   looking at it confirmed the boot screen is right ("Acorn Electron" and its logo glyph, BASIC, `>`). The `?`
   of M2's notes is the Electron logo character.
+
+## M5: sound and tape (done)
+
+**Result: the OS plays a note of 269 Hz through the ULA's counter, and `SAVE` then `LOAD` round-trips a
+BASIC program through the ULA's cassette transmitter and receiver, a UEF file, and back.** Commit: M5.
+
+* `machine/ula/serial.rs`: the ULA's one 16-bit counter doing three jobs, ported cycle by cycle (8 clocks
+  per tick) from ElectronULA.vhd: **sound** (counts down from `FE06 x 256`, the speaker flips at zero),
+  **cassette in** (times the high part of each pulse: over 5000 clocks is a 0 bit, under that a 1;
+  detects leader tone, start bit, data bits; raises high-tone and receive-full), **cassette out** (free-runs
+  so bits 12 and 13 are the 2400 and 1200 Hz waves; the transmitter state machine steps once per 1200 baud
+  bit, raises transmit-empty, shifts `FE04`). It also reports what it transmits (`TxEvent::Tone`, `Byte`)
+  for the recorder.
+* `machine/tape.rs`: `TapeImage` (chunks: carrier, byte, gap), UEF reader (plain or gzip; chunks 0100,
+  0110, 0111, 0112, 0116; others ignored) and writer, `catalogue()` (BBC/Electron block format),
+  `Tape` (the deck: turns chunks into pulses in 16 MHz clocks, plays only while the motor runs, records).
+* `machine/sound.rs`: the box-average sampler from atom-rs, now fed a fraction of each 2 MHz tick.
+* `ElectronBus` ticks the tape, the speaker sampler and the recorder with the ULA.
+* UI: `ui/audio.rs` (cpal output with DC blocker and fades, from atom-rs), Tape menu (insert UEF, eject,
+  rewind, save recording as UEF; `rfd` dialogs), Sound menu (mute, volume), fast tape (run at 100x while a
+  tape is playing), `--tape FILE`, `src/cli.rs`. Tests never open the sound card.
+* Tests: 12 serial tests (note frequency 268-270 Hz for `FE06` = 116; counter 0 and 1 are a still-ish
+  speaker; receiving a leader and five bytes; noise ignored; transmitter sends `A5` and reports it; 2400 Hz
+  idle tone: 4780-4820 edges a second), 16 tape tests, sampler tests, and two integration tests:
+  `tests/sound.rs` (`SOUND 1,-15,53,100` through the real OS: 266-272 Hz; a still speaker is a flat line)
+  and `tests/tape.rs` (**`SAVE "HI"`, recorded, catalogued, written to UEF and read back, `NEW`, `LOAD
+  "HI"`, `LIST`, `RUN` prints HELLO FROM TAPE**).
+
+Decisions and findings:
+
+1. **Sound pitch follows the VHDL**: the speaker flips every 256 x S + 1 clocks of 16 MHz, so a note of
+   16 MHz / (2 x (256 S + 1)). For the S = 116 that the OS writes for pitch 53 (found by running `SOUND` and
+   watching `FE06`; `examples/probe_sound.rs`), that is 269.4 Hz. The AUG's formula (1 MHz / (16 (S+1)) for
+   the flip rate) gives 267 Hz, Elkulator 264.8 Hz, middle C is 261.6: all within 3%. I could not listen.
+2. **Bug found by the round trip:** the transmitter's idle time includes each byte's own stop bit (two cycles
+   of 2400 Hz). Recording that as leader tone inserted a stray cycle between bytes; on playback the
+   receiver saw a tone and raised high-tone after every byte, and the OS never reached its header state
+   (`$C2` flipped between 1 and 3 for ever). The recorder now subtracts the stop bit, so bytes are
+   back to back, as on a real tape. (Chased with a throwaway probe that logged `$C2` and the ULA's
+   interrupt flags per instruction; probes deleted.)
+3. Receiving needs no "press PLAY": the motor bit alone decides if the tape moves; a tape in the deck
+   starts at its beginning when inserted.
+4. A tape's idle high-tone interrupts between bytes are real (the receiver goes back to tone after a
+   stop bit unless a start bit follows at once); the VHDL does the same.
+5. **Not done:** CSW tapes, tape through the speaker, the tape catalogue window, a fast-load trap (fast
+   tape just runs the machine at full speed while the motor runs). Sound could not be listened to; only
+   measured.
+6. A scratch file `/tmp/display.rs.orig` and friends are mine only; nothing outside the repo is needed.

@@ -10,6 +10,8 @@ use m6502::Bus;
 
 use super::keyboard::Keyboard;
 use super::memory::{Memory, Region};
+use super::sound::Sampler;
+use super::tape::Tape;
 use super::timing::access_cost;
 use super::ula::Ula;
 
@@ -17,6 +19,10 @@ pub struct ElectronBus {
     pub memory: Memory,
     pub ula: Ula,
     pub keyboard: Keyboard,
+    /// The cassette deck.
+    pub tape: Tape,
+    /// The speaker, turned into audio samples (off until a sound card wants them).
+    pub sampler: Sampler,
     /// Machine time in ticks (2 MHz cycles) since power-on. This, not the
     /// CPU's cycle count, is the clock.
     pub ticks: u64,
@@ -38,6 +44,8 @@ impl ElectronBus {
             memory: Memory::new(),
             ula: Ula::power_on(),
             keyboard: Keyboard::default(),
+            tape: Tape::new(),
+            sampler: Sampler::new(super::electron::CLOCK_HZ, 44_100.0),
             ticks: 0,
             external_irq: false,
             nmi_edge: false,
@@ -54,7 +62,13 @@ impl ElectronBus {
             raster.contended_after(at - start, mode)
         });
         for _ in 0..cost {
-            self.ula.tick(&self.memory.ram[..]);
+            let cas_in = self.tape.level();
+            let out = self.ula.tick_io(&self.memory.ram[..], cas_in);
+            self.tape.advance(self.ula.motor);
+            self.sampler.tick(out.serial.speaker_high as f32 / 8.0);
+            if let Some(event) = out.serial.tx {
+                self.tape.record(event);
+            }
         }
         self.ticks += cost as u64;
     }

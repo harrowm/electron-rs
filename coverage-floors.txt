@@ -8,8 +8,12 @@ src/machine/memory.rs   97
 src/machine/keyboard.rs 99
 src/machine/screen.rs   95
 src/machine/electron.rs 91
-src/ui/app.rs           25
+src/ui/app.rs           51
 src/ui/logic.rs         97
 src/ui/keymap.rs        99
 src/ui/screenshot.rs    97
-src/                    85
+src/                    86
+src/machine/tape.rs     97
+src/machine/sound.rs    99
+src/cli.rs              99
+src/ui/audio.rs         57

@@ -2,21 +2,8 @@
 
 use std::path::PathBuf;
 
+use electron_rs::cli;
 use electron_rs::ui::app::ElectronApp;
-
-const USAGE: &str = "\
-electron-rs: an Acorn Electron emulator
-
-USAGE:
-    electron-rs [OPTIONS] [ROM_DIR]
-
-ARGS:
-    ROM_DIR     folder holding os100.rom and basic2.rom (default: roms/, then
-                the folder beside the program)
-
-OPTIONS:
-    -h, --help  show this message
-";
 
 /// Where the ROMs are if none were named: `roms/` here, or beside the program.
 fn default_rom_dir() -> PathBuf {
@@ -32,21 +19,18 @@ fn default_rom_dir() -> PathBuf {
 }
 
 fn main() -> eframe::Result {
-    let mut rom_dir = None;
-    for arg in std::env::args().skip(1) {
-        match arg.as_str() {
-            "-h" | "--help" => {
-                print!("{USAGE}");
-                return Ok(());
-            }
-            other if other.starts_with('-') => {
-                eprintln!("electron-rs: unknown option {other}\n\n{USAGE}");
-                std::process::exit(2);
-            }
-            folder => rom_dir = Some(PathBuf::from(folder)),
+    let options = match cli::parse(std::env::args().skip(1)) {
+        Ok(options) => options,
+        Err(message) => {
+            eprintln!("electron-rs: {message}\n\n{}", cli::USAGE);
+            std::process::exit(2);
         }
+    };
+    if options.help {
+        print!("{}", cli::USAGE);
+        return Ok(());
     }
-    let rom_dir = rom_dir.unwrap_or_else(default_rom_dir);
+    let rom_dir = options.rom_dir.clone().unwrap_or_else(default_rom_dir);
     let native_options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title("Acorn Electron")
@@ -56,6 +40,6 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Acorn Electron",
         native_options,
-        Box::new(move |_cc| Ok(Box::new(ElectronApp::new(rom_dir)))),
+        Box::new(move |_cc| Ok(Box::new(ElectronApp::new(rom_dir, options)))),
     )
 }

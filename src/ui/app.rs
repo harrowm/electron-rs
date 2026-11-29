@@ -6,10 +6,14 @@ use std::time::Instant;
 
 use eframe::egui::{self, Key, TextureHandle, TextureOptions, Vec2};
 
+use super::audio::AudioOutput;
 use super::keymap::KeyMap;
 use super::logic::{self, TickDebt};
 use super::screenshot;
+use crate::cli::Options;
 use crate::machine::Electron;
+use crate::machine::electron::CLOCK_HZ;
+use crate::machine::tape::TapeImage;
 use crate::machine::ula::display::{HEIGHT, WIDTH};
 
 /// Speeds on the Run menu.
@@ -36,13 +40,32 @@ pub struct ElectronApp {
     window_start: Instant,
     window_ticks: u64,
     status: String,
+    audio: Option<AudioOutput>,
+    muted: bool,
+    volume: f32,
+    /// Run at top speed while the tape is playing.
+    fast_tape: bool,
 }
 
 impl ElectronApp {
-    pub fn new(rom_dir: PathBuf) -> Self {
+    pub fn new(rom_dir: PathBuf, options: Options) -> Self {
         let mut electron = Electron::new();
         let rom_error = electron.load_roms(&rom_dir).err().map(|e| e.to_string());
-        ElectronApp {
+        // No sound card (or no permission to open it) is not an error.
+        // (And never in the tests: they must not touch the sound card.)
+        let audio = if cfg!(test) {
+            None
+        } else {
+            AudioOutput::new().ok()
+        };
+        if let Some(audio) = &audio {
+            electron
+                .bus
+                .sampler
+                .set_sample_rate(CLOCK_HZ, audio.sample_rate() as f64);
+            electron.bus.sampler.enabled = true;
+        }
+        let mut app = ElectronApp {
             electron,
             rom_dir,
             rom_error,
@@ -56,7 +79,67 @@ impl ElectronApp {
             window_start: Instant::now(),
             window_ticks: 0,
             status: String::new(),
+            audio,
+            muted: false,
+            volume: 0.5,
+            fast_tape: true,
+        };
+        if let Some(tape) = options.tape {
+            app.insert_tape_file(&tape);
         }
+        app
+    }
+
+    /// Put the tape in `path` (a UEF file, plain or gzipped) in the recorder.
+    pub fn insert_tape_file(&mut self, path: &std::path::Path) {
+        let result = std::fs::read(path)
+            .map_err(|e| e.to_string())
+            .and_then(|bytes| TapeImage::from_uef(&bytes));
+        self.status = match result {
+            Ok(image) => {
+                self.electron.bus.tape.insert(image);
+                format!("Tape inserted: {}", path.display())
+            }
+            Err(e) => format!("Cannot use {}: {e}", path.display()),
+        };
+    }
+
+    /// Write what the Electron has recorded to `path` as a UEF file.
+    pub fn save_recording(&mut self, path: &std::path::Path) {
+        let image = self.electron.bus.tape.recorded();
+        self.status = if image.chunks.is_empty() {
+            "Nothing has been recorded".to_string()
+        } else {
+            match std::fs::write(path, image.to_uef()) {
+                Ok(()) => format!("Recording saved: {}", path.display()),
+                Err(e) => format!("Cannot save {}: {e}", path.display()),
+            }
+        };
+    }
+
+    /// Throw away queued sound so a jump in the speaker level (a restart) is
+    /// not heard as a click.
+    fn restart_audio(&self) {
+        if let Some(audio) = &self.audio {
+            audio.clear();
+        }
+    }
+
+    /// Hand the sound made since last time to the sound card.
+    fn play_sound(&mut self) {
+        let samples = self.electron.bus.sampler.take_samples();
+        if let Some(audio) = &self.audio
+            && logic::sound_is_audible(self.muted, self.effective_speed())
+        {
+            audio.push(&logic::centred_samples(&samples, self.volume));
+        }
+    }
+
+    /// The speed we really run at: the slider, or flat out while a tape loads.
+    fn effective_speed(&self) -> f32 {
+        let tape = &self.electron.bus.tape;
+        let playing = tape.has_tape() && self.electron.bus.ula.motor && !tape.at_end();
+        logic::effective_speed(self.speed, self.fast_tape, playing)
     }
 
     fn running(&self) -> bool {
@@ -74,7 +157,7 @@ impl ElectronApp {
             self.debt.forget();
             return;
         }
-        self.debt.owe(elapsed, self.speed);
+        self.debt.owe(elapsed, self.effective_speed());
         let deadline = now + std::time::Duration::from_millis(12);
         let start_ticks = self.electron.bus.ticks;
         while let Some(slice) = self.debt.next_slice() {
@@ -86,6 +169,7 @@ impl ElectronApp {
                 break;
             }
         }
+        self.play_sound();
         self.window_ticks += self.electron.bus.ticks - start_ticks;
         let window = self.window_start.elapsed().as_secs_f64();
         if window >= 1.0 {
@@ -107,6 +191,7 @@ impl ElectronApp {
         );
         if brk && self.running() {
             self.electron.reset();
+            self.restart_audio();
         }
         if screenshot_key {
             self.save_screenshot();
@@ -160,13 +245,65 @@ impl ElectronApp {
                     ui.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             });
+            ui.menu_button("Tape", |ui| {
+                if ui.button("Insert tape...").clicked() {
+                    if let Some(path) = rfd::FileDialog::new()
+                        .add_filter("UEF tape", &["uef", "gz"])
+                        .pick_file()
+                    {
+                        self.insert_tape_file(&path);
+                    }
+                    ui.close();
+                }
+                let has_tape = self.electron.bus.tape.has_tape();
+                if ui
+                    .add_enabled(has_tape, egui::Button::new("Eject"))
+                    .clicked()
+                {
+                    self.electron.bus.tape.eject();
+                    self.status = "Tape ejected".to_string();
+                    ui.close();
+                }
+                if ui
+                    .add_enabled(has_tape, egui::Button::new("Rewind"))
+                    .clicked()
+                {
+                    self.electron.bus.tape.rewind();
+                    self.status = "Tape rewound".to_string();
+                    ui.close();
+                }
+                ui.separator();
+                ui.checkbox(&mut self.fast_tape, "Fast tape (full speed while loading)");
+                let recorded = !self.electron.bus.tape.recorded().chunks.is_empty();
+                if ui
+                    .add_enabled(recorded, egui::Button::new("Save recording as UEF..."))
+                    .clicked()
+                {
+                    if let Some(path) = rfd::FileDialog::new()
+                        .set_file_name("recording.uef")
+                        .save_file()
+                    {
+                        self.save_recording(&path);
+                    }
+                    ui.close();
+                }
+            });
+            ui.menu_button("Sound", |ui| {
+                ui.checkbox(&mut self.muted, "Mute");
+                ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).text("Volume"));
+                if self.audio.is_none() {
+                    ui.label("(no sound device)");
+                }
+            });
             ui.menu_button("Run", |ui| {
                 if ui.button("BREAK (F12)").clicked() {
                     self.electron.reset();
+                    self.restart_audio();
                     ui.close();
                 }
                 if ui.button("Switch off and on again").clicked() {
                     self.electron.power_on();
+                    self.restart_audio();
                     ui.close();
                 }
                 ui.checkbox(&mut self.paused, "Pause");
@@ -187,6 +324,16 @@ impl ElectronApp {
                 ui.label("paused");
             } else {
                 ui.label(format!("{:.0}% of real time", self.achieved * 100.0));
+            }
+            let tape = &self.electron.bus.tape;
+            if tape.has_tape() {
+                ui.separator();
+                let motor = if self.electron.bus.ula.motor {
+                    " (motor on)"
+                } else {
+                    ""
+                };
+                ui.label(format!("Tape {:.0}%{motor}", tape.progress() * 100.0));
             }
             if !self.status.is_empty() {
                 ui.separator();
@@ -241,7 +388,7 @@ mod tests {
         let roms = PathBuf::from("roms");
         roms.join("os100.rom")
             .exists()
-            .then(|| ElectronApp::new(roms))
+            .then(|| ElectronApp::new(roms, Options::default()))
     }
 
     /// Draw the main panels once, as `ui` does, without a real window.
@@ -261,7 +408,7 @@ mod tests {
         draw(&mut app, &ctx);
         app.paused = true;
         draw(&mut app, &ctx);
-        let mut broken = ElectronApp::new(PathBuf::from("no/such/folder"));
+        let mut broken = ElectronApp::new(PathBuf::from("no/such/folder"), Options::default());
         assert!(broken.rom_error.is_some());
         draw(&mut broken, &ctx);
         assert!(!broken.running());
@@ -284,6 +431,57 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(10));
         app.run_emulation();
         assert_eq!(app.electron.bus.ticks, t1);
+    }
+
+    #[test]
+    fn a_playing_tape_runs_at_full_speed_if_fast_tape_is_on() {
+        let Some(mut app) = app() else { return };
+        assert_eq!(app.effective_speed(), 1.0);
+        let image = TapeImage {
+            chunks: vec![crate::machine::tape::TapeChunk::Carrier { cycles: 100 }],
+        };
+        app.electron.bus.tape.insert(image);
+        assert_eq!(app.effective_speed(), 1.0, "the motor is off");
+        app.electron.bus.ula.write(0xFE07, 0x40); // motor on
+        assert_eq!(app.effective_speed(), logic::MAX_SPEED);
+        app.fast_tape = false;
+        assert_eq!(app.effective_speed(), 1.0);
+    }
+
+    #[test]
+    fn tapes_are_inserted_from_files_and_bad_ones_are_reported() {
+        let Some(mut app) = app() else { return };
+        let dir = std::env::temp_dir().join(format!("electron-rs-tape-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let good = dir.join("good.uef");
+        let image = TapeImage {
+            chunks: vec![crate::machine::tape::TapeChunk::Byte(1)],
+        };
+        std::fs::write(&good, image.to_uef()).unwrap();
+        app.insert_tape_file(&good);
+        assert!(app.status.starts_with("Tape inserted"), "{}", app.status);
+        assert!(app.electron.bus.tape.has_tape());
+        let bad = dir.join("bad.uef");
+        std::fs::write(&bad, b"junk").unwrap();
+        app.insert_tape_file(&bad);
+        assert!(app.status.starts_with("Cannot use"), "{}", app.status);
+        app.insert_tape_file(&dir.join("missing.uef"));
+        assert!(app.status.starts_with("Cannot use"));
+        // Nothing recorded yet; then something is.
+        let out = dir.join("out.uef");
+        app.save_recording(&out);
+        assert_eq!(app.status, "Nothing has been recorded");
+        app.electron
+            .bus
+            .tape
+            .record(crate::machine::ula::serial::TxEvent::Byte(0x2A));
+        app.save_recording(&out);
+        assert!(app.status.starts_with("Recording saved"), "{}", app.status);
+        let back = TapeImage::from_uef(&std::fs::read(&out).unwrap()).unwrap();
+        assert_eq!(back.chunks, [crate::machine::tape::TapeChunk::Byte(0x2A)]);
+        app.save_recording(&dir.join("no/such/folder/out.uef"));
+        assert!(app.status.starts_with("Cannot save"), "{}", app.status);
+        std::fs::remove_dir_all(dir).ok();
     }
 
     #[test]

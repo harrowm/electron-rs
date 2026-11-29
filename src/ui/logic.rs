@@ -80,6 +80,13 @@ pub fn sound_is_audible(muted: bool, speed: f32) -> bool {
     !muted && speed <= MAX_AUDIBLE_SPEED
 }
 
+/// Speaker samples are 0.0 to 1.0 (the fraction of time the speaker was high);
+/// centre them on zero and apply the volume.
+pub fn centred_samples(samples: &[f32], volume: f32) -> Vec<f32> {
+    let gain = volume * 2.0;
+    samples.iter().map(|s| (s - 0.5) * gain).collect()
+}
+
 /// The largest whole number of times the 640x512 picture fits in `available`
 /// (width, height), but at least 1.
 pub fn integer_scale(available: (f32, f32), picture: (f32, f32)) -> f32 {
@@ -179,6 +186,12 @@ mod tests {
         assert!(sound_is_audible(false, 1.0));
         assert!(!sound_is_audible(true, 1.0));
         assert!(!sound_is_audible(false, 2.0));
+    }
+
+    #[test]
+    fn speaker_samples_are_centred_and_scaled() {
+        assert_eq!(centred_samples(&[0.0, 0.5, 1.0], 0.5), [-0.5, 0.0, 0.5]);
+        assert!(centred_samples(&[], 1.0).is_empty());
     }
 
     #[test]
