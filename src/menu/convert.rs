@@ -72,10 +72,15 @@ pub fn is_basic(data: &[u8]) -> bool {
 fn disc_name(tape_name: &str, index: usize, taken: &[String]) -> String {
     let mut name: String = tape_name
         .chars()
-        .filter(|c| c.is_ascii_graphic() && !matches!(c, '.' | ':' | '"' | '#' | '*' | '|' | '$'))
+        .map(|c| c.to_ascii_uppercase())
+        // Only what the keyboard can type, so that a name can be typed in a command.
+        .filter(|&c| {
+            crate::machine::keyboard::key_for_char(c).is_some()
+                && c.is_ascii_graphic()
+                && !matches!(c, '.' | ':' | '"' | '#' | '*' | '|' | '$')
+        })
         .take(7)
-        .collect::<String>()
-        .to_ascii_uppercase();
+        .collect::<String>();
     if name.is_empty() {
         name = format!("PART{index}");
     }

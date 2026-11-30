@@ -2755,7 +2755,8 @@
       },
       "problems": [
         "tape name \"\\u{8e}\\u{8b}\\u{90}\" had to become PART2 on the disc",
-        "A_B_IN loads at &0C00, below where DFS leaves memory free (&1D00)"
+        "tape name \"A_B_IN\" had to become ABIN on the disc",
+        "ABIN loads at &0C00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
         "result": "running"
@@ -5655,11 +5656,19 @@
         "file": "GOLDRUN"
       },
       "problems": [
-        "GR_Q1 loads at &1C00, below where DFS leaves memory free (&1D00)",
-        "GR_Q2 loads at &1C00, below where DFS leaves memory free (&1D00)",
-        "GR_Q3 loads at &1C00, below where DFS leaves memory free (&1D00)",
-        "GR_Q4 loads at &1C00, below where DFS leaves memory free (&1D00)",
-        "GR_Q5 loads at &1C00, below where DFS leaves memory free (&1D00)"
+        "tape name \"GR_1\" had to become GR1 on the disc",
+        "tape name \"GR_2\" had to become GR2 on the disc",
+        "tape name \"GR_3\" had to become GR3 on the disc",
+        "tape name \"GR_Q1\" had to become GRQ1 on the disc",
+        "GRQ1 loads at &1C00, below where DFS leaves memory free (&1D00)",
+        "tape name \"GR_Q2\" had to become GRQ2 on the disc",
+        "GRQ2 loads at &1C00, below where DFS leaves memory free (&1D00)",
+        "tape name \"GR_Q3\" had to become GRQ3 on the disc",
+        "GRQ3 loads at &1C00, below where DFS leaves memory free (&1D00)",
+        "tape name \"GR_Q4\" had to become GRQ4 on the disc",
+        "GRQ4 loads at &1C00, below where DFS leaves memory free (&1D00)",
+        "tape name \"GR_Q5\" had to become GRQ5 on the disc",
+        "GRQ5 loads at &1C00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
         "result": "waiting"
@@ -6017,7 +6026,8 @@
       "problems": [
         "tape name \"BONECRUNCH\" had to become BONECRU on the disc",
         "BONE loads at &0400, below where DFS leaves memory free (&1D00)",
-        "BONE_2 loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Bone_2\" had to become BONE2 on the disc",
+        "BONE2 loads at &0E00, below where DFS leaves memory free (&1D00)",
         "tape name \"SCREEN 1\" had to become SCREEN1 on the disc",
         "tape name \"SCREEN 2\" had to become SCREEN2 on the disc",
         "tape name \"SCREEN 3\" had to become SCREEN3 on the disc",
@@ -6080,7 +6090,8 @@
         "file": "BOULDER"
       },
       "problems": [
-        "CODE loads at &0A00, below where DFS leaves memory free (&1D00)"
+        "CODE loads at &0A00, below where DFS leaves memory free (&1D00)",
+        "tape name \"___1___\" had to become 1 on the disc"
       ],
       "tape_result": {
         "result": "running"
@@ -6933,7 +6944,8 @@
         "file": "BULLY"
       },
       "problems": [
-        "B_E loads at &0900, below where DFS leaves memory free (&1D00)"
+        "tape name \"B_E\" had to become BE on the disc",
+        "BE loads at &0900, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
         "result": "running"
@@ -7772,7 +7784,8 @@
         "file": "CHUCKIE"
       },
       "problems": [
-        "CH_EGG loads at &1100, below where DFS leaves memory free (&1D00)"
+        "tape name \"CH_EGG\" had to become CHEGG on the disc",
+        "CHEGG loads at &1100, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
         "result": "running"
@@ -11560,10 +11573,12 @@
       ],
       "start": {
         "kind": "chain",
-        "file": "E_TYPE1"
+        "file": "ETYPE1"
       },
       "problems": [
-        "E_TYPE2 loads at &10FF, below where DFS leaves memory free (&1D00)",
+        "tape name \"E_TYPE1\" had to become ETYPE1 on the disc",
+        "tape name \"E_TYPE2\" had to become ETYPE2 on the disc",
+        "ETYPE2 loads at &10FF, below where DFS leaves memory free (&1D00)",
         "CODE loads at &1100, below where DFS leaves memory free (&1D00)",
         "CRASH loads at &0400, below where DFS leaves memory free (&1D00)",
         "BOTTOM loads at &0900, below where DFS leaves memory free (&1D00)",
@@ -11575,10 +11590,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"ETYPE1\"\nNot found\n>_"
+        "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -17204,6 +17218,7 @@
       },
       "problems": [
         "tape name \"Hobgoblin\" had to become HOBGOBL on the disc",
+        "tape name \"HOB_SCR\" had to become HOBSCR on the disc",
         "tape name \"HOB 1\" had to become HOB1 on the disc",
         "HOB1 loads at &0700, below where DFS leaves memory free (&1D00)",
         "tape name \"HOB 2\" had to become HOB2 on the disc",
@@ -17902,9 +17917,11 @@
       "problems": [
         "tape name \"HOSTAGES\" had to become HOSTAGE on the disc",
         "tape name \"HOSTAGE\" had to become HOSTAG1 on the disc",
+        "tape name \"HOST_0\" had to become HOST0 on the disc",
         "tape name \"1.HOST1\" had to become 1HOST1 on the disc",
         "1HOST1 loads at &1100, below where DFS leaves memory free (&1D00)",
-        "HOST_1 loads at &0400, below where DFS leaves memory free (&1D00)",
+        "tape name \"HOST_1\" had to become HOST1 on the disc",
+        "HOST1 loads at &0400, below where DFS leaves memory free (&1D00)",
         "tape name \"1.HOST2\" had to become 1HOST2 on the disc",
         "1HOST2 loads at &0900, below where DFS leaves memory free (&1D00)",
         "tape name \"1.HOST3\" had to become 1HOST3 on the disc",
@@ -18603,7 +18620,7 @@
         "tape name \"IDENTIKIT\" had to become IDENTIK on the disc",
         "tape name \"IDENTIKIT2\" had to become IDENTI1 on the disc",
         "IDENTI1 loads at &0D00, below where DFS leaves memory free (&1D00)",
-        "tape name \"IDENT_LAST\" had to become IDENT_L on the disc"
+        "tape name \"IDENT_LAST\" had to become IDENTLA on the disc"
       ],
       "tape_result": {
         "result": "stopped",
@@ -19083,10 +19100,10 @@
         "file": "INDOOR"
       },
       "problems": [
-        "tape name \"1ST_PART\" had to become 1ST_PAR on the disc",
-        "1ST_PAR loads at &0400, below where DFS leaves memory free (&1D00)",
-        "tape name \"2ND_PART\" had to become 2ND_PAR on the disc",
-        "2ND_PAR loads at &0900, below where DFS leaves memory free (&1D00)",
+        "tape name \"1ST_PART\" had to become 1STPART on the disc",
+        "1STPART loads at &0400, below where DFS leaves memory free (&1D00)",
+        "tape name \"2ND_PART\" had to become 2NDPART on the disc",
+        "2NDPART loads at &0900, below where DFS leaves memory free (&1D00)",
         "GAME loads at &0F00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
@@ -19294,29 +19311,28 @@
         "tape name \"-TyneSoft-\" had to become -TYNESO on the disc",
         "PAGES loads at &0B00, below where DFS leaves memory free (&1D00)",
         "MENU loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "tape name \"________\" had to become _______ on the disc",
+        "tape name \"________\" had to become PART6 on the disc",
         "BOWL1 loads at &0880, below where DFS leaves memory free (&1D00)",
         "BOWL2 loads at &0CD8, below where DFS leaves memory free (&1D00)",
         "BOWL3 loads at &1100, below where DFS leaves memory free (&1D00)",
         "tape name \"Menu\" had to become MENU1 on the disc",
         "MENU1 loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "tape name \"________\" had to become ______1 on the disc",
+        "tape name \"________\" had to become PART12 on the disc",
         "DARTS loads at &0E00, below where DFS leaves memory free (&1D00)",
         "tape name \"Menu\" had to become MENU2 on the disc",
         "MENU2 loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "tape name \"________\" had to become ______2 on the disc",
+        "tape name \"________\" had to become PART18 on the disc",
         "TENNIS loads at &0E00, below where DFS leaves memory free (&1D00)",
         "tape name \"Menu\" had to become MENU3 on the disc",
         "MENU3 loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "tape name \"________\" had to become ______3 on the disc",
+        "tape name \"________\" had to become PART23 on the disc",
         "AIRBALL loads at &0E00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"LOADER\"\nLoading ...\nPlease wait!\n  TYNESOFT SOFTWARE 1988 PRESENTS ....      ---=== INDOOR SPORTS ===---         ELECTRON TAPE VERSION     THE GAME WILL FOLLOW SHORTLYBad string"
+        "result": "waiting"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -30564,7 +30580,7 @@
         "file": "SIMCITY"
       },
       "problems": [
-        "tape name \"SIM_CITY\" had to become SIM_CIT on the disc",
+        "tape name \"SIM_CITY\" had to become SIMCIT1 on the disc",
         "SIM1 loads at &0990, below where DFS leaves memory free (&1D00)",
         "SIM2 loads at &1100, below where DFS leaves memory free (&1D00)"
       ],
@@ -31807,21 +31823,21 @@
       ],
       "start": {
         "kind": "chain",
-        "file": "ROUND_O"
+        "file": "ROUNDON"
       },
       "problems": [
-        "tape name \"ROUND_ONES\" had to become ROUND_O on the disc",
-        "tape name \"THE_GAME\" had to become THE_GAM on the disc",
-        "THE_GAM loads at &0900, below where DFS leaves memory free (&1D00)"
+        "tape name \"ROUND_ONES\" had to become ROUNDON on the disc",
+        "tape name \"1ST_BIT\" had to become 1STBIT on the disc",
+        "tape name \"THE_GAME\" had to become THEGAME on the disc",
+        "THEGAME loads at &0900, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"ROUNDO\"\nNot found\n>_"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -34054,20 +34070,20 @@
       ],
       "start": {
         "kind": "chain",
-        "file": "FLINT_I"
+        "file": "FLINTII"
       },
       "problems": [
-        "tape name \"Flint_II\" had to become FLINT_I on the disc",
-        "tape name \"Flint_II\" had to become FLINT_1 on the disc"
+        "tape name \"Flint_II\" had to become FLINTII on the disc",
+        "tape name \"Flint_II\" had to become FLINTI1 on the disc"
       ],
       "tape_result": {
         "result": "running"
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"FLINTI\"\nNot found\n>_"
+        "detail": "*                                      *\n*                                      *\n*                                      *\n****************************************\n at line 10\n>_"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 90,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -37731,17 +37747,19 @@
       ],
       "start": {
         "kind": "chain",
-        "file": "UK_PM_1"
+        "file": "UKPM1"
       },
-      "problems": [],
+      "problems": [
+        "tape name \"UK_PM_1\" had to become UKPM1 on the disc",
+        "tape name \"UK_PM_2\" had to become UKPM2 on the disc"
+      ],
       "tape_result": {
         "result": "waiting"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"UKPM1\"\nNot found\n>_"
+        "result": "waiting"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -40235,7 +40253,8 @@
         "file": "YIE"
       },
       "problems": [
-        "YIE_AR2 loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Yie_Ar2\" had to become YIEAR2 on the disc",
+        "YIEAR2 loads at &0E00, below where DFS leaves memory free (&1D00)",
         "tape name \"GAME\\u{82}\\u{7f}\" had to become GAME on the disc",
         "YIE4 loads at &0D00, below where DFS leaves memory free (&1D00)"
       ],
