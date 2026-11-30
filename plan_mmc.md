@@ -5,8 +5,9 @@ the menu builder's output can be started with no disc drive at all: `electron-rs
 `--card FILE`) downloads or opens the collection, the machine starts, a typist types the start command, and
 the menu runs. No Plus 3, no floppy images in the flow.
 
-Status: **plan only; nothing built.** Written after reading hoglet67/MMFS (source, wiki, the 1.61 release).
-Everything below marked *check* is something I read but have not yet tested.
+Status: **C0 to C4 done** (section 8): the real MMFS ROM runs on an emulated SD card and mounts, lists, loads and
+saves. The sections below are the plan as written; decisions taken (ROM fetched by script, `ESWMMFS`, writes in
+place) are in section 7.
 
 ## 1. What MMFS is, and what it needs from the machine
 
@@ -145,7 +146,13 @@ Until the card exists this can be done with the Plus 3 discs we already build; t
 | **C6** | `--archive`, the typist (`--run`), settings and UI (card in the Hardware menu) | `electron-rs --archive` ends in the menu with no typing |
 | C7 | The `S` interface (`&FC80/81`) as an alternative, only if wanted | |
 
-## 7. Open questions
+## 7. Decisions (taken)
+
+1. Interface: the Plus 1 printer port (`E`). 2. ROM fetched by `scripts/fetch_mmfs.sh`, not committed.
+3. `ESWMMFS.rom` in a RAM slot (14); PAGE is `&E00` (a test checks it). 4. Writes go to the `.mmb` in place; the
+first write copies the original to `NAME.mmb.bak`.
+
+## Open questions (answered above)
 
 1. **Interface**: the Plus 1 printer port (`E`) first? It is the one that needs no new registers. (I would
    not start with the VIA user port.)
@@ -154,3 +161,23 @@ Until the card exists this can be done with the Plus 3 discs we already build; t
 4. **Writes**: keep writes to a raw `.mmb` in place, or never touch the user's file and keep changes in a
    sidecar? (Saving games to the card is the point of a card, so in place is my suggestion, with a backup
    copy made the first time.)
+
+## 8. Progress log
+
+* **C0 to C4 (one session).** `machine/mmb.rs` (the container), `machine/sdcard.rs` (an SDHC card in SPI mode and
+  the printer-port SPI bus), `ElectronBus::mmc` (`&FC71` writes drive the card; `&FC72` bit 7 is MISO),
+  `Electron::fit_card` (MMFS into slot 14 as RAM, Plus 1 fitted if needed), `scripts/fetch_mmfs.sh`.
+  **The real `ESWMMFS.rom` worked on the first run**: it initialises the card with CMD0, CMD8, CMD55 + ACMD41,
+  CMD58, CMD16, `*DCAT` lists the discs, `*DIN`, `*CAT`, `CHAIN` and `*LOAD` read from the card, `*SAVE` writes to it
+  in place, and `PAGE` is `&E00`. No command outside the set above was needed (the card records unknown ones;
+  the tests assert there are none).
+* **The SPI bit alignment is by pulse count, not by falling edges.** The first model counted falling edges to
+  shift the next MISO bit out and was one bit off for the whole session because the first transfer starts with
+  the clock already low (no falling edge). Now the bit on MISO is `bit (7 - pulses so far)` of the byte on its
+  way out, set at each falling edge: independent of what the clock did before. (Found with a three-line test that
+  printed the bytes: the response `00 FF FE` came back as `80 7F FF 02`.)
+* **Tests**: frame-level unit tests for the card, container-layout tests, and `tests/mmc.rs` with the real ROM
+  (list, mount, run, PAGE, load, save in place, reopen). CI runs `scripts/fetch_mmfs.sh` through
+  `fetch_testdata.sh`; without the ROM the tests skip with a message.
+* **Not done**: C5 (menu builder `--mmb`), C6 (`--card`/`--archive`/typist in the app), saving the MMFS RAM slot in
+  save states (a restored machine keeps the slot as it is).

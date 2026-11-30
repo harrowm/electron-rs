@@ -25,3 +25,6 @@ if [ ! -s testdata/discs/WelcomeDisc.adf ]; then
   cp "$tmp/discs/WelcomeDisc.adf" testdata/discs/WelcomeDisc.adf
 fi
 echo "test data ready in $dir and testdata/discs"
+
+# The MMFS ROM the SD card tests need (not committed; see scripts/fetch_mmfs.sh).
+"$(dirname "$0")/fetch_mmfs.sh"

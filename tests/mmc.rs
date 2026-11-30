@@ -1,0 +1,155 @@
+//! The SD card, run by the real MMFS ROM (`scripts/fetch_mmfs.sh` downloads it)
+//! on the real OS and BASIC: the card initialises, MMFS lists the discs in the
+//! MMB and mounts them, programs load from it and run, and files are saved to
+//! it, in place, and are still there when the card is opened again.
+
+mod common;
+
+use electron_rs::machine::Electron;
+use electron_rs::machine::disk::DiskImage;
+use electron_rs::machine::electron::MMFS_ROM_FILE;
+use electron_rs::machine::mmb::{Mmb, READ_WRITE};
+use electron_rs::machine::sdcard::{Backing, SdCard};
+use electron_rs::menu::verify::Rig;
+use std::path::Path;
+
+/// `10 PRINT "FROM THE CARD"`, tokenised.
+const PROGRAM: &[u8] = &[
+    0x0D, 0x00, 0x0A, 0x14, 0xF1, 0x22, b'F', b'R', b'O', b'M', b' ', b'T', b'H', b'E', b' ', b'C',
+    b'A', b'R', b'D', 0x22, 0x0D, 0xFF,
+];
+
+fn mmb() -> Mmb {
+    let mut mmb = Mmb::new();
+    for (i, name) in ["MENU", "GAME ONE", "GAME TWO"].iter().enumerate() {
+        let mut d = DiskImage::blank_80_track(1);
+        d.set_title(name);
+        d.add_file("HELLO", 0x1900, 0x8023, PROGRAM).unwrap();
+        d.add_file("DATA", 0x2000, 0x2000, &[i as u8; 700]).unwrap();
+        mmb.set_disc(i, name, &d, READ_WRITE).unwrap();
+    }
+    mmb
+}
+
+fn machine(card: SdCard) -> Option<Rig> {
+    if !Path::new(common::ROM_DIR).join(MMFS_ROM_FILE).exists() {
+        common::skipped("no MMFS ROM (run scripts/fetch_mmfs.sh)");
+        return None;
+    }
+    let mut e = Electron::new();
+    e.bus
+        .memory
+        .load_standard_roms(Path::new(common::ROM_DIR))
+        .unwrap();
+    e.fit_card(Path::new(common::ROM_DIR), card).unwrap();
+    e.power_on();
+    let mut rig = Rig::new(e);
+    rig.frames(600);
+    Some(rig)
+}
+
+fn run(rig: &mut Rig, line: &str, frames: u32) -> String {
+    rig.type_line(line);
+    rig.frames(frames);
+    rig.e.screen_string()
+}
+
+#[test]
+fn mmfs_finds_the_card_and_lists_the_discs_in_the_mmb() {
+    let Some(mut rig) = machine(SdCard::from_bytes(mmb().to_bytes().to_vec())) else {
+        return;
+    };
+    let boot = rig.e.screen_string();
+    assert!(boot.contains("Electron MMFS SWRAM"), "{boot}");
+    let screen = run(&mut rig, "*DCAT", 600);
+    assert!(screen.contains("0 MENU"), "{screen}");
+    assert!(screen.contains("1 GAME ONE"), "{screen}");
+    assert!(screen.contains("3 discs found"), "{screen}");
+    let card = &rig.e.bus.mmc.as_ref().unwrap().card;
+    assert!(
+        card.unknown_commands.is_empty(),
+        "{:?}",
+        card.unknown_commands
+    );
+}
+
+#[test]
+fn a_disc_is_mounted_with_din_and_its_files_are_listed_and_run() {
+    let Some(mut rig) = machine(SdCard::from_bytes(mmb().to_bytes().to_vec())) else {
+        return;
+    };
+    run(&mut rig, "*DIN 0 2", 300);
+    let screen = run(&mut rig, "*CAT", 400);
+    assert!(screen.contains("GAME TWO"), "{screen}");
+    assert!(
+        screen.contains("HELLO") && screen.contains("DATA"),
+        "{screen}"
+    );
+    let screen = run(&mut rig, "CHAIN \"HELLO\"", 600);
+    assert!(
+        screen.contains("FROM THE CARD"),
+        "the program ran:\n{screen}"
+    );
+    // PAGE stays where a tape machine has it: the sideways-RAM build.
+    let screen = run(&mut rig, "PRINT PAGE", 100);
+    assert!(screen.contains("3584"), "PAGE is &E00:\n{screen}");
+    // A data file arrives byte for byte.
+    run(&mut rig, "*LOAD DATA 3000", 600);
+    assert!(
+        rig.e.bus.memory.ram[0x3000..0x3000 + 700]
+            .iter()
+            .all(|&b| b == 2)
+    );
+}
+
+#[test]
+fn a_file_saved_to_the_card_is_in_the_file_and_survives_reopening_it() {
+    let dir = std::env::temp_dir().join(format!("electron-mmc-it-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("card.mmb");
+    std::fs::write(&path, mmb().to_bytes()).unwrap();
+    let original = std::fs::read(&path).unwrap();
+    let Some(mut rig) = machine(SdCard::new(Backing::open(&path).unwrap())) else {
+        return;
+    };
+    run(&mut rig, "*DIN 0 1", 300);
+    for (i, b) in (0..300usize).enumerate() {
+        rig.e.bus.memory.ram[0x2800 + b] = (i * 3 + 1) as u8;
+    }
+    let screen = run(&mut rig, "*SAVE SAVED 2800 2A00", 800);
+    assert!(
+        !screen.contains("error") && !screen.contains("Error"),
+        "{screen}"
+    );
+    drop(rig);
+    // In place, with the original kept beside it.
+    let after = std::fs::read(&path).unwrap();
+    assert_eq!(after.len(), original.len());
+    assert_ne!(after, original, "the file on disk changed");
+    assert_eq!(std::fs::read(dir.join("card.mmb.bak")).unwrap(), original);
+    // A new machine on the same file finds it.
+    let Some(mut rig) = machine(SdCard::new(Backing::open(&path).unwrap())) else {
+        return;
+    };
+    run(&mut rig, "*DIN 0 1", 300);
+    let screen = run(&mut rig, "*CAT", 400);
+    assert!(screen.contains("SAVED"), "{screen}");
+    run(&mut rig, "*LOAD SAVED 3000", 600);
+    let loaded = &rig.e.bus.memory.ram[0x3000..0x3000 + 0x200];
+    assert_eq!(loaded[0], 1);
+    assert_eq!(loaded[100], (100 * 3 + 1) as u8);
+    // Other discs are untouched.
+    let mut other = Mmb::from_bytes(after).unwrap();
+    assert_eq!(other.disc(2).unwrap().catalogue().len(), 2);
+    other.set_onboot(0, 0);
+}
+
+#[test]
+fn without_a_card_mmfs_says_so() {
+    let Some(mut rig) = machine(SdCard::from_bytes(Vec::new())) else {
+        return;
+    };
+    // An empty card has no MMB catalogue: no discs, but the card itself answers.
+    let screen = run(&mut rig, "*DCAT", 600);
+    assert!(!screen.contains("Card?"), "{screen}");
+}

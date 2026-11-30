@@ -11,6 +11,7 @@ use super::expansion::{
     ADFS_LOW_ROM_SLOT, ADFS_ROM_SLOT, DFS_ROM_SLOT, PLUS1_ROM_SLOT, Plus1, Plus3,
 };
 use super::memory::RomError;
+use super::sdcard::{Mmc, SdCard};
 use super::ula::Ula;
 
 /// Ticks in 20 ms, the length of a frame (two fields add up to 80,000).
@@ -36,6 +37,12 @@ impl Default for DiscRoms {
         }
     }
 }
+
+/// The slot MMFS lives in (it is RAM: the sideways-RAM build keeps its
+/// workspace in its own slot).
+pub const MMFS_ROM_SLOT: u8 = 14;
+/// The MMFS ROM's file name in the ROM folder.
+pub const MMFS_ROM_FILE: &str = "eswmmfs.rom";
 
 /// The CPU clock when nothing holds it: 2 MHz.
 pub const CLOCK_HZ: f64 = 2_000_000.0;
@@ -114,6 +121,30 @@ impl Electron {
         }
         self.bus.plus3.get_or_insert_with(Plus3::new);
         Ok(())
+    }
+
+    /// Fit an SD card on the Plus 1's printer port, with the MMFS ROM (the
+    /// sideways-RAM build, `eswmmfs.rom` in `dir`, which `scripts/fetch_mmfs.sh`
+    /// downloads) in a RAM slot, so `PAGE` stays at `&E00`. Fits the Plus 1 too
+    /// if it is not already there. The machine should be restarted afterwards.
+    pub fn fit_card(&mut self, dir: &Path, card: SdCard) -> Result<(), RomError> {
+        let rom = std::fs::read(dir.join(MMFS_ROM_FILE)).map_err(|e| {
+            RomError(format!(
+                "{MMFS_ROM_FILE}: {e} (run scripts/fetch_mmfs.sh to download it)"
+            ))
+        })?;
+        if self.bus.plus1.is_none() {
+            self.fit_plus1(dir)?;
+        }
+        self.bus.memory.load_rom(MMFS_ROM_SLOT, &rom)?;
+        self.bus.memory.set_workspace_ram(MMFS_ROM_SLOT, 0);
+        self.bus.mmc = Some(Mmc::new(card));
+        Ok(())
+    }
+
+    pub fn remove_card(&mut self) {
+        self.bus.memory.unload_rom(MMFS_ROM_SLOT);
+        self.bus.mmc = None;
     }
 
     pub fn remove_plus3(&mut self) {

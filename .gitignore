@@ -6,3 +6,6 @@
 /mutants.out/
 /mutants.out.old/
 menu-out/
+
+# MMFS (no licence file in its repository): fetched by scripts/fetch_mmfs.sh
+roms/eswmmfs.rom

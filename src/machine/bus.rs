@@ -12,6 +12,7 @@ use super::debug::Debugger;
 use super::expansion::{Plus1, Plus3};
 use super::keyboard::Keyboard;
 use super::memory::{Memory, Region};
+use super::sdcard::Mmc;
 use super::sound::Sampler;
 use super::tape::Tape;
 use super::timing::access_cost;
@@ -27,6 +28,8 @@ pub struct ElectronBus {
     pub plus1: Option<Plus1>,
     /// The Plus 3 (floppy disks), if fitted.
     pub plus3: Option<Plus3>,
+    /// An SD card on the Plus 1's printer port (see [`super::sdcard`]).
+    pub mmc: Option<Mmc>,
     /// The speaker, turned into audio samples (off until a sound card wants them).
     pub sampler: Sampler,
     /// Machine time in ticks (2 MHz cycles) since power-on. This, not the
@@ -55,6 +58,7 @@ impl ElectronBus {
             tape: Tape::new(),
             plus1: None,
             plus3: None,
+            mmc: None,
             sampler: Sampler::new(super::electron::CLOCK_HZ, 44_100.0),
             ticks: 0,
             debug: Debugger::default(),
@@ -117,11 +121,15 @@ impl ElectronBus {
                 4 => self.ula.data_shift,
                 _ => open_bus(addr),
             },
-            Region::Fred => self
-                .plus1
-                .as_ref()
-                .and_then(|p| p.peek(addr))
-                .unwrap_or(open_bus(addr)),
+            Region::Fred => {
+                let plus1 = self.plus1.as_ref().and_then(|p| p.peek(addr));
+                match (&self.mmc, addr) {
+                    (Some(mmc), 0xFC72) => {
+                        plus1.unwrap_or(open_bus(addr)) & 0x7F | (mmc.miso() as u8) << 7
+                    }
+                    _ => plus1.unwrap_or(open_bus(addr)),
+                }
+            }
             Region::Jim => open_bus(addr),
         }
     }
@@ -145,6 +153,15 @@ impl ElectronBus {
     /// A read from the 1 MHz bus: the Plus 1 or Plus 3 if they answer, else
     /// nothing does.
     fn read_fred(&mut self, addr: u16) -> u8 {
+        // The card's MISO line is the printer port's Ack input, bit 7 of `&FC72`.
+        if let (Some(mmc), 0xFC72) = (&self.mmc, addr) {
+            let rest = self
+                .plus1
+                .as_mut()
+                .and_then(|p| p.read(addr))
+                .unwrap_or(open_bus(addr));
+            return rest & 0x7F | (mmc.miso() as u8) << 7;
+        }
         self.plus1
             .as_mut()
             .and_then(|p| p.read(addr))
@@ -180,7 +197,10 @@ impl Bus for ElectronBus {
             Region::Ram => self.memory.ram[addr as usize] = value,
             Region::Sheila => self.ula.write(addr, value),
             Region::Fred => {
-                if let Some(plus1) = &mut self.plus1 {
+                // With a card the printer data port is the card's SPI bus.
+                if let (Some(mmc), 0xFC71) = (&mut self.mmc, addr) {
+                    mmc.write(value);
+                } else if let Some(plus1) = &mut self.plus1 {
                     plus1.write(addr, value);
                 }
                 if let Some(plus3) = &mut self.plus3 {
