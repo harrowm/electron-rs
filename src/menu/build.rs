@@ -10,6 +10,7 @@ use super::catalogue::Title;
 use super::convert::{Conversion, StartKind};
 use crate::machine::disk::DiskImage;
 use crate::machine::mmb::{self, Mmb};
+use crate::machine::tapeshim::TapeShim;
 
 /// Directory letters, one per title on a disc.
 const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -18,12 +19,28 @@ const FILES_PER_DISC: usize = 30;
 /// Sectors on an 80 track disc side, less the two for the catalogue.
 const SECTORS_PER_DISC: usize = 798;
 
+/// Add the `SEQ` file: the files in tape order with the names they had on the
+/// tape, which the emulator's tape-on-disc shim reads (see `machine/tapeshim.rs`).
+pub fn add_seq(disc: &mut DiskImage, conversion: &Conversion) -> Result<(), String> {
+    let pairs: Vec<(&str, &str)> = conversion
+        .files
+        .iter()
+        .zip(&conversion.tape_names)
+        .map(|(f, t)| (f.name.as_str(), t.as_str()))
+        .collect();
+    if pairs.is_empty() {
+        return Ok(());
+    }
+    disc.add_file("SEQ", 0, 0, TapeShim::seq_text(pairs).as_bytes())
+}
+
 /// Make a disc with a title's files in directory `directory`.
 pub fn title_disc(conversion: &Conversion, directory: char) -> Result<DiskImage, String> {
     let mut disc = DiskImage::blank_80_track(1);
     for f in &conversion.files {
         disc.add_file_in(directory, &f.name, f.load_address, f.exec_address, &f.data)?;
     }
+    add_seq(&mut disc, conversion)?;
     Ok(disc)
 }
 
@@ -91,6 +108,7 @@ pub fn menu_program(placed: &[Placed], disc: usize, name: &str, medium: Medium) 
     add("NEW");
     add("5*FX4,1");
     add("10MODE 6:ON ERROR GOTO 900");
+    add("15?&FC9F=0");
     add(&format!(
         "20DIM T$({n}),Y$({n}),D%({n}),R$({n}),K$({n}),F$({n})",
         n = placed.len() + 1
@@ -121,7 +139,9 @@ pub fn menu_program(placed: &[Placed], disc: usize, name: &str, medium: Medium) 
         Medium::Floppies => add(
             "300IF D%(S%)<>DISC% THEN CLS:PRINT \"Put disc \";D%(S%);\" in the drive\":PRINT \"and press a key\":A%=GET:*EXEC !BOOT",
         ),
-        Medium::Card => add("300OSCLI(\"DIN 0 \"+STR$(D%(S%)))"),
+        // Mount the title's disc and tell the emulator which title it is (the
+        // tape-on-disc shim reads its SEQ file); the menu disc itself has none.
+        Medium::Card => add("300OSCLI(\"DIN 0 \"+STR$(D%(S%))):?&FC9F=D%(S%)"),
     }
     add("310*FX4,0");
     add("315OSCLI(\"DIR \"+R$(S%)):IF K$(S%)=\"C\" THEN CHAIN F$(S%) ELSE OSCLI(\"RUN \"+F$(S%))");
@@ -201,6 +221,7 @@ pub fn build_mmb(placed: &[Placed], series_name: &str) -> Result<Mmb, String> {
         for f in &p.conversion.files {
             disc.add_file(&f.name, f.load_address, f.exec_address, &f.data)?;
         }
+        add_seq(&mut disc, p.conversion)?;
         let name: String = p.title.title.chars().take(12).collect();
         disc.set_title(&name);
         card.set_disc(p.disc, &name, &disc, mmb::READ_WRITE)?;
@@ -272,6 +293,7 @@ mod tests {
 
     fn conversion(files: usize, bytes: usize, kind: StartKind) -> Conversion {
         Conversion {
+            tape_names: vec![],
             files: (0..files)
                 .map(|i| DiscFile {
                     name: format!("F{i}"),

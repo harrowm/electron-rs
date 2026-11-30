@@ -88,7 +88,9 @@ The Plus 1's printer port can carry an SD card, as on real hardware, and the rea
 [MMFS](https://github.com/hoglet67/MMFS) ROM drives it: `*DCAT` lists the discs on the card, `*DIN 0 n`
 mounts one, and `LOAD`, `CHAIN`, `*RUN` and `*SAVE` work on it, with `PAGE` at `&E00` as on a tape
 machine. The card is an MMB file (many 200K disc images in one file, no FAT32); saves are written to
-the file in place, and the first write keeps a copy of the original as `NAME.mmb.bak`.
+the file in place, and the first write keeps a copy of the original as `NAME.mmb.bak`. Tape games' loaders
+ask for "the next file"; a small layer in the emulator answers those requests from the title's disc (see
+`plan_menu.md`, 7.2), so most of the Acornsoft collection runs from the card.
 
 ```
 ./scripts/fetch_mmfs.sh                         # the MMFS ROM is downloaded, not included

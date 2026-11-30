@@ -223,6 +223,16 @@ impl Memory {
         self.roms[slot as usize].is_some()
     }
 
+    /// Write bytes into the OS ROM image at `addr` (`&C000` to `&FBFF`). The
+    /// tape-on-disc shim uses the padding at the end of the OS ROM, where nothing
+    /// is, as a place to put a rewritten name that the program will read.
+    pub fn write_os(&mut self, addr: u16, bytes: &[u8]) {
+        for (i, &b) in bytes.iter().enumerate() {
+            let at = (addr as usize + i) & (ROM_SIZE - 1);
+            self.os[at] = b;
+        }
+    }
+
     pub fn os_byte(&self, addr: u16) -> u8 {
         self.os[addr as usize & (ROM_SIZE - 1)]
     }

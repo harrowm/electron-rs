@@ -203,11 +203,35 @@ Every tape was played again with the OS filing calls (`OSFILE`, `OSFIND`, `OSCLI
   4. `*TAPE` (Exile, Pipeline, Master Break): the loader switches to the tape filing system on purpose.
 * **Most other requests are named**, and are fine on a disc when the converted name matches: `*LOAD SCREEN 5800`,
   `*RUN R.MONIUM`, `*LO.STIX`, `*L.M/C 5240`.
-* **A patch is feasible for forms 1 to 3.** Star commands are plain text in a BASIC program (only keywords are
-  tokenised), and `CHAIN` is one token followed by `""`, so a loader can be rewritten line by line (a BASIC line is
-  `CR, line number, length, text`, and nothing else in the program refers to byte positions, so changing a line's
-  length only changes its own length byte). Each nameless request becomes a request for the next unconsumed file
-  in tape order (the trace gives the order of requests; named requests consume their own file). Form 4 means
-  the loader reads from the tape on purpose; those titles stay off a disc.
-* **Next step**: a `patch` pass in `convert.rs` that does this from `loader_calls`, tested by re-running `verify`:
-  the titles it fixes should move from "stopped" or low-similarity to a match with the tape.
+* **Rewriting the loaders was tried and dropped.** Patching BASIC text fixed six titles (Chess, Draughts,
+  Reversi, Snapper, Starship Command, Tree of Knowledge) but could not reach the loaders that issue the request from
+  machine code built at run time (Boxer, Hopper, Go ...: the string `/|M` is not in the file), and every title would
+  have needed its own analysis. The code was deleted in favour of the shim below.
+
+### 7.2 The tape-on-disc shim (replaces patching)
+
+`machine/tapeshim.rs`, called from `Electron::shim_hook` just before the CPU enters `OSFILE`, `OSFIND`, `OSCLI`
+(and, to keep the disc filing system selected, the other filing-system entry points):
+
+* **A title's `SEQ` file** (written by the builder on each title's disc) lists its files in tape order with the
+  names they had on the tape, a carriage-return name written `|M`. The menu mounts the title with `*DIN 0 n` and
+  writes `n` to `&FC9F` (part of the emulation, not of an Electron); the emulator reads the disc's `SEQ` and
+  switches the shim on. Reset, or the menu disc, switches it off.
+* **What it answers as a tape would:** a blank name, `*/`, a bare `*RUN` or `*LOAD` becomes the next file after the
+  last one read; a tape name becomes its disc name (and moves the position); `*TAPE` becomes `*DISC`; the tape
+  options `*OPT 0`, `2`, `3` (which a disc refuses with "Bad option", sending a loader to an error handler that
+  loops) do nothing.
+* **It keeps the disc filing system selected.** Superior Software's loader has a machine-code routine that writes
+  the tape's `FILEV` (`&F1D6`) back, like `*TAPE`, without a command or an `OSBYTE`; the next load went to the
+  tape ("Searching"). At selection the shim remembers the vectors at `&212` to `&21F` and puts them back before
+  each filing-system call.
+* **Rewritten text** goes to padding at the end of the OS ROM (`&FB80`, 138 spare bytes), which the program reads
+  as ROM; the shim changes the registers or the `OSFILE` parameter block to point at it.
+* **Limit: it exists only in the emulator.** A real Electron with a real card has no such layer; a 6502 version
+  would need sideways-RAM vector plumbing that has not been worked out.
+
+**Result (57 Acornsoft titles, started from an SD card with the shim):** 41 running, 7 waiting at a title screen,
+6 blank, 3 stopped; **37 end up looking like their own tape (similarity 40% or more) and are on the menu** (15 before
+the shim); 11 more ran with a different final picture, kept off the menu except Arcadians, which was checked by
+eye. Still failing: Exile and Galaforce 2 ("Bad name": a name the shim does not recognise), Number Gulper ("Bad
+program"), and six that draw nothing (Elite among them: 78 one-block files read by a custom loader).

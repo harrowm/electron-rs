@@ -182,6 +182,7 @@ impl Electron {
         self.bus.ticks = 0;
         self.bus.external_irq = false;
         self.bus.nmi_edge = false;
+        self.bus.shim = None;
         if let Some(plus1) = &mut self.bus.plus1 {
             *plus1 = Plus1::new();
         }
@@ -200,11 +201,92 @@ impl Electron {
         }
         self.bus.external_irq = false;
         self.bus.nmi_edge = false;
+        self.bus.shim = None;
         self.cpu.reset(&mut self.bus);
     }
 
     /// Run one instruction (or interrupt entry), returning the CPU cycles it
     /// took. The time it took is in `bus.ticks`.
+    /// If a title's tape-on-disc shim is on and the CPU is about to enter `OSFILE`,
+    /// `OSFIND` or `OSCLI`, answer the request as a tape would (see
+    /// [`super::tapeshim`]): rewrite the name or command the program passed.
+    pub fn shim_hook(&mut self) {
+        const OSFILE: u16 = 0xFFDD;
+        const OSFIND: u16 = 0xFFCE;
+        const OSCLI: u16 = 0xFFF7;
+        // The other filing-system calls: OSGBPB, OSBPUT, OSBGET, OSARGS.
+        const OTHERS: [u16; 4] = [0xFFD1, 0xFFD4, 0xFFD7, 0xFFDA];
+        /// Padding at the end of the OS ROM, where the rewritten text is put.
+        const SCRATCH: u16 = 0xFB80;
+        let pc = self.cpu.regs.pc;
+        if !(matches!(pc, OSFILE | OSFIND | OSCLI) || OTHERS.contains(&pc))
+            || self.bus.shim.is_none()
+        {
+            return;
+        }
+        // Keep the disc filing system in charge: put its vectors back if the
+        // program has put the tape's in (as `*TAPE` would).
+        if let Some(vectors) = self.bus.shim.as_ref().and_then(|s| s.vectors) {
+            self.bus.memory.ram[0x212..0x220].copy_from_slice(&vectors);
+        }
+        let a = self.cpu.regs.a;
+        let pointer = u16::from_le_bytes([self.cpu.regs.x, self.cpu.regs.y]);
+        let text_at = |bus: &super::bus::ElectronBus, at: u16| -> String {
+            (0..120u16)
+                .map(|i| bus.peek(at.wrapping_add(i)))
+                .take_while(|&b| b != 0x0D && b != 0)
+                .map(|b| b as char)
+                .collect()
+        };
+        // What to replace the name or command with, and where the pointer to it is.
+        let (replacement, block) = match pc {
+            OSFILE if a == 0xFF => {
+                // A load: the parameter block's first word points at the name.
+                let name_at = u16::from_le_bytes([
+                    self.bus.peek(pointer),
+                    self.bus.peek(pointer.wrapping_add(1)),
+                ]);
+                let name = text_at(&self.bus, name_at);
+                (
+                    self.bus.shim.as_mut().and_then(|s| s.file_name(&name)),
+                    Some(pointer),
+                )
+            }
+            OSFIND if a != 0 => {
+                let name = text_at(&self.bus, pointer);
+                (
+                    self.bus.shim.as_mut().and_then(|s| s.file_name(&name)),
+                    None,
+                )
+            }
+            OSCLI => {
+                let command = text_at(&self.bus, pointer);
+                (
+                    self.bus.shim.as_mut().and_then(|s| s.command(&command)),
+                    None,
+                )
+            }
+            _ => return,
+        };
+        let Some(text) = replacement else {
+            return;
+        };
+        let mut bytes = text.into_bytes();
+        bytes.push(0x0D);
+        self.bus.memory.write_os(SCRATCH, &bytes);
+        match block {
+            Some(block) if (block as usize) + 1 < self.bus.memory.ram.len() => {
+                self.bus.memory.ram[block as usize] = SCRATCH as u8;
+                self.bus.memory.ram[block as usize + 1] = (SCRATCH >> 8) as u8;
+            }
+            Some(_) => {}
+            None => {
+                self.cpu.regs.x = SCRATCH as u8;
+                self.cpu.regs.y = (SCRATCH >> 8) as u8;
+            }
+        }
+    }
+
     pub fn step(&mut self) -> u64 {
         // The debugger's history and "step out" need to see each step; when
         // neither is on this costs two flag checks.
@@ -224,6 +306,9 @@ impl Electron {
                 interrupt: false,
             };
             self.bus.debug.record(entry);
+        }
+        if self.bus.shim.is_some() {
+            self.shim_hook();
         }
         let cycles = self.cpu.step(&mut self.bus);
         let interrupted = self.cpu.took_interrupt();
@@ -275,6 +360,9 @@ impl Electron {
     /// short, so it can end a few ticks over).
     pub fn run_until(&mut self, ticks: u64) {
         while self.bus.ticks < ticks {
+            if self.bus.shim.is_some() {
+                self.shim_hook();
+            }
             self.cpu.step(&mut self.bus);
         }
     }

@@ -158,6 +158,20 @@ impl SdCard {
         }
     }
 
+    /// `len` bytes of the card's contents from byte `offset` (zeros past the end).
+    pub fn read_bytes(&mut self, offset: u64, len: usize) -> Vec<u8> {
+        let mut out = Vec::with_capacity(len);
+        let mut at = offset;
+        while out.len() < len {
+            let block = self.backing.read(at / BLOCK as u64);
+            let start = (at % BLOCK as u64) as usize;
+            let take = (BLOCK - start).min(len - out.len());
+            out.extend_from_slice(&block[start..start + take]);
+            at += take as u64;
+        }
+        out
+    }
+
     /// One byte exchange: the host has sent `mosi`; the return value is what
     /// the card will send **in the next transfer** (a card cannot answer a byte
     /// in the same transfer it receives it).
@@ -471,6 +485,21 @@ mod tests {
         assert_eq!(cid[1..4], *b"EMU");
         assert_eq!(transfer(&mut m, 0xFF), 0x5A);
         assert_eq!(transfer(&mut m, 0xFF), 0xA5);
+    }
+
+    #[test]
+    fn bytes_can_be_read_from_anywhere_on_the_card() {
+        let data: Vec<u8> = (0..1500u32).map(|i| (i % 251) as u8).collect();
+        let mut card = SdCard::from_bytes(data.clone());
+        assert_eq!(card.read_bytes(0, 10), &data[..10]);
+        assert_eq!(
+            card.read_bytes(500, 100),
+            &data[500..600],
+            "across a block boundary"
+        );
+        let past = card.read_bytes(1490, 40);
+        assert_eq!(&past[..10], &data[1490..1500]);
+        assert!(past[10..].iter().all(|&b| b == 0), "zeros past the end");
     }
 
     #[test]

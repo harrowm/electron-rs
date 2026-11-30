@@ -181,6 +181,7 @@ fn star_menu_starts_the_menu_from_the_card() {
         include: None,
     };
     let conversion = Conversion {
+        tape_names: vec![],
         files: vec![DiscFile {
             name: "GAME".into(),
             load_address: 0x1900,
@@ -215,4 +216,145 @@ fn star_menu_starts_the_menu_from_the_card() {
         "the title's program ran:\n{screen}\n{:?}",
         rig.printed
     );
+}
+
+/// A title whose first file asks for the next file with no name, as a tape loader
+/// does, and a second file that was named with a carriage return on the tape.
+fn nameless_title(loader_line: &[u8]) -> electron_rs::menu::convert::Conversion {
+    use electron_rs::menu::convert::{Conversion, DiscFile, Start, StartKind};
+    let mut loader = vec![0x0D, 0x00, 0x0A, (loader_line.len() + 4) as u8];
+    loader.extend_from_slice(loader_line);
+    loader.extend_from_slice(&[0x0D, 0xFF]);
+    Conversion {
+        tape_names: vec!["LOADER".into(), "\r".into()],
+        files: vec![
+            DiscFile {
+                name: "LOADER".into(),
+                load_address: 0x1900,
+                exec_address: 0x8023,
+                data: loader,
+            },
+            DiscFile {
+                name: "PART2".into(),
+                load_address: 0x1900,
+                exec_address: 0x8023,
+                data: PROGRAM.to_vec(),
+            },
+        ],
+        start: Some(Start {
+            kind: StartKind::Chain,
+            file: "LOADER".into(),
+        }),
+        problems: vec![],
+    }
+}
+
+fn start_title_from_the_menu(conversion: &electron_rs::menu::convert::Conversion) -> Option<Rig> {
+    use electron_rs::menu::build::{build_mmb, layout_card};
+    use electron_rs::menu::catalogue::{SourceRef, Title};
+    let title = Title {
+        id: "t/x".into(),
+        title: "NAMELESS".into(),
+        year: "1983".into(),
+        publishers: vec![],
+        source: SourceRef {
+            archive: String::new(),
+            entry: String::new(),
+            hash: String::new(),
+            flags: vec![],
+        },
+        tape_files: vec![],
+        start: None,
+        problems: vec![],
+        tape_result: None,
+        disc_result: None,
+        disc_similarity: None,
+        loader_calls: vec![],
+        notes: String::new(),
+        include: None,
+    };
+    let placed = layout_card(&[(&title, conversion)]);
+    let card = build_mmb(&placed, "TESTSOFT").unwrap();
+    let mut rig = machine(SdCard::from_bytes(card.to_bytes().to_vec()))?;
+    run(&mut rig, "*MENU", 900);
+    rig.clear();
+    rig.tap("RETURN", false);
+    rig.frames(1500);
+    Some(rig)
+}
+
+#[test]
+fn a_loader_that_chains_the_next_file_by_no_name_works_from_the_card() {
+    // 10 CHAIN ""
+    let Some(rig) = start_title_from_the_menu(&nameless_title(&[0xD7, b'"', b'"'])) else {
+        return;
+    };
+    assert!(
+        rig.printed.contains("FROM THE CARD"),
+        "the second file ran:\n{:?}",
+        rig.printed
+    );
+}
+
+#[test]
+fn a_loader_that_runs_the_next_file_with_star_slash_works_from_the_card() {
+    // 10 */  (the second file is BASIC, so *RUN would not start it: it is loaded
+    // and its bytes are in memory; here we only check the request is answered)
+    let Some(rig) = start_title_from_the_menu(&nameless_title(b"*/")) else {
+        return;
+    };
+    assert!(
+        !rig.printed.contains("Bad command") && !rig.printed.contains("Bad name"),
+        "the request was answered:\n{:?}",
+        rig.printed
+    );
+}
+
+#[test]
+fn without_the_shim_the_same_loader_fails_on_a_disc() {
+    // The control: with no title selected the card answers as a disc does.
+    use electron_rs::menu::build::title_disc;
+    let conversion = nameless_title(&[0xD7, b'"', b'"']);
+    let disc = title_disc(&conversion, '$').unwrap();
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "T", &disc, READ_WRITE).unwrap();
+    let Some(mut rig) = machine(SdCard::from_bytes(mmb.to_bytes().to_vec())) else {
+        return;
+    };
+    run(&mut rig, "*DIN 0 1", 300);
+    rig.clear();
+    run(&mut rig, "CHAIN \"LOADER\"", 600);
+    assert!(rig.printed.contains("Bad name"), "{:?}", rig.printed);
+    assert!(!rig.printed.contains("FROM THE CARD"));
+}
+
+#[test]
+fn the_shim_puts_the_disc_filing_system_back_when_a_loader_selects_the_tape() {
+    use electron_rs::menu::build::title_disc;
+    let conversion = nameless_title(&[0xD7, b'"', b'"']);
+    let disc = title_disc(&conversion, '$').unwrap();
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "T", &disc, READ_WRITE).unwrap();
+    let Some(mut rig) = machine(SdCard::from_bytes(mmb.to_bytes().to_vec())) else {
+        return;
+    };
+    run(&mut rig, "*DIN 0 1", 300);
+    rig.e.bus.select_title(1);
+    let disc_filev = (rig.e.bus.memory.ram[0x212], rig.e.bus.memory.ram[0x213]);
+    // A loader's routine puts the tape's FILEV (&F1D6) in...
+    rig.e.bus.memory.ram[0x212] = 0xD6;
+    rig.e.bus.memory.ram[0x213] = 0xF1;
+    // ...and the next filing-system call finds the disc's back.
+    rig.e.cpu.regs.pc = 0xFFDD;
+    rig.e.cpu.regs.a = 0;
+    rig.e.shim_hook();
+    assert_eq!(
+        (rig.e.bus.memory.ram[0x212], rig.e.bus.memory.ram[0x213]),
+        disc_filev
+    );
+    // Selecting no title (the menu) leaves the vectors alone.
+    rig.e.bus.select_title(0);
+    rig.e.bus.memory.ram[0x212] = 0xD6;
+    rig.e.shim_hook();
+    assert_eq!(rig.e.bus.memory.ram[0x212], 0xD6);
 }

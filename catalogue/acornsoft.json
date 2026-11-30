@@ -42,10 +42,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "   3D-DOTTY\nfor  the\n  Acorn Electron \n Copyright 1987\nBad name at line 780\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 97,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,3",
@@ -196,10 +195,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"REVERSI\"\nBad name at line 1700\n>"
+        "result": "running"
       },
-      "disc_similarity": 9,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/",
@@ -253,10 +251,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"SNAPPER\"\nBad name at line 150\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 82,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/"
@@ -303,8 +300,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 8? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "waiting"
       },
       "disc_similarity": 7,
       "loader_calls": [
@@ -362,10 +358,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 8? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "blank"
       },
-      "disc_similarity": 5,
+      "disc_similarity": 0,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -499,7 +494,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 6,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -559,10 +554,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -639,9 +633,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 4,
+      "disc_similarity": 0,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -698,10 +692,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "blank"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 0,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -755,10 +748,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"CHESS\"\nBad name at line 100\n>"
+        "result": "running"
       },
-      "disc_similarity": 2,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/"
@@ -815,9 +807,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -876,10 +868,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "blank"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -931,10 +922,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"DRAUGHT\"\nf\nBad name at line 1100\n>"
+        "result": "running"
       },
-      "disc_similarity": 9,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/",
@@ -1489,8 +1479,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"ELITE\"\nBad name at line 90\n>\nBad name at line 90\n>"
+        "result": "running"
       },
       "disc_similarity": 0,
       "loader_calls": [
@@ -1586,7 +1575,8 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "stopped",
+        "detail": "CHAIN \"EXILE\"\nEXILESUPERIORSOFTWAREpresentsACORNSOFTBad name\nBad name"
       },
       "disc_similarity": 0,
       "loader_calls": [
@@ -1696,7 +1686,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 7,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -1760,7 +1750,7 @@
       "disc_result": {
         "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -1845,7 +1835,8 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "stopped",
+        "detail": "CHAIN \"GALA2IN\"\nGALAFORCE2SUPERIORSOFTWAREpresentsACORNSOFTBad name"
       },
       "disc_similarity": 0,
       "loader_calls": [
@@ -1910,8 +1901,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "blank"
       },
       "disc_similarity": 0,
       "loader_calls": [
@@ -2724,10 +2714,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"HOPPER\"\nBad command at line 80\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 90,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -2924,9 +2913,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3013,10 +3002,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"JOUST\"\nNot found at line 1\n>\nNot found at line 1\n>_"
+        "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*LOAD O.S1",
@@ -3108,10 +3096,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"JUG\"\nBad name at line 80\n>_"
+        "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 0,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,3",
@@ -3207,7 +3194,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3282,7 +3269,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 85,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3341,10 +3328,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "blank"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 0,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M"
@@ -3725,9 +3711,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 91,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3883,7 +3869,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "CHAIN \"GULPER\"\nWELCOME TOLoads in 2.35 mins.x\nBad name at line 40\n>"
+        "detail": "CHAIN \"GULPER\"\nWELCOME TOLoads in 2.35 mins.>CA.&C00\nBad program\n>"
       },
       "disc_similarity": 0,
       "loader_calls": [
@@ -3976,7 +3962,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 4,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -4117,10 +4103,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad name at line 110 ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*KEY0CHAIN\"\"|M",
@@ -4300,7 +4285,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -4367,10 +4352,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "blank"
       },
-      "disc_similarity": 8,
+      "disc_similarity": 0,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -4469,9 +4453,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 2,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -4543,7 +4527,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 2,
+      "disc_similarity": 94,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -4637,9 +4621,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,3",
@@ -4967,7 +4951,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 0,
       "loader_calls": [
@@ -5114,7 +5098,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 2,
+      "disc_similarity": 97,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -5240,7 +5224,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -5312,10 +5296,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad name at line 90  ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 41,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "OSFILE load to the file's own address \"snooker2\"",
@@ -5373,10 +5356,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ??????Bad command at line 1?? ??????\n  ?????  10                   ?????? ?\n ????????>                    ????   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "result": "waiting"
       },
-      "disc_similarity": 3,
+      "disc_similarity": 0,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -5430,10 +5412,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"COMMAND\"\nBad name at line 100\n>"
+        "result": "running"
       },
-      "disc_similarity": 6,
+      "disc_similarity": 94,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/"
@@ -5536,9 +5517,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 2,
+      "disc_similarity": 79,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -5647,7 +5628,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -5749,10 +5730,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"TREE\"\nBad name at line 100\n>"
+        "result": "running"
       },
-      "disc_similarity": 3,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "OSFILE load to the file's own address \"\"",
@@ -5815,9 +5795,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 32,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -6025,9 +6005,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 18,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",

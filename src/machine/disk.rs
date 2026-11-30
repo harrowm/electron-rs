@@ -331,6 +331,28 @@ impl DiskImage {
         Ok(())
     }
 
+    /// The contents of the file called `name` (in any directory), read from the
+    /// sectors it occupies on side 0.
+    pub fn read_file(&self, name: &str) -> Option<Vec<u8>> {
+        let entry = self
+            .catalogue()
+            .into_iter()
+            .find(|f| f.name.eq_ignore_ascii_case(name))?;
+        let mut out = Vec::with_capacity(entry.length as usize);
+        let mut sector = entry.start_sector as usize;
+        while out.len() < entry.length as usize {
+            let bytes = self.read_sector(
+                (sector / SECTORS_PER_TRACK) as u8,
+                0,
+                (sector % SECTORS_PER_TRACK) as u8,
+            )?;
+            let want = (entry.length as usize - out.len()).min(SECTOR_SIZE);
+            out.extend_from_slice(&bytes[..want]);
+            sector += 1;
+        }
+        Some(out)
+    }
+
     /// Sectors not used by the catalogue or any file.
     pub fn free_sectors(&self) -> usize {
         let used = self
@@ -374,6 +396,19 @@ impl DiskImage {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_can_be_read_back_whatever_its_length() {
+        let mut disk = DiskImage::blank_80_track(1);
+        let big: Vec<u8> = (0..700u32).map(|i| (i * 7) as u8).collect();
+        disk.add_file("SMALL", 0x1900, 0x1900, b"hello").unwrap();
+        disk.add_file_in('X', "BIG", 0x1900, 0x1900, &big).unwrap();
+        disk.add_file("EMPTY", 0, 0, &[]).unwrap();
+        assert_eq!(disk.read_file("small").unwrap(), b"hello");
+        assert_eq!(disk.read_file("BIG").unwrap(), big);
+        assert_eq!(disk.read_file("EMPTY").unwrap(), Vec::<u8>::new());
+        assert!(disk.read_file("NONE").is_none());
+    }
 
     #[test]
     fn single_sided_sectors_follow_each_other() {

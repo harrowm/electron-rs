@@ -90,6 +90,8 @@ const OSWRCH: u16 = 0xFFEE;
 const OSFILE: u16 = 0xFFDD;
 const OSFIND: u16 = 0xFFCE;
 const OSCLI: u16 = 0xFFF7;
+/// `OSBYTE`: only the calls that choose a filing system (`&8C` tape, `&8D` ROM) are recorded.
+const OSBYTE: u16 = 0xFFF4;
 
 impl Rig {
     pub fn new(e: Electron) -> Rig {
@@ -126,8 +128,11 @@ impl Rig {
             if seen {
                 self.print(self.e.cpu.regs.a);
             }
-            if self.trace_calls && matches!(pc, OSFILE | OSFIND | OSCLI) {
+            if self.trace_calls && matches!(pc, OSFILE | OSFIND | OSCLI | OSBYTE) {
                 self.os_call(pc);
+            }
+            if self.e.bus.shim.is_some() {
+                self.e.shim_hook();
             }
             self.e.cpu.step(&mut self.e.bus);
         }
@@ -156,6 +161,8 @@ impl Rig {
         let (a, block) = (regs.a, u16::from_le_bytes([regs.x, regs.y]));
         let word = |at: u16| u16::from_le_bytes([self.e.bus.peek(at), self.e.bus.peek(at + 1)]);
         let line = match entry {
+            OSBYTE if matches!(a, 0x8C | 0x8D) => format!("OSBYTE &{a:02X} X={:02X}", regs.x),
+            OSBYTE => return,
             OSCLI => format!("*{}", self.string_at(block).trim_start_matches(['*', ' '])),
             OSFIND => format!("OSFIND &{a:02X} \"{}\"", self.string_at(block)),
             _ => {
@@ -641,6 +648,8 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
     rig.frames(600);
     rig.type_line("*DIN 0 1");
     rig.frames(300);
+    // As the menu does after mounting a title: say which one it is.
+    rig.e.bus.select_title(1);
     rig.clear();
     rig.type_line(command);
     rig.frames(1500);

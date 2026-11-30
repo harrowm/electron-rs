@@ -52,8 +52,14 @@ pub fn build_card(
 /// Make sure the card exists in `cache`, downloading the archive and building it
 /// if it does not, and return its path. `say` is told what is happening (the
 /// download takes a few seconds).
-pub fn prepare(cache: &Path, say: &dyn Fn(&str)) -> Result<PathBuf, String> {
+pub fn prepare(cache: &Path, rebuild: bool, say: &dyn Fn(&str)) -> Result<PathBuf, String> {
     let card = cache.join(CARD_FILE);
+    if card.exists() && rebuild {
+        // Keep the old card (it may hold saved games) rather than overwrite it.
+        let old = card.with_extension("mmb.old");
+        std::fs::rename(&card, &old).map_err(|e| format!("{}: {e}", old.display()))?;
+        say(&format!("the old card is now {}", old.display()));
+    }
     if card.exists() {
         return Ok(card);
     }
@@ -91,7 +97,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("electron-archive-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(CARD_FILE), b"mine").unwrap();
-        let path = prepare(&dir, &|_| panic!("nothing to say: it is already built")).unwrap();
+        let path = prepare(&dir, false, &|_| {
+            panic!("nothing to say: it is already built")
+        })
+        .unwrap();
         assert_eq!(
             std::fs::read(path).unwrap(),
             b"mine",

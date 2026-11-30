@@ -23,7 +23,8 @@ OPTIONS:
     --run TEXT      type TEXT after the machine has started (\\n is RETURN), e.g. '*MENU\\n'
     --archive       download the Acornsoft collection once, build an SD card from it and
                     start its menu (implies --card and --run '*MENU\\n')
-    --cache DIR     where --archive keeps its files (default ~/.cache/electron-rs)
+    --rebuild-card  with --archive: keep the old card as NAME.mmb.old and build a new one
+    --cache DIR     where --archive keeps its files (default ~/.cache/electron-menu)
     --debug         open all the debugger windows
     -h, --help      show this message
 ";
@@ -40,6 +41,7 @@ pub struct Options {
     pub card: Option<PathBuf>,
     pub run: Option<String>,
     pub archive: bool,
+    pub rebuild_card: bool,
     pub cache: Option<PathBuf>,
     pub help: bool,
 }
@@ -71,6 +73,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
                 options.run = Some(args.next().ok_or("--run needs some text to type")?);
             }
             "--archive" => options.archive = true,
+            "--rebuild-card" => options.rebuild_card = true,
             "--cache" => {
                 let dir = args.next().ok_or("--cache needs a folder")?;
                 options.cache = Some(PathBuf::from(dir));

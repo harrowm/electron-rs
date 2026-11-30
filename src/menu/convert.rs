@@ -49,6 +49,8 @@ impl Start {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Conversion {
     pub files: Vec<DiscFile>,
+    /// The files' names on the tape, in the same order as `files`.
+    pub tape_names: Vec<String>,
     pub start: Option<Start>,
     /// Anything that makes it unlikely to work from a disc, in words.
     pub problems: Vec<String>,
@@ -65,7 +67,8 @@ pub fn is_basic(data: &[u8]) -> bool {
     data.len() >= 5 && data[0] == 0x0D && data[1] < 0x80 && data[3] >= 4
 }
 
-/// A DFS-safe name: seven characters of the printable ASCII that DFS allows.
+/// A DFS-safe name: seven characters of the printable ASCII that DFS allows. A
+/// tape file with no printable name (a carriage return is common) is `PART<n>`.
 fn disc_name(tape_name: &str, index: usize, taken: &[String]) -> String {
     let mut name: String = tape_name
         .chars()
@@ -98,6 +101,7 @@ pub fn convert(files: &[TapeFileData]) -> Conversion {
     if real.is_empty() {
         return Conversion {
             files: Vec::new(),
+            tape_names: Vec::new(),
             start: None,
             problems: vec!["no standard files on the tape (a custom loader?)".into()],
         };
@@ -143,8 +147,14 @@ pub fn convert(files: &[TapeFileData]) -> Conversion {
         },
         file: first.name.clone(),
     };
+    let tape_names = real
+        .iter()
+        .take(MAX_FILES)
+        .map(|f| f.name.clone())
+        .collect();
     Conversion {
         files: out,
+        tape_names,
         start: Some(start),
         problems,
     }

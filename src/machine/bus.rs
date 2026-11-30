@@ -15,6 +15,7 @@ use super::memory::{Memory, Region};
 use super::sdcard::Mmc;
 use super::sound::Sampler;
 use super::tape::Tape;
+use super::tapeshim::TapeShim;
 use super::timing::access_cost;
 use super::ula::Ula;
 
@@ -30,6 +31,8 @@ pub struct ElectronBus {
     pub plus3: Option<Plus3>,
     /// An SD card on the Plus 1's printer port (see [`super::sdcard`]).
     pub mmc: Option<Mmc>,
+    /// Answers a title's tape-style requests from its disc (see [`super::tapeshim`]).
+    pub shim: Option<TapeShim>,
     /// The speaker, turned into audio samples (off until a sound card wants them).
     pub sampler: Sampler,
     /// Machine time in ticks (2 MHz cycles) since power-on. This, not the
@@ -59,6 +62,7 @@ impl ElectronBus {
             plus1: None,
             plus3: None,
             mmc: None,
+            shim: None,
             sampler: Sampler::new(super::electron::CLOCK_HZ, 44_100.0),
             ticks: 0,
             debug: Debugger::default(),
@@ -150,6 +154,32 @@ impl ElectronBus {
         }
     }
 
+    /// Make `disc` (a disc number on the card) the title whose tape-style requests
+    /// the shim answers: its `SEQ` file lists the files in tape order. Disc 0 (the
+    /// menu) or a disc with no `SEQ` switches the shim off.
+    pub fn select_title(&mut self, disc: u8) {
+        self.shim = None;
+        let Some(mmc) = self.mmc.as_mut() else {
+            return;
+        };
+        if disc == 0 {
+            return;
+        }
+        let offset = super::mmb::disc_offset(disc as usize) as u64;
+        let bytes = mmc.card.read_bytes(offset, super::mmb::DISC_BYTES);
+        if let Ok(image) = super::disk::DiskImage::from_bytes(bytes, 1)
+            && let Some(seq) = image.read_file("SEQ")
+        {
+            let mut shim = TapeShim::parse(&String::from_utf8_lossy(&seq));
+            if !shim.is_empty() {
+                let mut vectors = [0u8; 14];
+                vectors.copy_from_slice(&self.memory.ram[0x212..0x220]);
+                shim.vectors = Some(vectors);
+                self.shim = Some(shim);
+            }
+        }
+    }
+
     /// A read from the 1 MHz bus: the Plus 1 or Plus 3 if they answer, else
     /// nothing does.
     fn read_fred(&mut self, addr: u16) -> u8 {
@@ -169,6 +199,10 @@ impl ElectronBus {
             .unwrap_or(open_bus(addr))
     }
 }
+
+/// The address the menu writes a disc number to (`?&FC9F=n`) to select a title
+/// for the tape-on-disc shim. It is part of the emulation, not of an Electron.
+pub const SHIM_PORT: u16 = 0xFC9F;
 
 /// What a read from nowhere returns. The real bus floats; the high byte of
 /// the address is what Elkulator returns, and what was last on the bus is
@@ -197,6 +231,11 @@ impl Bus for ElectronBus {
             Region::Ram => self.memory.ram[addr as usize] = value,
             Region::Sheila => self.ula.write(addr, value),
             Region::Fred => {
+                // The menu says which title's disc it has mounted.
+                if addr == SHIM_PORT && self.mmc.is_some() {
+                    self.select_title(value);
+                    return;
+                }
                 // With a card the printer data port is the card's SPI bus.
                 if let (Some(mmc), 0xFC71) = (&mut self.mmc, addr) {
                     mmc.write(value);

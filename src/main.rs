@@ -35,8 +35,9 @@ fn main() -> eframe::Result {
         // Get the collection once and build the card from it, then start as
         // if `--card` and `--run '*MENU\n'` had been given.
         let cache = electron_rs::menu::source::cache_folder(options.cache.as_deref());
-        match electron_rs::menu::archive::prepare(&cache, &|line| eprintln!("electron-rs: {line}"))
-        {
+        match electron_rs::menu::archive::prepare(&cache, options.rebuild_card, &|line| {
+            eprintln!("electron-rs: {line}")
+        }) {
             Ok(card) => {
                 options.card.get_or_insert(card);
                 options.run.get_or_insert_with(|| "*MENU\\n".to_string());

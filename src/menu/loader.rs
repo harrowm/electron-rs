@@ -16,6 +16,7 @@ pub fn classify(call: &str) -> Request {
     if let Some(command) = call.strip_prefix('*') {
         let mut words = command.split_whitespace();
         let verb = words.next().unwrap_or("").to_ascii_uppercase();
+
         let asks_for_a_file = ["RUN", "LOAD", "/", "CHAIN", "SAVE"].contains(&verb.as_str());
         let name = words.next().unwrap_or("");
         return if asks_for_a_file && (name.is_empty() || name == "\"\"") {
@@ -67,6 +68,7 @@ mod tests {
             "*RUN CH2.32H",
             "*FX 200,3",
             "*TAPE",
+            "*/|M",
             "*LOAD DATA 3000",
             "OSFIND &40 \"DATA\"",
         ] {

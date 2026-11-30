@@ -17,6 +17,7 @@ pub mod sdcard;
 pub mod snapshot;
 pub mod sound;
 pub mod tape;
+pub mod tapeshim;
 pub mod timing;
 pub mod ula;
 
