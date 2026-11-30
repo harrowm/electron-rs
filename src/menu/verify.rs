@@ -684,12 +684,46 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
     rig.type_line("*DIN 0 1");
     rig.frames(300);
     // As the menu does after mounting a title: say which one it is.
-    rig.e.bus.select_title(1);
+    rig.e.bus.select_title(1, '$');
     rig.clear();
     rig.type_line(command);
     rig.frames(1500);
     // A loader that is timing its tape holds the CPU for as long as the tape
     // would have taken: let that pass.
+    while rig.e.shim_stalling() {
+        rig.frames(500);
+    }
+    rig.frames(500);
+    Ok(judge(&mut rig))
+}
+
+/// Start title number `position` (from 0, in the menu's title order) from the menu on
+/// a built card, the way a person would (`*MENU`, page keys, arrow keys, RETURN), and
+/// judge what happens.
+pub fn run_from_menu(rom_dir: &Path, card: &[u8], position: usize) -> Result<Run, String> {
+    let mut e = Electron::new();
+    e.bus
+        .memory
+        .load_standard_roms(rom_dir)
+        .map_err(|e| e.to_string())?;
+    e.fit_card(rom_dir, SdCard::from_bytes(card.to_vec()))
+        .map_err(|e| e.to_string())?;
+    e.power_on();
+    let mut rig = Rig::new(e);
+    rig.frames(600);
+    rig.type_line("*MENU");
+    rig.frames(2500);
+    for _ in 0..position / 20 {
+        rig.tap("RIGHT", false);
+        rig.frames(60);
+    }
+    for _ in 0..position % 20 {
+        rig.tap("DOWN", false);
+        rig.frames(15);
+    }
+    rig.clear();
+    rig.tap("RETURN", false);
+    rig.frames(1500);
     while rig.e.shim_stalling() {
         rig.frames(500);
     }
@@ -806,7 +840,7 @@ pub fn diagnose(rom_dir: &Path, conversion: &convert::Conversion) -> Result<Stri
     rig.frames(600);
     rig.type_line("*DIN 0 1");
     rig.frames(300);
-    rig.e.bus.select_title(1);
+    rig.e.bus.select_title(1, '$');
     rig.trace_calls = true;
     rig.clear();
     rig.type_line(&start);

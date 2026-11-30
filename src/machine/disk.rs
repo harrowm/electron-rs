@@ -334,10 +334,18 @@ impl DiskImage {
     /// The contents of the file called `name` (in any directory), read from the
     /// sectors it occupies on side 0.
     pub fn read_file(&self, name: &str) -> Option<Vec<u8>> {
-        let entry = self
-            .catalogue()
-            .into_iter()
-            .find(|f| f.name.eq_ignore_ascii_case(name))?;
+        self.read_file_matching(name, None)
+    }
+
+    /// As [`read_file`](Self::read_file), in directory `directory`.
+    pub fn read_file_in(&self, directory: char, name: &str) -> Option<Vec<u8>> {
+        self.read_file_matching(name, Some(directory))
+    }
+
+    fn read_file_matching(&self, name: &str, directory: Option<char>) -> Option<Vec<u8>> {
+        let entry = self.catalogue().into_iter().find(|f| {
+            f.name.eq_ignore_ascii_case(name) && directory.is_none_or(|d| f.directory == d)
+        })?;
         let mut out = Vec::with_capacity(entry.length as usize);
         let mut sector = entry.start_sector as usize;
         while out.len() < entry.length as usize {
@@ -408,6 +416,14 @@ mod tests {
         assert_eq!(disk.read_file("BIG").unwrap(), big);
         assert_eq!(disk.read_file("EMPTY").unwrap(), Vec::<u8>::new());
         assert!(disk.read_file("NONE").is_none());
+        disk.add_file_in('Y', "BIG", 0, 0, b"other").unwrap();
+        assert_eq!(
+            disk.read_file_in('Y', "BIG").unwrap(),
+            b"other",
+            "the same name in another directory"
+        );
+        assert_eq!(disk.read_file_in('X', "BIG").unwrap(), big);
+        assert!(disk.read_file_in('Z', "BIG").is_none());
     }
 
     #[test]

@@ -69,6 +69,7 @@ pub fn fetch_discs(
             Ok(image) => out.push(ExtraDisc {
                 title: d.title.clone(),
                 year: d.year.clone(),
+                publisher: d.publishers.first().cloned().unwrap_or_default(),
                 image,
             }),
             Err(e) => say(&format!("{} left out: {e}", d.title)),

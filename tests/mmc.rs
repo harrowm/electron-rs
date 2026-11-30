@@ -342,7 +342,7 @@ fn the_shim_puts_the_disc_filing_system_back_when_a_loader_selects_the_tape() {
         return;
     };
     run(&mut rig, "*DIN 0 1", 300);
-    rig.e.bus.select_title(1);
+    rig.e.bus.select_title(1, '$');
     let disc_filev = (rig.e.bus.memory.ram[0x212], rig.e.bus.memory.ram[0x213]);
     // A loader's routine puts the tape's FILEV (&F1D6) in...
     rig.e.bus.memory.ram[0x212] = 0xD6;
@@ -365,7 +365,7 @@ fn the_shim_puts_the_disc_filing_system_back_when_a_loader_selects_the_tape() {
         (0x37, 0x0C)
     );
     // Selecting no title (the menu) leaves the vectors alone.
-    rig.e.bus.select_title(0);
+    rig.e.bus.select_title(0, '$');
     rig.e.bus.memory.ram[0x212] = 0xD6;
     rig.e.shim_hook();
     assert_eq!(rig.e.bus.memory.ram[0x212], 0xD6);
@@ -382,7 +382,7 @@ fn a_load_takes_the_time_a_tape_would_while_a_program_has_an_event_handler() {
         return;
     };
     run(&mut rig, "*DIN 0 1", 300);
-    rig.e.bus.select_title(1);
+    rig.e.bus.select_title(1, '$');
     // The program has put an event handler (in RAM) at EVNTV: the load is timed.
     rig.e.bus.memory.ram[0x220] = 0x37;
     rig.e.bus.memory.ram[0x221] = 0x0C;
@@ -423,7 +423,7 @@ fn a_load_takes_the_time_a_tape_would_while_a_program_has_an_event_handler() {
     assert!(!rig.e.shim_stalling());
     // Without an event handler there is no wait.
     rig.e.bus.memory.ram[0x221] = 0xFF;
-    rig.e.bus.select_title(1);
+    rig.e.bus.select_title(1, '$');
     rig.e.cpu.regs.pc = 0xFFF7;
     rig.e.cpu.regs.x = 0x00;
     rig.e.cpu.regs.y = 0x20;
@@ -446,6 +446,7 @@ fn a_disc_image_on_the_card_is_booted_by_the_menu_as_shift_break_would() {
     // Only the part up to the last file, as published images often are.
     let used = image.to_bytes()[..30 * 256].to_vec();
     let extras = [ExtraDisc {
+        publisher: "Acornsoft".into(),
         title: "A DISC GAME".into(),
         year: "1984".into(),
         image: used,

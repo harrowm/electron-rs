@@ -33,6 +33,10 @@ pub struct ElectronBus {
     pub mmc: Option<Mmc>,
     /// Answers a title's tape-style requests from its disc (see [`super::tapeshim`]).
     pub shim: Option<TapeShim>,
+    /// The directory letter the menu last wrote to `&FC9E` (see [`SHIM_DIR_PORT`]).
+    pub shim_dir: u8,
+    /// The high byte of the disc number last written to `&FC9D` (a card has up to 510).
+    pub shim_disc_high: u8,
     /// The speaker, turned into audio samples (off until a sound card wants them).
     pub sampler: Sampler,
     /// Machine time in ticks (2 MHz cycles) since power-on. This, not the
@@ -63,6 +67,8 @@ impl ElectronBus {
             plus3: None,
             mmc: None,
             shim: None,
+            shim_dir: b'$',
+            shim_disc_high: 0,
             sampler: Sampler::new(super::electron::CLOCK_HZ, 44_100.0),
             ticks: 0,
             debug: Debugger::default(),
@@ -157,7 +163,7 @@ impl ElectronBus {
     /// Make `disc` (a disc number on the card) the title whose tape-style requests
     /// the shim answers: its `SEQ` file lists the files in tape order. Disc 0 (the
     /// menu) or a disc with no `SEQ` switches the shim off.
-    pub fn select_title(&mut self, disc: u8) {
+    pub fn select_title(&mut self, disc: u16, directory: char) {
         self.shim = None;
         let Some(mmc) = self.mmc.as_mut() else {
             return;
@@ -168,7 +174,7 @@ impl ElectronBus {
         let offset = super::mmb::disc_offset(disc as usize) as u64;
         let bytes = mmc.card.read_bytes(offset, super::mmb::DISC_BYTES);
         if let Ok(image) = super::disk::DiskImage::from_bytes(bytes, 1)
-            && let Some(seq) = image.read_file("SEQ")
+            && let Some(seq) = image.read_file_in(directory, "SEQ")
         {
             let mut shim = TapeShim::parse(&String::from_utf8_lossy(&seq));
             if !shim.is_empty() {
@@ -179,9 +185,9 @@ impl ElectronBus {
                 shim.attach_data(|name| {
                     let entry = catalogue
                         .iter()
-                        .find(|f| f.name.eq_ignore_ascii_case(name))?;
+                        .find(|f| f.directory == directory && f.name.eq_ignore_ascii_case(name))?;
                     Some((
-                        image.read_file(name)?,
+                        image.read_file_in(directory, name)?,
                         entry.load_address as u16,
                         entry.exec_address as u16,
                     ))
@@ -210,6 +216,14 @@ impl ElectronBus {
             .unwrap_or(open_bus(addr))
     }
 }
+
+/// The address the menu writes the high byte of the disc number to, before the low
+/// byte (`&FC9F`) selects the title.
+pub const SHIM_HIGH_PORT: u16 = 0xFC9D;
+
+/// The address the menu writes the title's directory letter to, before the disc
+/// number (a card's discs hold several titles, each in a directory of its own).
+pub const SHIM_DIR_PORT: u16 = 0xFC9E;
 
 /// The address the menu writes a disc number to (`?&FC9F=n`) to select a title
 /// for the tape-on-disc shim. It is part of the emulation, not of an Electron.
@@ -243,8 +257,17 @@ impl Bus for ElectronBus {
             Region::Sheila => self.ula.write(addr, value),
             Region::Fred => {
                 // The menu says which title's disc it has mounted.
+                if addr == SHIM_DIR_PORT && self.mmc.is_some() {
+                    self.shim_dir = value;
+                    return;
+                }
+                if addr == SHIM_HIGH_PORT && self.mmc.is_some() {
+                    self.shim_disc_high = value;
+                    return;
+                }
                 if addr == SHIM_PORT && self.mmc.is_some() {
-                    self.select_title(value);
+                    let disc = u16::from(self.shim_disc_high) << 8 | u16::from(value);
+                    self.select_title(disc, self.shim_dir as char);
                     return;
                 }
                 // With a card the printer data port is the card's SPI bus.

@@ -21,7 +21,11 @@ const SECTORS_PER_DISC: usize = 798;
 
 /// Add the `SEQ` file: the files in tape order with the names they had on the
 /// tape, which the emulator's tape-on-disc shim reads (see `machine/tapeshim.rs`).
-pub fn add_seq(disc: &mut DiskImage, conversion: &Conversion) -> Result<(), String> {
+pub fn add_seq(
+    disc: &mut DiskImage,
+    directory: char,
+    conversion: &Conversion,
+) -> Result<(), String> {
     let pairs: Vec<(&str, &str, usize)> = conversion
         .files
         .iter()
@@ -31,7 +35,7 @@ pub fn add_seq(disc: &mut DiskImage, conversion: &Conversion) -> Result<(), Stri
     if pairs.is_empty() {
         return Ok(());
     }
-    disc.add_file("SEQ", 0, 0, TapeShim::seq_text(pairs).as_bytes())
+    disc.add_file_in(directory, "SEQ", 0, 0, TapeShim::seq_text(pairs).as_bytes())
 }
 
 /// Make a disc with a title's files in directory `directory`.
@@ -40,7 +44,7 @@ pub fn title_disc(conversion: &Conversion, directory: char) -> Result<DiskImage,
     for f in &conversion.files {
         disc.add_file_in(directory, &f.name, f.load_address, f.exec_address, &f.data)?;
     }
-    add_seq(&mut disc, conversion)?;
+    add_seq(&mut disc, directory, conversion)?;
     Ok(disc)
 }
 
@@ -90,6 +94,11 @@ pub fn layout<'a>(items: &[(&'a Title, &'a Conversion)], reserved: usize) -> Vec
 pub struct MenuEntry {
     pub title: String,
     pub year: String,
+    pub publisher: String,
+    /// The size of the game's files, in kilobytes.
+    pub size_kb: usize,
+    /// `T` made from a tape, `D` a disc image.
+    pub source: char,
     /// The disc it is on (a floppy's number, or a disc number on the card).
     pub disc: usize,
     pub directory: String,
@@ -104,6 +113,15 @@ impl From<&Placed<'_>> for MenuEntry {
         MenuEntry {
             title: p.title.title.clone(),
             year: p.title.year.clone(),
+            publisher: p.title.publishers.first().cloned().unwrap_or_default(),
+            size_kb: p
+                .conversion
+                .files
+                .iter()
+                .map(|f| f.data.len())
+                .sum::<usize>()
+                .div_ceil(1024),
+            source: 'T',
             disc: p.disc,
             directory: p.directory.to_string(),
             kind: match start.map(|s| s.kind) {
@@ -196,17 +214,42 @@ pub fn menu_program(entries: &[MenuEntry], disc: usize, name: &str, medium: Medi
     lines.iter().map(|l| format!("{l}\r")).collect()
 }
 
-/// Lay the titles out for a card: one disc each (disc 0 is the menu), all in
-/// directory `$`.
+/// Lay the titles out for a card (disc 0 is the menu): packed several to a disc, each in
+/// a directory of its own, the biggest first and each on the first disc with room for its
+/// files (and `SEQ`), sectors and a free directory letter. A card holds 510 discs, far
+/// fewer than the titles of the whole collection, so one disc each is not an option.
+/// The result is in the order of `items`.
 pub fn layout_card<'a>(items: &[(&'a Title, &'a Conversion)]) -> Vec<Placed<'a>> {
+    // Per disc: files used, sectors used, directory letters used.
+    let mut discs: Vec<(usize, usize, usize)> = Vec::new();
+    let need = |c: &Conversion| -> (usize, usize) {
+        let sectors: usize = c.files.iter().map(|f| sectors(f.data.len())).sum();
+        (c.files.len() + 1, sectors + 1)
+    };
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    order.sort_by_key(|&i| std::cmp::Reverse(need(items[i].1).1));
+    let mut at = vec![(1usize, 'A'); items.len()];
+    for i in order {
+        let (files, sectors) = need(items[i].1);
+        let slot = discs.iter().position(|&(f, s, l)| {
+            f + files <= FILES_PER_DISC + 1 && s + sectors <= SECTORS_PER_DISC && l < LETTERS.len()
+        });
+        let n = slot.unwrap_or_else(|| {
+            discs.push((0, 0, 0));
+            discs.len() - 1
+        });
+        let d = &mut discs[n];
+        at[i] = (n + 1, LETTERS.as_bytes()[d.2] as char);
+        *d = (d.0 + files, d.1 + sectors, d.2 + 1);
+    }
     items
         .iter()
-        .enumerate()
-        .map(|(i, (title, conversion))| Placed {
+        .zip(at)
+        .map(|((title, conversion), (disc, directory))| Placed {
             title,
             conversion,
-            disc: i + 1,
-            directory: '$',
+            disc,
+            directory,
         })
         .collect()
 }
@@ -230,93 +273,255 @@ fn menu_command() -> Vec<u8> {
 pub struct ExtraDisc {
     pub title: String,
     pub year: String,
+    pub publisher: String,
     pub image: Vec<u8>,
 }
 
-/// Build the MMB for a card: the menu on disc 0, then a disc for every title (made
-/// from its tape) and every extra disc image, in alphabetical order of title.
+/// Build the MMB for a card: the menu on disc 0, then the packed discs of tape titles
+/// (see [`layout_card`]), then a disc for every extra disc image.
 pub fn build_mmb(
     placed: &[Placed],
     extras: &[ExtraDisc],
     series_name: &str,
 ) -> Result<Mmb, String> {
-    let total = placed.len() + extras.len();
-    if total >= mmb::MAX_DISCS {
+    let packed = placed.iter().map(|p| p.disc).max().unwrap_or(0);
+    if packed + extras.len() >= mmb::MAX_DISCS {
         return Err(format!(
-            "{total} titles do not fit on a card (the MMB holds {})",
+            "{} discs do not fit on a card (the MMB holds {})",
+            packed + extras.len(),
             mmb::MAX_DISCS - 1
         ));
     }
-    enum Source<'a, 'b> {
-        Tape(&'a Placed<'b>),
-        Disc(&'a ExtraDisc),
+    let mut entries: Vec<MenuEntry> = placed.iter().map(MenuEntry::from).collect();
+    for (i, d) in extras.iter().enumerate() {
+        entries.push(MenuEntry {
+            title: d.title.clone(),
+            year: d.year.clone(),
+            publisher: d.publisher.clone(),
+            size_kb: d.image.len().div_ceil(1024),
+            source: 'D',
+            disc: packed + 1 + i,
+            directory: "$".into(),
+            kind: "B",
+            file: String::new(),
+        });
     }
-    let mut items: Vec<(String, Source)> = placed
-        .iter()
-        .map(|p| (p.title.title.clone(), Source::Tape(p)))
-        .chain(extras.iter().map(|d| (d.title.clone(), Source::Disc(d))))
-        .collect();
-    items.sort_by_key(|(title, _)| title.to_lowercase());
-    // The menu's lines, with the disc numbers the sorted order gives.
-    let entries: Vec<MenuEntry> = items
-        .iter()
-        .enumerate()
-        .map(|(i, (_, source))| match source {
-            Source::Tape(p) => MenuEntry {
-                disc: i + 1,
-                directory: "$".into(),
-                ..MenuEntry::from(*p)
-            },
-            Source::Disc(d) => MenuEntry {
-                title: d.title.clone(),
-                year: d.year.clone(),
-                disc: i + 1,
-                directory: "$".into(),
-                kind: "B",
-                file: String::new(),
-            },
-        })
-        .collect();
+    let data = menu_data(&entries);
     let mut card = Mmb::new();
     let mut menu = DiskImage::blank_80_track(1);
-    let text = menu_program(&entries, 0, series_name, Medium::Card);
+    let text = card_menu_program(entries.len(), series_name);
     menu.add_file("!BOOT", 0xFFFF_FFFF, 0xFFFF_FFFF, text.as_bytes())?;
     // `*MENU` runs this tiny program, which does `*EXEC !BOOT` (an unrecognised
     // star command is tried as a file in the library, which is this disc).
     menu.add_file("MENU", MENU_LOAD, MENU_LOAD, &menu_command())?;
+    menu.add_file("TITLES", 0, 0, &data.titles)?;
+    menu.add_file("BYPUB", 0, 0, &data.by_publisher)?;
+    menu.add_file("BYYEAR", 0, 0, &data.by_year)?;
     menu.set_title("MENU");
     menu.set_boot_option(3);
     card.set_disc(0, "MENU", &menu, mmb::READ_WRITE)?;
-    for (i, (_, source)) in items.iter().enumerate() {
-        let (name, disc) = match source {
-            Source::Tape(p) => {
-                let mut disc = DiskImage::blank_80_track(1);
-                for f in &p.conversion.files {
-                    disc.add_file(&f.name, f.load_address, f.exec_address, &f.data)?;
-                }
-                add_seq(&mut disc, p.conversion)?;
-                let name: String = p.title.title.chars().take(12).collect();
-                disc.set_title(&name);
-                (name, disc)
-            }
-            Source::Disc(d) => {
-                let mut bytes = d.image.clone();
-                // A disc image may be shorter than a whole disc: pad it.
-                bytes.resize(mmb::DISC_BYTES.max(bytes.len()), 0);
-                if bytes.len() != mmb::DISC_BYTES {
-                    return Err(format!(
-                        "{}: a disc image of {} bytes does not fit a slot",
-                        d.title,
-                        d.image.len()
-                    ));
-                }
-                let disc = DiskImage::from_bytes(bytes, 1)?;
-                (d.title.chars().take(12).collect(), disc)
-            }
-        };
-        card.set_disc(i + 1, &name, &disc, mmb::READ_WRITE)?;
+    for n in 1..=packed {
+        let mut disc = DiskImage::blank_80_track(1);
+        for p in placed.iter().filter(|p| p.disc == n) {
+            add_title(&mut disc, p.directory, p.conversion)?;
+        }
+        let name = format!("PACK{n}");
+        disc.set_title(&name);
+        card.set_disc(n, &name, &disc, mmb::READ_WRITE)?;
+    }
+    for (i, d) in extras.iter().enumerate() {
+        let mut bytes = d.image.clone();
+        // A disc image may be shorter than a whole disc: pad it.
+        bytes.resize(mmb::DISC_BYTES.max(bytes.len()), 0);
+        if bytes.len() != mmb::DISC_BYTES {
+            return Err(format!(
+                "{}: a disc image of {} bytes does not fit a slot",
+                d.title,
+                d.image.len()
+            ));
+        }
+        let disc = DiskImage::from_bytes(bytes, 1)?;
+        let name: String = d.title.chars().take(12).collect();
+        card.set_disc(packed + 1 + i, &name, &disc, mmb::READ_WRITE)?;
     }
     Ok(card)
+}
+
+/// Put a title's files (and its `SEQ`) on `disc` in directory `directory`.
+pub fn add_title(
+    disc: &mut DiskImage,
+    directory: char,
+    conversion: &Conversion,
+) -> Result<(), String> {
+    for f in &conversion.files {
+        disc.add_file_in(directory, &f.name, f.load_address, f.exec_address, &f.data)?;
+    }
+    add_seq(disc, directory, conversion)
+}
+
+/// The bytes of a record in the `TITLES` file.
+pub const RECORD: usize = 80;
+
+/// Text for a fixed-width field: printable ASCII only, cut to `width`.
+fn field(text: &str, width: usize) -> String {
+    text.chars()
+        .map(|c| {
+            if c.is_ascii_graphic() || c == ' ' {
+                c
+            } else {
+                '?'
+            }
+        })
+        .take(width)
+        .collect()
+}
+
+/// One record; fields end in a carriage return so BASIC reads each with `$address`.
+/// Offsets: title 0, year 29, publisher 34, size 47, how to start 52.
+fn record(e: &MenuEntry) -> Vec<u8> {
+    let mut r = vec![b' '; RECORD];
+    let mut put = |at: usize, text: String| {
+        r[at..at + text.len()].copy_from_slice(text.as_bytes());
+        r[at + text.len()] = 0x0D;
+    };
+    put(0, field(&e.title, 28));
+    put(29, field(&e.year, 4));
+    put(34, field(&e.publisher, 12));
+    put(47, format!("{}K", e.size_kb.min(999)));
+    put(
+        52,
+        format!(
+            "{}{}{:03}{}{}",
+            e.source,
+            e.kind,
+            e.disc,
+            e.directory,
+            field(&e.file, 7)
+        ),
+    );
+    r
+}
+
+/// The menu's data files: `TITLES` (records in title order) and, for the other orders,
+/// the record numbers in four decimal digits each.
+pub struct MenuData {
+    pub titles: Vec<u8>,
+    pub by_publisher: Vec<u8>,
+    pub by_year: Vec<u8>,
+}
+
+pub fn menu_data(entries: &[MenuEntry]) -> MenuData {
+    let mut sorted: Vec<&MenuEntry> = entries.iter().collect();
+    sorted.sort_by_key(|e| e.title.to_lowercase());
+    let titles = sorted.iter().flat_map(|e| record(e)).collect();
+    let index = |key: &dyn Fn(&MenuEntry) -> String| -> Vec<u8> {
+        let mut by: Vec<usize> = (0..sorted.len()).collect();
+        by.sort_by_key(|&i| {
+            (
+                key(sorted[i]).to_lowercase(),
+                sorted[i].title.to_lowercase(),
+            )
+        });
+        by.iter()
+            .flat_map(|i| format!("{i:04}").into_bytes())
+            .collect()
+    };
+    MenuData {
+        titles,
+        by_publisher: index(&|e| e.publisher.clone()),
+        by_year: index(&|e| e.year.clone()),
+    }
+}
+
+/// The card's menu: a BASIC program, typed in by `*EXEC !BOOT`. It shows 20 titles a page
+/// read from `TITLES` (and the index files) with `OSGBPB`, so any number of titles fits.
+/// UP and DOWN move, LEFT and RIGHT turn pages, `C` changes the column shown (publisher,
+/// year, size, tape or disc), `S` changes the order, RETURN starts the title.
+pub fn card_menu_program(count: usize, name: &str) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    let mut add = |line: &str| lines.push(line.to_string());
+    add("NEW");
+    add("5*FX4,1");
+    add("10MODE 6:ON ERROR GOTO 900");
+    add("15?&FC9D=0:?&FC9F=0");
+    add(&format!("20N%={count}:NAME$={}", quoted(name)));
+    add("30DIM B% 96,BLK% 16,T$(19),Y$(19),P$(19),Z$(19),M$(19),O$(2),C$(3)");
+    add("32O$(0)=\"title\":O$(1)=\"publisher\":O$(2)=\"year\"");
+    add("34C$(0)=\"PUBLISHER\":C$(1)=\"YEAR\":C$(2)=\"SIZE\":C$(3)=\"MEDIUM\"");
+    add("40FH%=OPENIN(\"TITLES\"):PH%=OPENIN(\"BYPUB\"):YH%=OPENIN(\"BYYEAR\")");
+    add("50O%=0:C%=0:S%=0:PG%=-1");
+    add("60PROCall");
+    add("100REPEAT:G%=GET");
+    add("110IF G%=139 AND S%>0 THEN S%=S%-1:PROCmove");
+    add("120IF G%=138 AND S%<N%-1 THEN S%=S%+1:PROCmove");
+    add("130IF G%=137 AND S%+20<N% THEN S%=S%+20:PROCmove");
+    add("140IF G%=136 AND S%>=20 THEN S%=S%-20:PROCmove");
+    add("150IF G%=67 OR G%=99 THEN C%=(C%+1) MOD 4:PROCall");
+    add("160IF G%=83 OR G%=115 THEN O%=(O%+1) MOD 3:S%=0:PG%=-1:PROCall");
+    add("170IF G%=13 THEN PROCgo");
+    add("180UNTIL FALSE");
+    add("900*FX4,0");
+    add("905MODE 6:REPORT:PRINT\" at line \";ERL:END");
+    add("1000DEF PROCall");
+    add("1010CLS:VDU 23,1,0;0;0;0;");
+    add("1020PRINT TAB(0,0);NAME$;\" by \";O$(O%);\" \";N%;\" titles\"");
+    add("1030IF PG%<>S% DIV 20 THEN PROCpage");
+    add("1040PRINT TAB(0,1);\"  TITLE\";TAB(29,1);C$(C%)");
+    add("1050FOR I%=0 TO 19:PROCline(I%):NEXT");
+    add("1060PRINT TAB(0,23);\"C:column S:order RET:run\";");
+    add("1070ENDPROC");
+    add("1100DEF PROCmove");
+    add("1110IF PG%<>S% DIV 20 THEN PROCall ELSE PROCline(PV%):PROCline(S% MOD 20)");
+    add("1120ENDPROC");
+    add("1200DEF PROCline(I%)");
+    add("1210IF PG%*20+I%=S% THEN PV%=I%");
+    add("1220PRINT TAB(0,I%+2);");
+    add("1230IF T$(I%)=\"\" THEN PRINT SPC(39);:ENDPROC");
+    add("1240IF PG%*20+I%=S% THEN PRINT \">\"; ELSE PRINT \" \";");
+    add("1250PRINT LEFT$(T$(I%)+STRING$(27,\" \"),27);\" \";FNcol(I%);");
+    add("1260ENDPROC");
+    add("1300DEF FNcol(I%)");
+    add("1310LOCAL X$");
+    add("1320IF C%=0 THEN X$=P$(I%)");
+    add("1330IF C%=1 THEN X$=Y$(I%)");
+    add("1340IF C%=2 THEN X$=Z$(I%)");
+    add("1350IF C%=3 THEN X$=\"tape\"");
+    add("1355IF C%=3 AND LEFT$(M$(I%),1)=\"D\" THEN X$=\"disc\"");
+    add("1360=LEFT$(X$+\"            \",12)");
+    add("1400DEF PROCpage");
+    add("1410PG%=S% DIV 20");
+    add("1420FOR I%=0 TO 19:J%=PG%*20+I%:T$(I%)=\"\":IF J%<N% THEN PROCrec(I%,J%)");
+    add("1430NEXT:ENDPROC");
+    add("1500DEF PROCrec(I%,J%)");
+    add("1510R%=J%:IF O%>0 THEN R%=FNidx(J%)");
+    add(&format!("1520PROCread(FH%,R%*{RECORD},{RECORD})"));
+    add("1530T$(I%)=$B%:Y$(I%)=$(B%+29):P$(I%)=$(B%+34):Z$(I%)=$(B%+47):M$(I%)=$(B%+52)");
+    add("1540ENDPROC");
+    add("1600DEF FNidx(J%)");
+    add("1610H%=PH%:IF O%=2 THEN H%=YH%");
+    add("1620PROCread(H%,J%*4,4):B%?4=13");
+    add("1630=VAL($B%)");
+    // OSGBPB 3: read bytes from a given place in the file.
+    add("1700DEF PROCread(H%,P%,L%)");
+    add("1710?BLK%=H%:!(BLK%+1)=B%:!(BLK%+5)=L%:!(BLK%+9)=P%");
+    add("1720A%=3:X%=BLK% MOD 256:Y%=BLK% DIV 256:CALL &FFD1");
+    add("1730ENDPROC");
+    // Start the title: mount its disc, tell the emulator which title it is, run it.
+    add("1800DEF PROCgo");
+    add("1820R%=S%:IF O%>0 THEN R%=FNidx(S%)");
+    add(&format!(
+        "1830PROCread(FH%,R%*{RECORD},{RECORD}):M$=$(B%+52)"
+    ));
+    add("1840K$=MID$(M$,2,1):DN%=VAL(MID$(M$,3,3)):DR$=MID$(M$,6,1):FL$=MID$(M$,7)");
+    add("1850*FX4,0");
+    add("1860OSCLI(\"DIN 0 \"+STR$(DN%))");
+    add("1870IF K$=\"B\" THEN OSCLI(\"DBOOT \"+STR$(DN%)):END");
+    add("1880?&FC9E=ASC(DR$):?&FC9D=DN% DIV 256:?&FC9F=DN% MOD 256");
+    add("1890OSCLI(\"DIR \"+DR$)");
+    add("1895IF K$=\"C\" THEN CHAIN FL$ ELSE OSCLI(\"RUN \"+FL$)");
+    add("1899ENDPROC");
+    add("RUN");
+    lines.iter().map(|l| format!("{l}\r")).collect()
 }
 
 /// A disc of the series.
@@ -481,35 +686,134 @@ mod tests {
     }
 
     #[test]
-    fn a_card_has_the_menu_on_disc_zero_and_a_disc_for_each_title() {
+    fn a_card_has_the_menu_on_disc_zero_then_packed_discs_then_disc_images() {
         let (a, b) = (title("ARCADIANS"), title("PLANETOID"));
         let (ca, cb) = (
             conversion(2, 300, StartKind::Chain),
             conversion(1, 3000, StartKind::Run),
         );
         let placed = layout_card(&[(&a, &ca), (&b, &cb)]);
-        assert_eq!(placed.iter().map(|p| p.disc).collect::<Vec<_>>(), [1, 2]);
-        let card = build_mmb(&placed, &[], "ACORNSOFT").unwrap();
-        assert_eq!(card.formatted_discs(), 3);
-        assert_eq!(card.name(0), "MENU");
-        assert_eq!(card.name(2), "PLANETOID");
+        assert_eq!(
+            placed.iter().map(|p| p.disc).collect::<Vec<_>>(),
+            [1, 1],
+            "packed together"
+        );
+        assert_ne!(placed[0].directory, placed[1].directory);
+        let mut elite = DiskImage::blank_80_track(1);
+        elite.add_file("X", 0, 0, b"1").unwrap();
+        let extras = [ExtraDisc {
+            title: "Elite".into(),
+            year: "1984".into(),
+            publisher: "Acornsoft".into(),
+            image: elite.to_bytes().to_vec(),
+        }];
+        let card = build_mmb(&placed, &extras, "ELECTRON").unwrap();
+        assert_eq!(card.formatted_discs(), 3, "menu, one packed disc, Elite");
+        assert_eq!(
+            (card.name(0), card.name(1), card.name(2)),
+            ("MENU".into(), "PACK1".into(), "Elite".into())
+        );
         let menu = card.disc(0).unwrap();
         let names: Vec<String> = menu.catalogue().into_iter().map(|f| f.name).collect();
-        assert!(names.contains(&"!BOOT".to_string()) && names.contains(&"MENU".to_string()));
-        assert_eq!(card.disc(1).unwrap().catalogue().len(), 2, "both files");
-        // The menu mounts a title with *DIN rather than asking for a disc.
-        let text = menu_program(&entries_of(&placed), 0, "ACORNSOFT", Medium::Card);
-        assert!(text.contains("DIN 0 \"+STR$(D%(S%))"));
-        assert!(!text.contains("Put disc"));
-        assert!(text.contains("1001DATA \"ARCADIANS\",\"1983\",1,\"$\",\"C\",\"F0\"\r"));
+        for n in ["!BOOT", "MENU", "TITLES", "BYPUB", "BYYEAR"] {
+            assert!(names.contains(&n.to_string()), "{n}: {names:?}");
+        }
+        assert_eq!(menu.read_file("TITLES").unwrap().len(), 3 * RECORD);
+        let pack = card.disc(1).unwrap();
+        assert!(pack.read_file_in(placed[0].directory, "F0").is_some());
+        assert!(pack.read_file_in(placed[1].directory, "F0").is_some());
     }
 
     #[test]
-    fn too_many_titles_for_a_card_are_refused() {
+    fn titles_are_packed_by_files_sectors_and_letters() {
         let t = title("X");
-        let c = conversion(1, 10, StartKind::Run);
+        let tiny = conversion(0, 0, StartKind::Run);
+        let items: Vec<_> = (0..30).map(|_| (&t, &tiny)).collect();
+        let placed = layout_card(&items);
+        assert_eq!(placed.iter().filter(|p| p.disc == 1).count(), 26, "letters");
+        let small = conversion(2, 1000, StartKind::Run);
+        let items: Vec<_> = (0..30).map(|_| (&t, &small)).collect();
+        let discs = layout_card(&items).iter().map(|p| p.disc).max().unwrap();
+        assert_eq!(discs, 3, "ten titles of three files to a disc");
+        let big = conversion(1, 150_000, StartKind::Run);
+        let items = [(&t, &big), (&t, &big)];
+        assert_eq!(layout_card(&items).iter().map(|p| p.disc).max(), Some(2));
+    }
+
+    #[test]
+    fn the_data_has_a_record_per_title_and_the_indexes_give_other_orders() {
+        let entry = |t: &str, p: &str, y: &str| MenuEntry {
+            title: t.into(),
+            year: y.into(),
+            publisher: p.into(),
+            size_kb: 21,
+            source: 'T',
+            disc: 7,
+            directory: "C".into(),
+            kind: "C",
+            file: "ARCADIA".into(),
+        };
+        let d = menu_data(&[
+            entry("Zap", "Beta", "1985"),
+            entry("Apple", "Zeta", "1983"),
+            entry("Mango", "Alpha", "1984"),
+        ]);
+        assert_eq!(d.titles.len(), 3 * RECORD);
+        let at = |from: usize| {
+            let end = d.titles[from..].iter().position(|&b| b == 0x0D).unwrap();
+            String::from_utf8_lossy(&d.titles[from..from + end]).to_string()
+        };
+        assert_eq!(
+            (at(0), at(RECORD), at(2 * RECORD)),
+            ("Apple".into(), "Mango".into(), "Zap".into())
+        );
+        assert_eq!(
+            (at(29), at(34), at(47), at(52)),
+            (
+                "1983".into(),
+                "Zeta".into(),
+                "21K".into(),
+                "TC007CARCADIA".into()
+            )
+        );
+        assert_eq!(String::from_utf8_lossy(&d.by_publisher), "000100020000");
+        assert_eq!(String::from_utf8_lossy(&d.by_year), "000000010002");
+        // Odd text is cut and made printable.
+        let odd = record(&entry("A very very long title indeed \u{e9}", "P", "1"));
+        assert_eq!(odd.len(), RECORD);
+        assert_eq!(odd[28], 0x0D);
+        assert!(odd.iter().all(|&b| b == 0x0D || (32..127).contains(&b)));
+    }
+
+    #[test]
+    fn the_card_menu_reads_pages_and_selects_the_title_and_its_directory() {
+        let text = card_menu_program(1500, "ELECTRON");
+        assert!(text.starts_with("NEW\r") && text.ends_with("RUN\r"));
+        assert!(text.contains("20N%=1500:NAME$=\"ELECTRON\"\r"));
+        assert!(!text.contains('\n'));
+        for needed in [
+            "DIN 0 ",
+            "DBOOT",
+            "?&FC9E=ASC(DR$)",
+            "?&FC9D=DN% DIV 256",
+            "?&FC9F=DN% MOD 256",
+            "CALL &FFD1",
+            "\"PUBLISHER\"",
+            "\"MEDIUM\"",
+        ] {
+            assert!(text.contains(needed), "{needed}");
+        }
+        assert!(text.split('\r').all(|l| l.len() < 250));
+    }
+
+    #[test]
+    fn too_many_discs_for_a_card_are_refused() {
+        let t = title("X");
+        let c = conversion(1, 150_000, StartKind::Run); // a disc each
         let items: Vec<_> = (0..511).map(|_| (&t, &c)).collect();
         assert!(build_mmb(&layout_card(&items), &[], "X").is_err());
+        let items: Vec<_> = (0..300).map(|_| (&t, &c)).collect();
+        assert!(build_mmb(&layout_card(&items), &[], "X").is_ok());
     }
 
     #[test]
