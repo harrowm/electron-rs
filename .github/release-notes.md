@@ -20,3 +20,9 @@ Unpack it and run `electron-rs` (`electron-rs.exe` on Windows). The ROMs are in 
 Run `electron-rs --help` from a terminal for the options (`--tape`, `--disk`, `--plus3`, `--debug`). The [README](https://github.com/harrowm/electron-rs#readme) has the rest.
 
 ## What changed
+
+**0.2.0**
+
+* The Plus 3's DFS now reads and writes discs (`*CAT`, `*LOAD`, `*SAVE`): its ROM keeps its workspace in its own slot, which is now RAM.
+* The Plus 3 can start in DFS instead of ADFS: **Hardware > Start the Plus 3 in DFS**, or `--dfs`. `*DISC` and `*ADFS` switch between them.
+* The wall-clock test no longer fails on a loaded machine; save states carry the DFS workspace.
