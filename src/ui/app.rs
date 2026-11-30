@@ -842,7 +842,8 @@ mod tests {
         app.run_emulation();
         let ran = app.electron.bus.ticks - t0;
         assert!(
-            ran > 20_000 && ran < 140_000,
+            // A loaded machine may oversleep, but a stall is capped at 0.1 s.
+            ran > 20_000 && ran <= 200_000,
             "ran {ran} ticks in about 30 ms"
         );
         app.session.running = false;
