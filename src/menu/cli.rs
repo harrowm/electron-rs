@@ -187,7 +187,7 @@ fn do_scan(o: &Options) -> Result<Catalogue, String> {
         o.companies()
     };
     for company in &companies {
-        let fresh = catalogue::scan(&archive_name(o)?, &entries, &company, Some(&catalogue));
+        let fresh = catalogue::scan(&archive_name(o)?, &entries, company, Some(&catalogue));
         if !fresh.titles.is_empty() {
             println!("{} titles by {company}", fresh.titles.len());
         }
@@ -196,7 +196,7 @@ fn do_scan(o: &Options) -> Result<Catalogue, String> {
     // The disc images in the TOSEC collection: used in preference to a tape once
     // they have been seen to run.
     for company in &companies {
-        let fresh = catalogue::scan_discs(&ssds, &company, &catalogue.discs);
+        let fresh = catalogue::scan_discs(&ssds, company, &catalogue.discs);
         if !fresh.is_empty() {
             println!("{} disc images by {company}", fresh.len());
         }

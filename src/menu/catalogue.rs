@@ -77,13 +77,13 @@ pub struct Title {
 }
 
 impl Title {
-    /// Does it go on the menu? A hand-written `include` decides; otherwise the
-    /// disc must have run and have ended up looking like the tape.
+    /// Does it go on the menu? A hand-written `include` decides; otherwise the game
+    /// must have run from the card. How much it looked like the tape (`disc_similarity`)
+    /// is only a hint for a human: a game with a random demo mode or a tape that our
+    /// emulator cannot judge differs from its own tape without being wrong.
     pub fn on_menu(&self) -> bool {
-        self.include.unwrap_or_else(|| {
-            self.disc_result.as_ref().is_some_and(|r| r.is_ok())
-                && self.disc_similarity.is_none_or(|s| s >= MIN_SIMILARITY)
-        })
+        self.include
+            .unwrap_or_else(|| self.disc_result.as_ref().is_some_and(|r| r.is_ok()))
     }
 }
 
@@ -408,7 +408,11 @@ mod tests {
         ];
         let c = scan("test", &entries, "Acornsoft", None);
         let ids: Vec<&str> = c.titles.iter().map(|t| t.id.as_str()).collect();
-        assert_eq!(ids, ["acornsoft/zap"], "Co-op is filed under Aardvark, who are named first");
+        assert_eq!(
+            ids,
+            ["acornsoft/zap"],
+            "Co-op is filed under Aardvark, who are named first"
+        );
         assert_eq!(scan("test", &entries, "Aardvark", None).titles.len(), 1);
         let zap = c.find("acornsoft/zap").unwrap();
         assert_eq!(
@@ -462,8 +466,8 @@ mod tests {
         t.include = None;
         t.disc_similarity = Some(10);
         assert!(
-            !t.on_menu(),
-            "ran, but ended up somewhere else than the tape"
+            t.on_menu(),
+            "a different picture from the tape is only a hint"
         );
         t.disc_similarity = Some(90);
         assert!(t.on_menu());
