@@ -347,7 +347,13 @@ fn judge_outcome(rig: &mut Rig) -> Outcome {
         return Outcome::Stopped(last_lines(&seen, 6));
     }
     // Back at the BASIC prompt: the last thing printed is `>`.
-    if !moving && rig.printed.trim_end().ends_with('>') {
+    let at_prompt = rig
+        .printed
+        .trim_end()
+        .rsplit(['\n', '\r'])
+        .next()
+        .is_some_and(|line| line.trim() == ">");
+    if !moving && at_prompt {
         return Outcome::Stopped(last_lines(&seen, 6));
     }
     if rig.picture_is_blank() {

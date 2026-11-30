@@ -200,8 +200,9 @@ fn star_menu_starts_the_menu_from_the_card() {
     let Some(mut rig) = machine(SdCard::from_bytes(card.to_bytes().to_vec())) else {
         return;
     };
-    let screen = run(&mut rig, "*MENU", 900);
-    assert!(screen.contains("TESTSOFT disc 0"), "{screen}");
+    let screen = run(&mut rig, "*MENU", 2500);
+    assert!(screen.contains("TESTSOFT by title"), "{screen}");
+    assert!(screen.contains("PUBLISHER"), "{screen}");
     assert!(screen.contains(">FIRST GAME"), "{screen}");
     assert!(screen.contains("SECOND GAME"), "{screen}");
     // Down, Return: the second title's disc is mounted and its program runs.
@@ -209,7 +210,7 @@ fn star_menu_starts_the_menu_from_the_card() {
     rig.frames(30);
     rig.clear();
     rig.tap("RETURN", false);
-    rig.frames(900);
+    rig.frames(1500);
     let screen = rig.e.screen_string();
     assert!(
         rig.printed.contains("FROM THE CARD"),

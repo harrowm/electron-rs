@@ -370,7 +370,7 @@ mod tests {
     fn card_with_blocks() -> Mmc {
         let mut data = vec![0u8; 4 * BLOCK];
         for (i, b) in data.iter_mut().enumerate() {
-            *b = (i / BLOCK) as u8 * 16 + (i % 251) as u8;
+            *b = ((i / BLOCK) as u8 * 16).wrapping_add((i % 251) as u8);
         }
         Mmc::new(SdCard::from_bytes(data))
     }
@@ -423,7 +423,7 @@ mod tests {
         assert_eq!(token, 0xFE);
         let block: Vec<u8> = (0..BLOCK).map(|_| transfer(&mut m, 0xFF)).collect();
         let expected: Vec<u8> = (0..BLOCK)
-            .map(|i| 32 + ((2 * BLOCK + i) % 251) as u8)
+            .map(|i| 32u8.wrapping_add(((2 * BLOCK + i) % 251) as u8))
             .collect();
         assert_eq!(block, expected);
         transfer(&mut m, 0xFF);
