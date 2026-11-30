@@ -46,6 +46,11 @@
         "detail": "   3D-DOTTY\nfor  the\n  Acorn Electron \n Copyright 1987\nBad name at line 780\n>"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,3",
+        "*RUN\"\""
+      ],
       "notes": "",
       "include": null
     },
@@ -90,6 +95,11 @@
         "result": "running"
       },
       "disc_similarity": 51,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX4 1",
+        "*/METEOR2"
+      ],
       "notes": "",
       "include": null
     },
@@ -135,6 +145,10 @@
         "result": "running"
       },
       "disc_similarity": 98,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/PLANET2"
+      ],
       "notes": "",
       "include": null
     },
@@ -186,6 +200,11 @@
         "detail": "CHAIN \"REVERSI\"\nBad name at line 1700\n>"
       },
       "disc_similarity": 9,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/",
+        "*BASIC"
+      ],
       "notes": "",
       "include": null
     },
@@ -238,6 +257,10 @@
         "detail": "CHAIN \"SNAPPER\"\nBad name at line 150\n>"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/"
+      ],
       "notes": "",
       "include": null
     },
@@ -284,6 +307,13 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 8? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 7,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*BASIC",
+        "*FX200,2",
+        "*FX12,0"
+      ],
       "notes": "",
       "include": null
     },
@@ -336,6 +366,13 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 8? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 5,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*BASIC",
+        "*FX200,2",
+        "*FX12,0"
+      ],
       "notes": "",
       "include": null
     },
@@ -381,6 +418,11 @@
         "result": "running"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*RUN ARCAD2",
+        "*TAPE"
+      ],
       "notes": "Hand-checked from the screenshot: the disc shows the game's own high-score table, so it loaded. Its picture differs from the tape run only because the two were caught at different moments of the attract mode.",
       "include": true
     },
@@ -458,6 +500,23 @@
         "result": "running"
       },
       "disc_similarity": 6,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,3",
+        "*LO.STIX",
+        "OSFILE load to the file's own address \"STIX\"",
+        "*FX15,0",
+        "*TV255,1",
+        "*FX16,0",
+        "*FX4,1",
+        "*FX18",
+        "*FX11,0",
+        "*L.BALLS1",
+        "OSFILE load to the file's own address \"BALLS1\""
+      ],
       "notes": "",
       "include": null
     },
@@ -504,6 +563,15 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*BASIC",
+        "*FX200,2",
+        "*FX15",
+        "*FX4,1",
+        "*FX3,4"
+      ],
       "notes": "",
       "include": null
     },
@@ -574,6 +642,21 @@
         "result": "running"
       },
       "disc_similarity": 4,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*LOAD SCREEN 5800",
+        "OSFILE load to the file's own address \"SCREEN 5800\"",
+        "*FX15,0",
+        "*FX178,255,255 ",
+        "*LOAD QUEST21 100",
+        "OSFILE load to the file's own address \"QUEST21 100\"",
+        "*LOAD QUEST22 B60",
+        "OSFILE load to the file's own address \"QUEST22 B60\"",
+        "*RUN QUEST23"
+      ],
       "notes": "",
       "include": null
     },
@@ -619,6 +702,11 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*BASIC"
+      ],
       "notes": "",
       "include": null
     },
@@ -671,6 +759,10 @@
         "detail": "CHAIN \"CHESS\"\nBad name at line 100\n>"
       },
       "disc_similarity": 2,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/"
+      ],
       "notes": "",
       "include": null
     },
@@ -726,6 +818,16 @@
         "result": "waiting"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*LOAD",
+        "OSFILE load to the file's own address \"\"",
+        "*RUN",
+        "*TAPE"
+      ],
       "notes": "",
       "include": null
     },
@@ -778,6 +880,15 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*BASIC",
+        "*FX200,2",
+        "*FX15",
+        "*FX4,1",
+        "*FX3,4"
+      ],
       "notes": "",
       "include": null
     },
@@ -824,6 +935,11 @@
         "detail": "CHAIN \"DRAUGHT\"\nf\nBad name at line 1100\n>"
       },
       "disc_similarity": 9,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/",
+        "*BASIC"
+      ],
       "notes": "",
       "include": null
     },
@@ -1377,6 +1493,12 @@
         "detail": "CHAIN \"ELITE\"\nBad name at line 90\n>\nBad name at line 90\n>"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200 2",
+        "*RUN\"ELITEdata\"",
+        "*/ELITEcode"
+      ],
       "notes": "",
       "include": null
     },
@@ -1467,6 +1589,22 @@
         "result": "waiting"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*TAPE",
+        "*FX 200 3",
+        "*FX 16",
+        "OSFILE load to the file's own address \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to the file's own address \"EXILE2\"",
+        "*RUN",
+        "*TAPE",
+        "*RUN",
+        "*LOAD Game?? 2C00",
+        "OSFILE load to the file's own address \"Game?? 2C00\"",
+        "*TAPE"
+      ],
       "notes": "",
       "include": null
     },
@@ -1559,6 +1697,25 @@
         "result": "running"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*LO.",
+        "OSFILE load to the file's own address \"\"",
+        "*/",
+        "*load 1 E00",
+        "OSFILE load to the file's own address \"1 E00\"",
+        "*load 2 C00",
+        "OSFILE load to the file's own address \"2 C00\"",
+        "*load 3 600",
+        "OSFILE load to the file's own address \"3 600\"",
+        "*load 4 4C00",
+        "OSFILE load to the file's own address \"4 4C00\"",
+        "*load 5 315B",
+        "OSFILE load to the file's own address \"5 315B\""
+      ],
       "notes": "",
       "include": null
     },
@@ -1604,6 +1761,19 @@
         "result": "waiting"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*TV100",
+        "*OPT2,1",
+        "*/",
+        "*BASIC",
+        "*TV255",
+        "*KEY0|!|A",
+        "*KEY1|!|B",
+        "*KEY2|!|C",
+        "*FX15,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -1678,6 +1848,20 @@
         "result": "running"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*FX 200 3",
+        "*FX 16",
+        "*RUN Gala2Title",
+        "*RUN Gala2",
+        "*LOAD Game?? 900",
+        "OSFILE load to the file's own address \"Game?? 900\"",
+        "*LOAD Game2?? E00",
+        "OSFILE load to the file's own address \"Game2?? E00\""
+      ],
       "notes": "",
       "include": null
     },
@@ -1730,6 +1914,10 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M"
+      ],
       "notes": "",
       "include": null
     },
@@ -1977,6 +2165,12 @@
         "result": "running"
       },
       "disc_similarity": 99,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "OSFILE load to the file's own address \"GMQ\"",
+        "*FX4,1",
+        "*FX15,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -2224,6 +2418,12 @@
         "result": "running"
       },
       "disc_similarity": 99,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "OSFILE load to the file's own address \"GMQ\"",
+        "*FX4,1",
+        "*FX15,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -2471,6 +2671,12 @@
         "result": "running"
       },
       "disc_similarity": 99,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "OSFILE load to the file's own address \"GMQ\"",
+        "*FX4,1",
+        "*FX15,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -2522,6 +2728,14 @@
         "detail": "CHAIN \"HOPPER\"\nBad command at line 80\n>"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*T.",
+        "*FX 200 2",
+        "*FX 4 1",
+        "*FX 11"
+      ],
       "notes": "",
       "include": null
     },
@@ -2713,6 +2927,19 @@
         "result": "waiting"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*LOAD SCREEN 5800",
+        "OSFILE load to the file's own address \"SCREEN 5800\"",
+        "*FX15,0",
+        "*RUN",
+        "OSFILE load to the file's own address \"G\"",
+        "OSFILE load to the file's own address \"sprdata\"",
+        "OSFILE load to &35C1 \"dataA\""
+      ],
       "notes": "",
       "include": null
     },
@@ -2790,6 +3017,18 @@
         "detail": "CHAIN \"JOUST\"\nNot found at line 1\n>\nNot found at line 1\n>_"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*LOAD O.S1",
+        "OSFILE load to the file's own address \"O.S1\"",
+        "*LOAD O.S2",
+        "OSFILE load to the file's own address \"O.S2\"",
+        "*LOAD O.CHARS&1",
+        "OSFILE load to the file's own address \"O.CHARS&1\"",
+        "*LOAD O.CHARS&4",
+        "OSFILE load to the file's own address \"O.CHARS&4\"",
+        "*/O.CODE"
+      ],
       "notes": "",
       "include": null
     },
@@ -2873,6 +3112,30 @@
         "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"JUG\"\nBad name at line 80\n>_"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,3",
+        "*FX18",
+        "*FX225",
+        "*FX228,0",
+        "*FX226",
+        "*FX227",
+        "OSFILE load to the file's own address \"\"",
+        "*FX200,3",
+        "*LOAD JUG",
+        "OSFILE load to the file's own address \"JUG\"",
+        "*LOAD JUG",
+        "OSFILE load to the file's own address \"JUG\"",
+        "*LOAD JUG",
+        "OSFILE load to the file's own address \"JUG\"",
+        "*LOAD JUG",
+        "OSFILE load to the file's own address \"JUG\"",
+        "*FX200,2",
+        "OSFILE load to the file's own address \"JUG\"",
+        "*FX4,1",
+        "*FX225,0",
+        "*FX15,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -2945,6 +3208,16 @@
         "result": "running"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*LOAD",
+        "OSFILE load to the file's own address \"\"",
+        "*R.GORILLA",
+        "*RUN GORILLA2"
+      ],
       "notes": "",
       "include": null
     },
@@ -3010,6 +3283,16 @@
         "result": "running"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to the file's own address \"\"",
+        "*LOAD",
+        "OSFILE load to the file's own address \"\"",
+        "*RUN",
+        "*RUN KG2B"
+      ],
       "notes": "",
       "include": null
     },
@@ -3062,6 +3345,10 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M"
+      ],
       "notes": "",
       "include": null
     },
@@ -3441,6 +3728,13 @@
         "result": "waiting"
       },
       "disc_similarity": 91,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*TAPE"
+      ],
       "notes": "",
       "include": null
     },
@@ -3485,6 +3779,10 @@
         "result": "running"
       },
       "disc_similarity": 99,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/MAZE2"
+      ],
       "notes": "",
       "include": null
     },
@@ -3530,6 +3828,10 @@
         "result": "running"
       },
       "disc_similarity": 100,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/MONSTR2"
+      ],
       "notes": "",
       "include": null
     },
@@ -3584,6 +3886,15 @@
         "detail": "CHAIN \"GULPER\"\nWELCOME TOLoads in 2.35 mins.x\nBad name at line 40\n>"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,3",
+        "*RUN",
+        "*load program E00",
+        "OSFILE load to the file's own address \"program E00\"",
+        "*FX201",
+        "*FX15,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -3666,6 +3977,29 @@
         "result": "running"
       },
       "disc_similarity": 4,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*RUN R.MONIUM",
+        "*FX200 3",
+        "*FX16",
+        "*L.PSCREEN",
+        "OSFILE load to the file's own address \"PSCREEN\"",
+        "*FX212 0",
+        "*FX213 50",
+        "*FX214 1",
+        "*FX211 1",
+        "*L.PADATA!",
+        "OSFILE load to the file's own address \"PADATA!\"",
+        "*L.PAcode! 6200",
+        "OSFILE load to the file's own address \"PAcode! 6200\"",
+        "*L.PACODE2",
+        "OSFILE load to the file's own address \"PACODE2\"",
+        "OSFILE load to &1B00 \"PANDEM\"",
+        "*TAPE"
+      ],
       "notes": "",
       "include": null
     },
@@ -3787,6 +4121,11 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad name at line 110 ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*KEY0CHAIN\"\"|M",
+        "OSFILE load to the file's own address \"\""
+      ],
       "notes": "",
       "include": null
     },
@@ -3872,6 +4211,11 @@
         "result": "running"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "OSFILE load to the file's own address \"Peeko\"",
+        "*FX4,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -3957,6 +4301,25 @@
         "result": "running"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,3",
+        "*L.LOADSCR",
+        "OSFILE load to the file's own address \"LOADSCR\"",
+        "*FX15,0",
+        "*RUN LOADER",
+        "*LOAD PERP1",
+        "OSFILE load to the file's own address \"PERP1\"",
+        "*LOAD PERP2",
+        "OSFILE load to the file's own address \"PERP2\"",
+        "*LOAD PERP3",
+        "OSFILE load to the file's own address \"PERP3\"",
+        "*LOAD PERP4 77AD",
+        "OSFILE load to the file's own address \"PERP4 77AD\""
+      ],
       "notes": "",
       "include": null
     },
@@ -4008,6 +4371,13 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 8,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*BASIC",
+        "*L.INIT 32B0",
+        "OSFILE load to the file's own address \"INIT 32B0\""
+      ],
       "notes": "",
       "include": null
     },
@@ -4102,6 +4472,15 @@
         "result": "waiting"
       },
       "disc_similarity": 2,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*FX15,1",
+        "*TAPE",
+        "*OPT2,1",
+        "OSFILE load to the file's own address \"\"",
+        "*FX229 1"
+      ],
       "notes": "",
       "include": null
     },
@@ -4165,6 +4544,19 @@
         "result": "running"
       },
       "disc_similarity": 2,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*FX200",
+        "*LOAD SCREEN",
+        "OSFILE load to the file's own address \"SCREEN\"",
+        "*FX15,0",
+        "*/",
+        "*L. E.DAT 1400",
+        "OSFILE load to the file's own address \"E.DAT 1400\""
+      ],
       "notes": "",
       "include": null
     },
@@ -4248,6 +4640,17 @@
         "result": "waiting"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,3",
+        "*FX4,1",
+        "*LOAD PIC 2600",
+        "OSFILE load to the file's own address \"PIC 2600\"",
+        "*T.",
+        "OSFILE load to &0E00 \"CONTROL\"",
+        "*FX200,3",
+        "*FX4,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -4567,6 +4970,14 @@
         "result": "waiting"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*FX15,0",
+        "*/MENU"
+      ],
       "notes": "",
       "include": null
     },
@@ -4704,6 +5115,25 @@
         "result": "running"
       },
       "disc_similarity": 2,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,3",
+        "*LOAD SCREEN",
+        "OSFILE load to the file's own address \"SCREEN\"",
+        "*FX15,0",
+        "OSFILE load to the file's own address \"\"",
+        "*FX229,1",
+        "*FX200,3",
+        "*LOAD RICO/1",
+        "OSFILE load to the file's own address \"RICO/1\"",
+        "*LOAD RICO/2",
+        "OSFILE load to the file's own address \"RICO/2\"",
+        "*LO.RIC/SCR",
+        "OSFILE load to the file's own address \"RIC/SCR\""
+      ],
       "notes": "",
       "include": null
     },
@@ -4811,6 +5241,29 @@
         "result": "running"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*FX211,0",
+        "*FX213,6",
+        "*TV255,0",
+        "*FX16,0",
+        "*FX4,2",
+        "*FX200,3",
+        "*L.SIMSCR1 5800",
+        "OSFILE load to the file's own address \"SIMSCR1 5800\"",
+        "*L.SIM1",
+        "OSFILE load to the file's own address \"SIM1\"",
+        "*FX15",
+        "OSFILE load to the file's own address \"SIMCIT2\"",
+        "*/SIM2",
+        "*LO.SIM3",
+        "OSFILE load to the file's own address \"SIM3\"",
+        "*LO.SIM4",
+        "OSFILE load to the file's own address \"SIM4\""
+      ],
       "notes": "",
       "include": null
     },
@@ -4863,6 +5316,16 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad name at line 90  ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "OSFILE load to the file's own address \"snooker2\"",
+        "*FX9,1",
+        "*FX10,1",
+        "*FX4,1",
+        "*RUN snooker3",
+        "*BASIC",
+        "*FX200,2"
+      ],
       "notes": "",
       "include": null
     },
@@ -4914,6 +5377,11 @@
         "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ??????Bad command at line 1?? ??????\n  ?????  10                   ?????? ?\n ????????>                    ????   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 3,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/|M",
+        "*BASIC"
+      ],
       "notes": "",
       "include": null
     },
@@ -4966,6 +5434,10 @@
         "detail": "CHAIN \"COMMAND\"\nBad name at line 100\n>"
       },
       "disc_similarity": 6,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*/"
+      ],
       "notes": "",
       "include": null
     },
@@ -5067,6 +5539,27 @@
         "result": "waiting"
       },
       "disc_similarity": 2,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &1900 \"\"",
+        "*FX200,3",
+        "*LOAD SCREEN",
+        "OSFILE load to the file's own address \"SCREEN\"",
+        "*FX15,0",
+        "OSFILE load to the file's own address \"\"",
+        "*FX200,3",
+        "*TV255,0",
+        "*FX16,0",
+        "*FX4,1",
+        "*FX18",
+        "*FX11,0",
+        "*FX213 220",
+        "*FX214 14",
+        "*LOAD SOCSCRN 6700",
+        "OSFILE load to the file's own address \"SOCSCRN 6700\""
+      ],
       "notes": "",
       "include": null
     },
@@ -5155,6 +5648,37 @@
         "result": "running"
       },
       "disc_similarity": 0,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "OSFILE load to the file's own address \"NETWOR0\"",
+        "*FX200 3",
+        "*TV255 1",
+        "*FX178,255",
+        "*FX4 1",
+        "*FX212 0",
+        "*FX213 50",
+        "*FX214 1",
+        "*FX211 1",
+        "*FX9 1",
+        "*FX10 1",
+        "*FX16 0",
+        "*L.screen 5BC0",
+        "OSFILE load to the file's own address \"screen 5BC0\"",
+        "*L.a-code 6980",
+        "OSFILE load to the file's own address \"a-code 6980\"",
+        "*L.b-code",
+        "OSFILE load to the file's own address \"b-code\"",
+        "*L.c-code",
+        "OSFILE load to the file's own address \"c-code\"",
+        "*FX11",
+        "*L.d-code",
+        "OSFILE load to the file's own address \"d-code\"",
+        "OSFILE load to the file's own address \"NETWOR1\"",
+        "*TAPE"
+      ],
       "notes": "",
       "include": null
     },
@@ -5229,6 +5753,14 @@
         "detail": "CHAIN \"TREE\"\nBad name at line 100\n>"
       },
       "disc_similarity": 3,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "OSFILE load to the file's own address \"\"",
+        "*L.M/C 5240",
+        "OSFILE load to the file's own address \"M/C 5240\"",
+        "*FX4,1",
+        "*FX15,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -5286,6 +5818,16 @@
         "result": "waiting"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to &0E00 \"\"",
+        "*LO.VIDLSCR",
+        "OSFILE load to the file's own address \"VIDLSCR\"",
+        "*FX15,0",
+        "*/"
+      ],
       "notes": "",
       "include": null
     },
@@ -5353,6 +5895,11 @@
         "result": "waiting"
       },
       "disc_similarity": 99,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX202,32",
+        "*FX4,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -5417,6 +5964,11 @@
         "result": "waiting"
       },
       "disc_similarity": 100,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX202,32",
+        "*FX4,1"
+      ],
       "notes": "",
       "include": null
     },
@@ -5476,6 +6028,17 @@
         "result": "waiting"
       },
       "disc_similarity": 1,
+      "loader_calls": [
+        "OSFILE load to &0E00 \"\"",
+        "*FX200,2",
+        "*OPT2,1",
+        "OSFILE load to the file's own address \"\"",
+        "*FX200,3",
+        "*LOAD SCREEN",
+        "OSFILE load to the file's own address \"SCREEN\"",
+        "*FX15,0",
+        "*RUN"
+      ],
       "notes": "",
       "include": null
     }

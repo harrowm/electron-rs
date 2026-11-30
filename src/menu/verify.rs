@@ -76,12 +76,20 @@ pub struct Rig {
     /// (a CR is kept as a newline).
     pub printed: String,
     after_oswrch: bool,
+    /// Record the calls a program makes to the OS filing system (see [`os_call`](Self::os_call))?
+    pub trace_calls: bool,
+    /// The calls recorded, in order, as text.
+    pub calls: Vec<String>,
     /// Parameter bytes still to come for a VDU control code.
     vdu_parameters: u8,
 }
 
 /// The OS's character output entry point.
 const OSWRCH: u16 = 0xFFEE;
+/// Load or save a whole file, open a file, and run a `*` command.
+const OSFILE: u16 = 0xFFDD;
+const OSFIND: u16 = 0xFFCE;
+const OSCLI: u16 = 0xFFF7;
 
 impl Rig {
     pub fn new(e: Electron) -> Rig {
@@ -89,6 +97,8 @@ impl Rig {
             e,
             printed: String::new(),
             after_oswrch: false,
+            trace_calls: false,
+            calls: Vec::new(),
             vdu_parameters: 0,
         }
     }
@@ -116,7 +126,52 @@ impl Rig {
             if seen {
                 self.print(self.e.cpu.regs.a);
             }
+            if self.trace_calls && matches!(pc, OSFILE | OSFIND | OSCLI) {
+                self.os_call(pc);
+            }
             self.e.cpu.step(&mut self.e.bus);
+        }
+    }
+
+    /// The text at `addr` up to a CR (or 40 characters), as the OS reads a file
+    /// name or a command.
+    fn string_at(&self, addr: u16) -> String {
+        (0..40u16)
+            .map(|i| self.e.bus.peek(addr.wrapping_add(i)))
+            .take_while(|&b| b != 0x0D && b != 0)
+            .map(|b| {
+                if (32..127).contains(&b) {
+                    b as char
+                } else {
+                    '?'
+                }
+            })
+            .collect()
+    }
+
+    /// Record a call to `OSFILE`, `OSFIND` or `OSCLI` as text: the function and the
+    /// name or command, and for `OSFILE` where the program wants it loaded.
+    fn os_call(&mut self, entry: u16) {
+        let regs = &self.e.cpu.regs;
+        let (a, block) = (regs.a, u16::from_le_bytes([regs.x, regs.y]));
+        let word = |at: u16| u16::from_le_bytes([self.e.bus.peek(at), self.e.bus.peek(at + 1)]);
+        let line = match entry {
+            OSCLI => format!("*{}", self.string_at(block).trim_start_matches(['*', ' '])),
+            OSFIND => format!("OSFIND &{a:02X} \"{}\"", self.string_at(block)),
+            _ => {
+                let name = self.string_at(word(block));
+                let (load, exec) = (word(block + 2), word(block + 6));
+                let function = match a {
+                    0xFF if exec == 0 => format!("load to &{load:04X}"),
+                    0xFF => "load to the file's own address".to_string(),
+                    0 => "save".to_string(),
+                    other => format!("function &{other:02X}"),
+                };
+                format!("OSFILE {function} \"{name}\"")
+            }
+        };
+        if self.calls.last() != Some(&line) {
+            self.calls.push(line);
         }
     }
 
@@ -321,6 +376,22 @@ fn rig(rom_dir: &Path, plus3: Option<DiscRoms>) -> Result<Rig, String> {
     Ok(rig)
 }
 
+/// Play a tape as `run_tape` does, and return the filing-system calls the
+/// programs on it made (the first, `CHAIN \"\"`, is the user's).
+pub fn trace_tape(rom_dir: &Path, tape: TapeImage) -> Result<Vec<String>, String> {
+    let mut rig = rig(rom_dir, None)?;
+    rig.e.bus.tape.insert(tape);
+    rig.trace_calls = true;
+    rig.type_line("CHAIN \"\"");
+    let mut frames = 0;
+    while !rig.e.bus.tape.at_end() && frames < MAX_TAPE_FRAMES {
+        rig.frame();
+        frames += 1;
+    }
+    rig.frames(300);
+    Ok(rig.calls)
+}
+
 /// Frames allowed for a tape to play (ten minutes of tape).
 const MAX_TAPE_FRAMES: u32 = 30_000;
 
@@ -381,6 +452,54 @@ pub fn similarity(a: &[u8], b: &[u8]) -> u32 {
         }
     }
     (same * 100).checked_div(either).map_or(100, |p| p as u32)
+}
+
+/// Play the tape of every title that has no recorded loader calls yet and record
+/// them (`Title::loader_calls`). Shared out over the processors like
+/// [`verify_catalogue`].
+pub fn trace_catalogue(
+    catalogue: &mut Catalogue,
+    entries: &[Entry],
+    rom_dir: &Path,
+    log: &(dyn Fn(&str) + Sync),
+) {
+    let todo: Vec<usize> = (0..catalogue.titles.len())
+        .filter(|&i| catalogue.titles[i].loader_calls.is_empty())
+        .collect();
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(8);
+    let titles = &catalogue.titles;
+    let results: Vec<(usize, Vec<String>)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|w| {
+                let mine: Vec<usize> = todo.iter().copied().skip(w).step_by(workers).collect();
+                scope.spawn(move || {
+                    mine.into_iter()
+                        .map(|i| {
+                            let t = &titles[i];
+                            let calls = entries
+                                .iter()
+                                .find(|e| e.path == t.source.entry)
+                                .ok_or_else(|| "not in the archive".to_string())
+                                .and_then(|e| TapeImage::from_uef(&e.bytes))
+                                .and_then(|tape| trace_tape(rom_dir, tape))
+                                .unwrap_or_else(|e| vec![format!("ERROR {e}")]);
+                            log(&format!("{:<40} {} calls", t.title, calls.len()));
+                            (i, calls)
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|h| h.join().unwrap_or_default())
+            .collect()
+    });
+    for (i, calls) in results {
+        catalogue.titles[i].loader_calls = calls;
+    }
 }
 
 /// Try every title in `catalogue` that has no result yet: play its tape, and
@@ -644,6 +763,31 @@ mod tests {
         // lit in either: 3 pixels (1, 2, 3); the same in both: pixel 1 only.
         assert_eq!(similarity(&a, &b), 33);
         assert_eq!(similarity(&a, &pic(&[black; 4])), 0);
+    }
+
+    #[test]
+    fn filing_system_calls_are_recorded_with_their_names() {
+        let Some(roms) = roms() else { return };
+        let mut r = rig(roms, None).unwrap();
+        r.trace_calls = true;
+        r.type_line("LOAD \"BAR\"");
+        r.frames(100);
+        r.tap("ESCAPE", false); // stop it searching the tape
+        r.frames(50);
+        r.type_line("*RUN FOO");
+        r.frames(100);
+        assert!(r.calls.contains(&"*RUN FOO".to_string()), "{:?}", r.calls);
+        assert!(
+            r.calls
+                .iter()
+                .any(|c| c.starts_with("OSFILE") && c.ends_with("\"BAR\"")),
+            "{:?}",
+            r.calls
+        );
+        // Off by default: nothing is recorded.
+        let mut quiet = rig(roms, None).unwrap();
+        quiet.type_line("*RUN FOO");
+        assert!(quiet.calls.is_empty());
     }
 
     #[test]

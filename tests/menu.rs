@@ -34,6 +34,7 @@ fn title(name: &str) -> Title {
         tape_result: None,
         disc_result: None,
         disc_similarity: None,
+        loader_calls: vec![],
         notes: String::new(),
         include: None,
     }

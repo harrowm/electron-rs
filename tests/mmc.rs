@@ -176,6 +176,7 @@ fn star_menu_starts_the_menu_from_the_card() {
         tape_result: None,
         disc_result: None,
         disc_similarity: None,
+        loader_calls: vec![],
         notes: String::new(),
         include: None,
     };

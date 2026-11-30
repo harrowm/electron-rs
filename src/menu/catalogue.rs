@@ -63,6 +63,10 @@ pub struct Title {
     /// the tape did has probably not loaded all of the game.
     #[serde(default)]
     pub disc_similarity: Option<u32>,
+    /// The filing-system calls the programs on the tape make when it is played
+    /// (`electron-menu trace`): what each loader really asks for.
+    #[serde(default)]
+    pub loader_calls: Vec<String>,
     /// Hand-written. Never replaced by a refresh.
     #[serde(default)]
     pub notes: String,
@@ -204,6 +208,10 @@ pub fn scan(
                 .filter(|_| same_file)
                 .and_then(|o| o.disc_result.clone()),
             disc_similarity: old.filter(|_| same_file).and_then(|o| o.disc_similarity),
+            loader_calls: old
+                .filter(|_| same_file)
+                .map(|o| o.loader_calls.clone())
+                .unwrap_or_default(),
             notes: old.map(|o| o.notes.clone()).unwrap_or_default(),
             include: old.and_then(|o| o.include),
         });

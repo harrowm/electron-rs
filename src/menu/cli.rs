@@ -14,6 +14,7 @@ usage: electron-menu COMMAND [options]
 commands:
   scan      read the archive and (re)write the catalogue
   verify    start every title not yet tried (its tape, and a disc made from it on an SD card)
+  trace     play every tape and record what its loaders ask the filing system for
   build     write the card (MMB) or discs, and the menu, for the titles that worked
   list      show the catalogue
   all       scan, verify and build
@@ -57,7 +58,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
     if matches!(command.as_str(), "-h" | "--help" | "help") {
         return Err(HELP.to_string());
     }
-    if !["scan", "verify", "build", "list", "all"].contains(&command.as_str()) {
+    if !["scan", "verify", "trace", "build", "list", "all"].contains(&command.as_str()) {
         return Err(format!("unknown command {command}"));
     }
     let mut o = Options {
@@ -198,6 +199,43 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
     Ok(())
 }
 
+/// What the recorded loader calls say about each title.
+fn do_trace_report(catalogue: &Catalogue) {
+    use super::loader::{Request, requests};
+    let (mut blank, mut named_only) = (0, 0);
+    for t in &catalogue.titles {
+        let reqs = requests(&t.loader_calls);
+        let has_blank = reqs.iter().any(|(r, _)| *r == Request::Blank);
+        if has_blank {
+            blank += 1;
+        } else {
+            named_only += 1;
+        }
+        println!(
+            "\n{} ({}){}",
+            t.title,
+            t.year,
+            if has_blank {
+                "  ** asks for a nameless file"
+            } else {
+                ""
+            }
+        );
+        for (r, call) in reqs.iter().take(12) {
+            println!(
+                "   {}{call}",
+                if *r == Request::Blank { "!! " } else { "   " }
+            );
+        }
+        if reqs.len() > 12 {
+            println!("   ... and {} more", reqs.len() - 12);
+        }
+    }
+    println!(
+        "\n{blank} titles ask for a nameless file after the first; {named_only} ask only for names"
+    );
+}
+
 fn do_list(catalogue: &Catalogue) {
     for t in &catalogue.titles {
         let word = |r: &Option<verify::Outcome>| r.as_ref().map_or("-", verify::Outcome::word);
@@ -230,6 +268,13 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), String> {
         "verify" => {
             let c = Catalogue::load(&o.catalogue_path())?;
             do_verify(&o, c)?;
+        }
+        "trace" => {
+            let mut c = Catalogue::load(&o.catalogue_path())?;
+            let entries = source::read_uefs(&o.archive_path()?)?;
+            verify::trace_catalogue(&mut c, &entries, &o.roms, &|line| println!("{line}"));
+            c.save(&o.catalogue_path())?;
+            do_trace_report(&c);
         }
         "build" => do_build(&o, &Catalogue::load(&o.catalogue_path())?)?,
         "list" => do_list(&Catalogue::load(&o.catalogue_path())?),

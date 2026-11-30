@@ -19,6 +19,7 @@ pub mod build;
 pub mod catalogue;
 pub mod cli;
 pub mod convert;
+pub mod loader;
 pub mod source;
 pub mod tosec;
 pub mod verify;

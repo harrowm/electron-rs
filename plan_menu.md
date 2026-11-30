@@ -164,7 +164,7 @@ of each; "Acornsoft" anywhere in the publisher list, so Superior Software re-rel
   and Master Break, though the quizzes and Master Break have more than 24 files and were cut short), and
   Arcadians was added by hand (its disc shows the game's own high-score table). The other 46 are left off
   the menu and the catalogue says why.
-* **Why discs fail.** Of the 23 that stop, 15 have a second file with **no name** on the tape ("the next
+* **Why discs fail (first guess; corrected below).** Of the 23 that stop, 15 have a second file with **no name** on the tape ("the next
   file"): the loader asks the tape system for a nameless file, which the disc filing system calls a
   "Bad name" (Chess, Hopper, Boxer, Reversi, Snapper, Castle of Riddles ...). The rest are a name that had
   to change (3D Dotty, Joust, Snooker, Tree of Knowledge ...), Elite's custom loader, and a few that load
@@ -184,3 +184,30 @@ patching (or the originals on disc); the disc menu is complete for the 11 that c
 Next: patch the nameless-file loaders (the largest single block, 15 titles), use the SSD collection for
 the Acornsoft titles that exist as real discs (N5), and let the emulator itself play a title from the
 menu (insert the right tape and type the start command), which makes the tape results usable directly.
+
+### 7.1 The loader trace (`electron-menu trace`)
+
+Every tape was played again with the OS filing calls (`OSFILE`, `OSFIND`, `OSCLI`) recorded as they were made
+(`Title::loader_calls`, in the catalogue). What the 57 loaders really ask for:
+
+* **31 titles ask for a nameless file at least once after the first; 26 ask only for names.** My earlier
+  "15 titles" came from looking at the tape's file names, not at what the loaders do; the trace is the better
+  measure and shows it affects twice as many, including many Superior Software titles that had been counted
+  as "running" (they were stuck at their loader screen, as their 0 to 6% similarity said).
+* **The nameless requests come in four forms**, all visible in the trace:
+  1. `CHAIN ""` or `LOAD ""` inside the loader (`OSFILE load ... ""`), the commonest (Ballistix, Camelot,
+     Firetrack, Perplexity, Qwak ...): "load the next BASIC program".
+  2. `*/` or a bare `*RUN` / `*LOAD` (Chess, Draughts, Reversi, Snapper, Starship Command, Killer Gorilla,
+     Cosmic Camouflage ...): "run/load the next file".
+  3. `*KEY0CHAIN""|M` (Paul Daniel's Magic Show): a function key defined to chain the next file.
+  4. `*TAPE` (Exile, Pipeline, Master Break): the loader switches to the tape filing system on purpose.
+* **Most other requests are named**, and are fine on a disc when the converted name matches: `*LOAD SCREEN 5800`,
+  `*RUN R.MONIUM`, `*LO.STIX`, `*L.M/C 5240`.
+* **A patch is feasible for forms 1 to 3.** Star commands are plain text in a BASIC program (only keywords are
+  tokenised), and `CHAIN` is one token followed by `""`, so a loader can be rewritten line by line (a BASIC line is
+  `CR, line number, length, text`, and nothing else in the program refers to byte positions, so changing a line's
+  length only changes its own length byte). Each nameless request becomes a request for the next unconsumed file
+  in tape order (the trace gives the order of requests; named requests consume their own file). Form 4 means
+  the loader reads from the tape on purpose; those titles stay off a disc.
+* **Next step**: a `patch` pass in `convert.rs` that does this from `loader_calls`, tested by re-running `verify`:
+  the titles it fixes should move from "stopped" or low-similarity to a match with the tape.
