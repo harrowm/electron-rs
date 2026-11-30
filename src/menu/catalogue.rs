@@ -408,7 +408,8 @@ mod tests {
         ];
         let c = scan("test", &entries, "Acornsoft", None);
         let ids: Vec<&str> = c.titles.iter().map(|t| t.id.as_str()).collect();
-        assert_eq!(ids, ["acornsoft/coop", "acornsoft/zap"]);
+        assert_eq!(ids, ["acornsoft/zap"], "Co-op is filed under Aardvark, who are named first");
+        assert_eq!(scan("test", &entries, "Aardvark", None).titles.len(), 1);
         let zap = c.find("acornsoft/zap").unwrap();
         assert_eq!(
             zap.tape_files[0].name, "ZAP",

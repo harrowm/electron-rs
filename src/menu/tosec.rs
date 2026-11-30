@@ -61,11 +61,18 @@ impl TosecName {
         })
     }
 
-    /// Does `company` appear among the publishers (ignoring case)?
+    /// The company a title is filed under: the first one named, so a joint
+    /// release is on the menu once. `-` in TOSEC means "not known".
+    pub fn owner(&self) -> String {
+        match self.publishers.first().map(|p| p.trim()) {
+            Some(p) if !p.is_empty() && p != "-" => p.to_string(),
+            _ => "Unknown".to_string(),
+        }
+    }
+
+    /// Is `company` the one this title is filed under (ignoring case)?
     pub fn published_by(&self, company: &str) -> bool {
-        self.publishers
-            .iter()
-            .any(|p| p.eq_ignore_ascii_case(company))
+        self.owner().eq_ignore_ascii_case(company)
     }
 
     /// How good this copy is: lower is better. A plain copy beats an
@@ -81,6 +88,17 @@ impl TosecName {
             })
             .sum()
     }
+}
+
+/// The company a list of publishers is filed under (see [`TosecName::owner`]).
+pub fn owner_of(publishers: &[String]) -> String {
+    TosecName {
+        title: String::new(),
+        year: String::new(),
+        publishers: publishers.to_vec(),
+        flags: vec![],
+    }
+    .owner()
 }
 
 /// `Network, The` becomes `The Network`.
@@ -106,6 +124,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_title_is_filed_under_its_first_publisher() {
+        let n = TosecName::parse("Network, The (1985)(Acornsoft - Superior Software).uef").unwrap();
+        assert_eq!(n.owner(), "Acornsoft");
+        assert!(n.published_by("acornsoft") && !n.published_by("Superior Software"));
+        let n = TosecName::parse("Mystery (1985)(-).uef").unwrap();
+        assert_eq!(n.owner(), "Unknown");
+        assert!(n.published_by("unknown"));
+    }
+
+    #[test]
     fn a_plain_name() {
         let n = TosecName::parse("Arcadians (198x)(Acornsoft)/Arcadians (198x)(Acornsoft).uef")
             .unwrap();
@@ -124,7 +152,7 @@ mod tests {
         assert_eq!(n.year, "1985");
         assert_eq!(n.publishers, ["Acornsoft", "Superior Software"]);
         assert_eq!(n.flags, ["a", "h"]);
-        assert!(n.published_by("acornsoft") && n.published_by("Superior Software"));
+        assert!(n.published_by("acornsoft") && !n.published_by("Superior Software"));
         assert!(!n.published_by("Icon"));
     }
 

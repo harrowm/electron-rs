@@ -24,6 +24,7 @@ commands:
   all       scan, verify and build
 
 options:
+  --all              every publisher in the collection (a title is filed under the first one named)
   --company NAME     a publisher to collect, as TOSEC spells it (repeat for several;
                      default: Acornsoft and A&F)
   --catalogue FILE   the catalogue (default catalogue/electron.json)
@@ -44,6 +45,7 @@ pub struct Options {
     /// The publishers to collect (see `DEFAULT_COMPANIES`).
     pub companies: Vec<String>,
     pub catalogue: Option<PathBuf>,
+    pub all: bool,
     pub archive: Option<PathBuf>,
     /// The TOSEC disc collection's zip (default: downloaded once into the cache).
     pub ssd_archive: Option<PathBuf>,
@@ -82,6 +84,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
         title,
         companies: Vec::new(),
         catalogue: None,
+        all: false,
         archive: None,
         ssd_archive: None,
         cache: None,
@@ -93,6 +96,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
     while let Some(arg) = args.next() {
         let mut value = |name: &str| args.next().ok_or(format!("{name} needs a value"));
         match arg.as_str() {
+            "--all" => o.all = true,
             "--company" => o.companies.push(value("--company")?),
             "--catalogue" => o.catalogue = Some(value("--catalogue")?.into()),
             "--archive" => o.archive = Some(value("--archive")?.into()),
@@ -168,18 +172,35 @@ fn do_scan(o: &Options) -> Result<Catalogue, String> {
     let path = o.catalogue_path();
     let mut catalogue = Catalogue::load(&path).unwrap_or_default();
     let entries = source::read_uefs(&o.archive_path()?)?;
-    for company in o.companies() {
+    let ssds = source::read_ssds(&o.ssd_path()?)?;
+    let companies = if o.all {
+        let mut owners: Vec<String> = entries
+            .iter()
+            .chain(&ssds)
+            .filter_map(|e| super::tosec::TosecName::parse(&e.path))
+            .map(|n| n.owner())
+            .collect();
+        owners.sort_by_key(|c| c.to_lowercase());
+        owners.dedup_by_key(|c| c.to_lowercase());
+        owners
+    } else {
+        o.companies()
+    };
+    for company in &companies {
         let fresh = catalogue::scan(&archive_name(o)?, &entries, &company, Some(&catalogue));
-        println!("{} titles by {company}", fresh.titles.len());
-        catalogue.merge_company(&company, fresh);
+        if !fresh.titles.is_empty() {
+            println!("{} titles by {company}", fresh.titles.len());
+        }
+        catalogue.merge_company(company, fresh);
     }
     // The disc images in the TOSEC collection: used in preference to a tape once
     // they have been seen to run.
-    let ssds = source::read_ssds(&o.ssd_path()?)?;
-    for company in o.companies() {
+    for company in &companies {
         let fresh = catalogue::scan_discs(&ssds, &company, &catalogue.discs);
-        println!("{} disc images by {company}", fresh.len());
-        catalogue.merge_company_discs(&company, fresh);
+        if !fresh.is_empty() {
+            println!("{} disc images by {company}", fresh.len());
+        }
+        catalogue.merge_company_discs(company, fresh);
     }
     catalogue.save(&path)?;
     println!("{} titles -> {}", catalogue.titles.len(), path.display());

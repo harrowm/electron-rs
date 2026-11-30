@@ -113,7 +113,7 @@ impl From<&Placed<'_>> for MenuEntry {
         MenuEntry {
             title: p.title.title.clone(),
             year: p.title.year.clone(),
-            publisher: p.title.publishers.first().cloned().unwrap_or_default(),
+            publisher: super::tosec::owner_of(&p.title.publishers),
             size_kb: p
                 .conversion
                 .files
