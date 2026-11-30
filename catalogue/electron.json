@@ -759,6 +759,51 @@
       "include": null
     },
     {
+      "id": "af/chuckieegg",
+      "title": "Chuckie Egg",
+      "year": "1984",
+      "publishers": [
+        "A&F"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Chuckie Egg (1984)(A&F)/Chuckie Egg (1984)(A&F).uef",
+        "hash": "fa3a929d85dd92e2",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "CHUCKIE",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1509
+        },
+        {
+          "name": "CH_EGG",
+          "load": "1100",
+          "exec": "2A6E",
+          "length": 10240
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "CHUCKIE"
+      },
+      "problems": [
+        "CH_EGG loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 36,
+      "loader_calls": [],
+      "notes": "Hand-checked from the screenshots: both the tape and the disc run the game in demo mode (different levels, as the demo is random); the 36% similarity is that.",
+      "include": true
+    },
+    {
       "id": "acornsoft/cosmiccamouflage",
       "title": "Cosmic Camouflage",
       "year": "1988",
@@ -880,6 +925,51 @@
         "*FX4,1",
         "*FX3,4"
       ],
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "af/cylonattack",
+      "title": "Cylon Attack",
+      "year": "1984",
+      "publishers": [
+        "A&F"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Cylon Attack (1984)(A&F)/Cylon Attack (1984)(A&F).uef",
+        "hash": "594fad1bda1873d3",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "CYLON",
+          "load": "1900",
+          "exec": "8023",
+          "length": 7851
+        },
+        {
+          "name": "CA",
+          "load": "1100",
+          "exec": "252B",
+          "length": 18688
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "CYLON"
+      },
+      "problems": [
+        "CA loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 99,
+      "loader_calls": [],
       "notes": "",
       "include": null
     },
@@ -3121,6 +3211,51 @@
         "*FX225,0",
         "*FX15,1"
       ],
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "af/kamikaze",
+      "title": "Kamikaze",
+      "year": "1983",
+      "publishers": [
+        "A&F"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Kamikaze (1983)(A&F)/Kamikaze (1983)(A&F).uef",
+        "hash": "28281b3fd60a5005",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "KAMIKAZE",
+          "load": "4000",
+          "exec": "801F",
+          "length": 1280
+        },
+        {
+          "name": "KAMIE",
+          "load": "1900",
+          "exec": "1900",
+          "length": 8703
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "KAMIKAZ"
+      },
+      "problems": [
+        "tape name \"KAMIKAZE\" had to become KAMIKAZ on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 99,
+      "loader_calls": [],
       "notes": "",
       "include": null
     },

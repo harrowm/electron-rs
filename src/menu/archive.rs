@@ -15,10 +15,10 @@ use crate::machine::tape::TapeImage;
 use std::path::{Path, PathBuf};
 
 /// The catalogue made by `electron-menu`, compiled in.
-pub const CATALOGUE: &str = include_str!("../../catalogue/acornsoft.json");
+pub const CATALOGUE: &str = include_str!("../../catalogue/electron.json");
 
 /// The card's file name in the cache folder.
-pub const CARD_FILE: &str = "acornsoft.mmb";
+pub const CARD_FILE: &str = "electron.mmb";
 
 /// The titles on the menu, with the files to put on their discs.
 pub fn conversions<'a>(

@@ -133,6 +133,20 @@ pub fn fingerprint(bytes: &[u8]) -> String {
 }
 
 impl Catalogue {
+    /// Replace this catalogue's titles for `company` (those whose id starts with the
+    /// company's slug) with `fresh`, keeping every other company's, in title order.
+    pub fn merge_company(&mut self, company: &str, fresh: Catalogue) {
+        let prefix = format!("{}/", slug(company));
+        self.titles.retain(|t| !t.id.starts_with(&prefix));
+        self.titles.extend(fresh.titles);
+        self.titles.sort_by_key(|t| t.title.to_lowercase());
+        for d in fresh.discs {
+            if !self.discs.iter().any(|x| x.id == d.id) {
+                self.discs.push(d);
+            }
+        }
+    }
+
     pub fn load(path: &Path) -> Result<Catalogue, String> {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let catalogue: Catalogue =

@@ -6,6 +6,9 @@ use super::source;
 use super::verify;
 use std::path::PathBuf;
 
+/// The publishers collected when none is named.
+pub const DEFAULT_COMPANIES: [&str; 2] = ["Acornsoft", "A&F"];
+
 pub const HELP: &str = "\
 electron-menu: build a menu and disc images from a collection of Electron tapes
 
@@ -21,8 +24,9 @@ commands:
   all       scan, verify and build
 
 options:
-  --company NAME     the publisher to collect (default Acornsoft)
-  --catalogue FILE   the catalogue (default catalogue/NAME.json)
+  --company NAME     a publisher to collect, as TOSEC spells it (repeat for several;
+                     default: Acornsoft and A&F)
+  --catalogue FILE   the catalogue (default catalogue/electron.json)
   --archive FILE     a TOSEC zip of Electron tapes (default: download it once into the cache)
   --cache DIR        where downloads are kept (default ~/.cache/electron-menu)
   --roms DIR         the ROM folder (default roms)
@@ -36,7 +40,8 @@ pub struct Options {
     pub command: String,
     /// The title `why` is asked about.
     pub title: Option<String>,
-    pub company: String,
+    /// The publishers to collect (see `DEFAULT_COMPANIES`).
+    pub companies: Vec<String>,
     pub catalogue: Option<PathBuf>,
     pub archive: Option<PathBuf>,
     pub cache: Option<PathBuf>,
@@ -72,7 +77,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
     let mut o = Options {
         command,
         title,
-        company: "Acornsoft".into(),
+        companies: Vec::new(),
         catalogue: None,
         archive: None,
         cache: None,
@@ -84,7 +89,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
     while let Some(arg) = args.next() {
         let mut value = |name: &str| args.next().ok_or(format!("{name} needs a value"));
         match arg.as_str() {
-            "--company" => o.company = value("--company")?,
+            "--company" => o.companies.push(value("--company")?),
             "--catalogue" => o.catalogue = Some(value("--catalogue")?.into()),
             "--archive" => o.archive = Some(value("--archive")?.into()),
             "--cache" => o.cache = Some(value("--cache")?.into()),
@@ -106,9 +111,18 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
 
 impl Options {
     fn catalogue_path(&self) -> PathBuf {
-        self.catalogue.clone().unwrap_or_else(|| {
-            PathBuf::from("catalogue").join(format!("{}.json", super::tosec::slug(&self.company)))
-        })
+        self.catalogue
+            .clone()
+            .unwrap_or_else(|| PathBuf::from("catalogue/electron.json"))
+    }
+
+    /// The publishers to collect: those asked for, else the defaults.
+    fn companies(&self) -> Vec<String> {
+        if self.companies.is_empty() {
+            DEFAULT_COMPANIES.iter().map(|c| c.to_string()).collect()
+        } else {
+            self.companies.clone()
+        }
     }
 
     fn archive_path(&self) -> Result<PathBuf, String> {
@@ -132,16 +146,15 @@ fn archive_name(o: &Options) -> Result<String, String> {
 
 fn do_scan(o: &Options) -> Result<Catalogue, String> {
     let path = o.catalogue_path();
-    let previous = Catalogue::load(&path).ok();
+    let mut catalogue = Catalogue::load(&path).unwrap_or_default();
     let entries = source::read_uefs(&o.archive_path()?)?;
-    let catalogue = catalogue::scan(&archive_name(o)?, &entries, &o.company, previous.as_ref());
+    for company in o.companies() {
+        let fresh = catalogue::scan(&archive_name(o)?, &entries, &company, Some(&catalogue));
+        println!("{} titles by {company}", fresh.titles.len());
+        catalogue.merge_company(&company, fresh);
+    }
     catalogue.save(&path)?;
-    println!(
-        "{} titles by {} -> {}",
-        catalogue.titles.len(),
-        o.company,
-        path.display()
-    );
+    println!("{} titles -> {}", catalogue.titles.len(), path.display());
     Ok(catalogue)
 }
 
@@ -163,8 +176,8 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
     let conversions = super::archive::conversions(catalogue, &entries)?;
     let items: Vec<_> = conversions.iter().map(|(t, c)| (*t, c)).collect();
     std::fs::create_dir_all(&o.out).map_err(|e| format!("{}: {e}", o.out.display()))?;
-    let stem = super::tosec::slug(&o.company);
-    let name = o.company.to_ascii_uppercase();
+    let stem = "electron";
+    let name = "ELECTRON";
     let skipped = catalogue.titles.len() - items.len();
     match o.format {
         Format::Mmb => {
@@ -172,7 +185,7 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
             let cache = source::cache_folder(o.cache.as_deref());
             let extras =
                 super::archive::fetch_discs(catalogue, &cache, &|line| eprintln!("{line}"));
-            let card = build::build_mmb(&placed, &extras, &name)?;
+            let card = build::build_mmb(&placed, &extras, name)?;
             let path = o.out.join(format!("{stem}.mmb"));
             std::fs::write(&path, card.to_bytes())
                 .map_err(|e| format!("{}: {e}", path.display()))?;
@@ -189,7 +202,7 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
         }
         Format::Ssd => {
             let placed: Vec<Placed> = build::layout(&items, 24);
-            let discs = build::build_discs(&placed, &name)?;
+            let discs = build::build_discs(&placed, name)?;
             for d in &discs {
                 let path = o.out.join(format!("{stem}{}.ssd", d.number));
                 std::fs::write(&path, d.image.to_bytes())
@@ -329,11 +342,9 @@ mod tests {
     #[test]
     fn commands_and_options() {
         let o = parse_str(&["all"]).unwrap();
-        assert_eq!(o.company, "Acornsoft");
-        assert_eq!(
-            o.catalogue_path(),
-            PathBuf::from("catalogue/acornsoft.json")
-        );
+        assert!(o.companies.is_empty());
+        assert_eq!(o.companies(), ["Acornsoft", "A&F"]);
+        assert_eq!(o.catalogue_path(), PathBuf::from("catalogue/electron.json"));
         let o = parse_str(&[
             "build",
             "--company",
@@ -345,10 +356,7 @@ mod tests {
         ])
         .unwrap();
         assert_eq!(o.command, "build");
-        assert_eq!(
-            o.catalogue_path(),
-            PathBuf::from("catalogue/superiorsoftware.json")
-        );
+        assert_eq!(o.companies(), ["Superior Software"]);
         assert_eq!((o.out, o.roms), (PathBuf::from("x"), PathBuf::from("r")));
         let o = parse_str(&[
             "scan",
