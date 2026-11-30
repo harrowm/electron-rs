@@ -9,6 +9,9 @@ use std::path::{Path, PathBuf};
 pub const TOSEC_GAMES_URL: &str = "https://archive.org/download/acorn-electron-games-uef/Acorn%20Electron%20-%20Games%20-%20%5BUEF%5D.zip";
 /// What the downloaded file is called in the cache.
 pub const TOSEC_GAMES_FILE: &str = "tosec-electron-games-uef.zip";
+/// The same collection's disc images (1.7 MB).
+pub const TOSEC_DISCS_URL: &str = "https://archive.org/download/acorn-electron-games-uef/Acorn%20Electron%20-%20Games%20-%20%5BSSD%5D.zip";
+pub const TOSEC_DISCS_FILE: &str = "tosec-electron-games-ssd.zip";
 
 /// Download `url` to `dest` unless it is already there. The file is written
 /// under a temporary name and renamed, so an interrupted download leaves nothing
@@ -58,13 +61,23 @@ pub struct Entry {
 
 /// All the `.uef` files in a zip, in the order they are stored.
 pub fn read_uefs(zip_path: &Path) -> Result<Vec<Entry>, String> {
+    read_files(zip_path, ".uef")
+}
+
+/// All the `.ssd` disc images in a zip.
+pub fn read_ssds(zip_path: &Path) -> Result<Vec<Entry>, String> {
+    read_files(zip_path, ".ssd")
+}
+
+/// The files in a zip whose names end in `extension` (any case).
+pub fn read_files(zip_path: &Path, extension: &str) -> Result<Vec<Entry>, String> {
     let file = std::fs::File::open(zip_path).map_err(|e| format!("{}: {e}", zip_path.display()))?;
     let mut archive = zip::ZipArchive::new(file).map_err(|e| format!("not a zip file: {e}"))?;
     let mut entries = Vec::new();
     for i in 0..archive.len() {
         let mut member = archive.by_index(i).map_err(|e| e.to_string())?;
         let path = member.name().to_string();
-        if member.is_dir() || !path.to_ascii_lowercase().ends_with(".uef") {
+        if member.is_dir() || !path.to_ascii_lowercase().ends_with(extension) {
             continue;
         }
         let mut bytes = Vec::with_capacity(member.size() as usize);

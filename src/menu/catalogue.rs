@@ -87,6 +87,38 @@ impl Title {
     }
 }
 
+impl DiscTitle {
+    /// Does it go on the menu? A hand-written `include` decides; a disc from the
+    /// TOSEC collection must have been tried and have run; one given by address (put
+    /// there by hand) is trusted.
+    pub fn on_menu(&self) -> bool {
+        self.include.unwrap_or_else(|| match &self.disc_result {
+            Some(r) => r.is_ok(),
+            None => self.entry.is_none(),
+        })
+    }
+
+    /// The name to compare with a tape title's (see [`same_game`]).
+    pub fn game_key(&self) -> String {
+        game_key(&self.title)
+    }
+}
+
+/// A title as a key for "is this the same game": letters and digits only, without a
+/// leading `Acornsoft` or `Electron` (`Acornsoft Meteors` on tape, `Electron
+/// Meteors` on disc).
+pub fn game_key(title: &str) -> String {
+    let key = slug(title);
+    for prefix in ["acornsoft", "electron"] {
+        if let Some(rest) = key.strip_prefix(prefix)
+            && !rest.is_empty()
+        {
+            return rest.to_string();
+        }
+    }
+    key
+}
+
 /// A game published as a disc image that boots itself, put on the card as it is
 /// (it is fetched once from `url`, not made from a tape).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -95,8 +127,16 @@ pub struct DiscTitle {
     pub title: String,
     pub year: String,
     pub publishers: Vec<String>,
-    /// Where the `.ssd` comes from.
+    /// Where the `.ssd` comes from: an address, or empty when it is an entry of the
+    /// TOSEC disc collection (see `entry`).
+    #[serde(default)]
     pub url: String,
+    /// The path of the image inside the TOSEC disc collection's zip, if it is there.
+    #[serde(default)]
+    pub entry: Option<String>,
+    /// What happened when the disc was booted from the card (zip entries only).
+    #[serde(default)]
+    pub disc_result: Option<Outcome>,
     /// What it is and why it is here (hand-written).
     #[serde(default)]
     pub notes: String,
@@ -132,7 +172,70 @@ pub fn fingerprint(bytes: &[u8]) -> String {
     format!("{h:016x}")
 }
 
+/// The disc images in the TOSEC disc collection by `company` (the plainest copy
+/// of each title; a title on several discs of a set is left out), keeping what
+/// `previous` knew of them.
+pub fn scan_discs(entries: &[Entry], company: &str, previous: &[DiscTitle]) -> Vec<DiscTitle> {
+    let mut best: BTreeMap<String, (TosecName, &Entry)> = BTreeMap::new();
+    for entry in entries {
+        let Some(name) = TosecName::parse(&entry.path) else {
+            continue;
+        };
+        let file = entry.path.rsplit('/').next().unwrap_or("");
+        if !name.published_by(company) || file.contains("Disk ") || file.contains("Disc ") {
+            continue;
+        }
+        let id = format!("{}/{}", slug(company), slug(&name.title));
+        match best.get(&id) {
+            Some((kept, _)) if kept.rank() <= name.rank() => {}
+            _ => {
+                best.insert(id, (name, entry));
+            }
+        }
+    }
+    best.into_iter()
+        .map(|(id, (name, entry))| {
+            let old = previous.iter().find(|d| d.id == id);
+            let same = old.is_some_and(|o| o.entry.as_deref() == Some(entry.path.as_str()));
+            DiscTitle {
+                id,
+                title: name.title,
+                year: name.year,
+                publishers: name.publishers,
+                url: String::new(),
+                entry: Some(entry.path.clone()),
+                disc_result: old.filter(|_| same).and_then(|o| o.disc_result.clone()),
+                notes: old.map(|o| o.notes.clone()).unwrap_or_default(),
+                include: old.and_then(|o| o.include),
+            }
+        })
+        .collect()
+}
+
 impl Catalogue {
+    /// The tape titles and the disc titles that go on the menu: a disc version is
+    /// used in preference to a tape one of the same game, once it has been seen to
+    /// run (a tape title is left off when an included disc title has its key).
+    pub fn menu_selection(&self) -> (Vec<&Title>, Vec<&DiscTitle>) {
+        let discs: Vec<&DiscTitle> = self.discs.iter().filter(|d| d.on_menu()).collect();
+        let keys: Vec<String> = discs.iter().map(|d| d.game_key()).collect();
+        let tapes = self
+            .titles
+            .iter()
+            .filter(|t| t.on_menu() && !keys.contains(&game_key(&t.title)))
+            .collect();
+        (tapes, discs)
+    }
+
+    /// Replace this catalogue's disc titles from the TOSEC collection for `company`.
+    pub fn merge_company_discs(&mut self, company: &str, fresh: Vec<DiscTitle>) {
+        let prefix = format!("{}/", slug(company));
+        self.discs
+            .retain(|d| !(d.entry.is_some() && d.id.starts_with(&prefix)));
+        self.discs.extend(fresh);
+        self.discs.sort_by_key(|d| d.title.to_lowercase());
+    }
+
     /// Replace this catalogue's titles for `company` (those whose id starts with the
     /// company's slug) with `fresh`, keeping every other company's, in title order.
     pub fn merge_company(&mut self, company: &str, fresh: Catalogue) {
@@ -140,11 +243,6 @@ impl Catalogue {
         self.titles.retain(|t| !t.id.starts_with(&prefix));
         self.titles.extend(fresh.titles);
         self.titles.sort_by_key(|t| t.title.to_lowercase());
-        for d in fresh.discs {
-            if !self.discs.iter().any(|x| x.id == d.id) {
-                self.discs.push(d);
-            }
-        }
     }
 
     pub fn load(path: &Path) -> Result<Catalogue, String> {
@@ -397,6 +495,99 @@ mod tests {
         let c = scan("test", &[bad], "Acornsoft", None);
         assert!(c.titles[0].start.is_none());
         assert!(c.titles[0].problems[0].contains("UEF"));
+    }
+
+    fn disc(path: &str) -> Entry {
+        Entry {
+            path: path.to_string(),
+            bytes: vec![0; 10],
+        }
+    }
+
+    #[test]
+    fn a_game_has_the_same_key_on_tape_and_disc() {
+        assert_eq!(game_key("Acornsoft Meteors"), "meteors");
+        assert_eq!(game_key("Electron Meteors"), "meteors");
+        assert_eq!(game_key("Meteors"), "meteors");
+        assert_eq!(game_key("Planetoid"), "planetoid");
+        assert_eq!(game_key("The Network"), "thenetwork");
+        assert_eq!(game_key("Acornsoft"), "acornsoft", "nothing left: keep it");
+    }
+
+    #[test]
+    fn disc_images_by_a_company_are_found_and_a_set_of_discs_is_left_out() {
+        let entries = [
+            disc("Zap (1983)(Acornsoft)/Zap (1983)(Acornsoft).ssd"),
+            disc("Zap (1983)(Acornsoft)[h]/Zap (1983)(Acornsoft)[h].ssd"),
+            disc(
+                "Big (1988)(Acornsoft - X)(Disk 1 of 2)/Big (1988)(Acornsoft - X)(Disk 1 of 2).ssd",
+            ),
+            disc("Other (1983)(Icon)/Other (1983)(Icon).ssd"),
+        ];
+        let found = scan_discs(&entries, "Acornsoft", &[]);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].id, "acornsoft/zap");
+        assert!(
+            found[0]
+                .entry
+                .as_deref()
+                .unwrap()
+                .contains("Zap (1983)(Acornsoft).ssd"),
+            "the plain copy"
+        );
+        // Results and hand-written fields are kept for the same image.
+        let mut earlier = found.clone();
+        earlier[0].disc_result = Some(Outcome::Running);
+        earlier[0].notes = "good".into();
+        let again = scan_discs(&entries, "Acornsoft", &earlier);
+        assert_eq!(again[0].disc_result, Some(Outcome::Running));
+        assert_eq!(again[0].notes, "good");
+    }
+
+    #[test]
+    fn a_disc_that_runs_is_used_instead_of_the_tape_of_the_same_game() {
+        let tape = |name: &str| {
+            let path = format!("{name} (1983)(Acornsoft)/{name} (1983)(Acornsoft).uef");
+            entry(&path, "X")
+        };
+        let mut c = scan(
+            "t",
+            &[tape("Acornsoft Meteors"), tape("Planetoid")],
+            "Acornsoft",
+            None,
+        );
+        for t in &mut c.titles {
+            t.disc_result = Some(Outcome::Running);
+        }
+        let entries = [
+            disc("Electron Meteors (1983)(Acornsoft)/Electron Meteors (1983)(Acornsoft).ssd"),
+            disc("Planetoid (1984)(Acornsoft)/Planetoid (1984)(Acornsoft).ssd"),
+        ];
+        c.merge_company_discs("Acornsoft", scan_discs(&entries, "Acornsoft", &[]));
+        let (tapes, discs) = c.menu_selection();
+        assert_eq!(
+            (tapes.len(), discs.len()),
+            (2, 0),
+            "an untried disc is not used"
+        );
+        c.discs[0].disc_result = Some(Outcome::Running); // Electron Meteors runs
+        c.discs[1].disc_result = Some(Outcome::Stopped("Bad".into())); // Planetoid does not
+        let (tapes, discs) = c.menu_selection();
+        assert_eq!(discs.len(), 1);
+        assert_eq!(discs[0].title, "Electron Meteors");
+        assert_eq!(tapes.len(), 1, "the Meteors tape gives way to its disc");
+        assert_eq!(tapes[0].title, "Planetoid", "a disc that failed does not");
+        // A hand-written include decides.
+        c.discs[1].include = Some(true);
+        assert_eq!(c.menu_selection().1.len(), 2);
+        // A disc given by address (put there by hand) is trusted.
+        let by_hand = DiscTitle {
+            entry: None,
+            disc_result: None,
+            include: None,
+            ..c.discs[0].clone()
+        };
+        assert!(by_hand.on_menu());
     }
 
     #[test]

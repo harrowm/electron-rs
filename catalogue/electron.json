@@ -6157,6 +6157,84 @@
   ],
   "discs": [
     {
+      "id": "acornsoft/ballistix",
+      "title": "Ballistix",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Ballistix (1989)(Acornsoft - Superior Software)/Ballistix (1989)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/camelot",
+      "title": "Camelot",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Camelot (1989)(Acornsoft - Superior Software)/Camelot (1989)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "waiting"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "af/chuckieegg",
+      "title": "Chuckie Egg",
+      "year": "1983",
+      "publishers": [
+        "A&F"
+      ],
+      "url": "",
+      "entry": "Chuckie Egg (1983)(A&F)/Chuckie Egg (1983)(A&F).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/cosmiccamouflage",
+      "title": "Cosmic Camouflage",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Cosmic Camouflage (1988)(Acornsoft - Superior Software)/Cosmic Camouflage (1988)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/electronmeteors",
+      "title": "Electron Meteors",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "url": "",
+      "entry": "Electron Meteors (1983)(Acornsoft)/Electron Meteors (1983)(Acornsoft).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
       "id": "acornsoft/elite",
       "title": "Elite",
       "year": "1984",
@@ -6164,7 +6242,180 @@
         "Acornsoft"
       ],
       "url": "https://elite.bbcelite.com/versions/elite/elite-electron-ib-acornsoft.ssd",
+      "entry": null,
+      "disc_result": null,
       "notes": "Elite as a disc image from Mark Moxon's elite.bbcelite.com (built from Ian Bell's Acornsoft UEF): boots with Shift-Break (*DBOOT on the card). Saving and loading commanders still goes to cassette: the disc loads the cassette version.",
+      "include": null
+    },
+    {
+      "id": "af/kamikaze",
+      "title": "Kamikaze",
+      "year": "1983",
+      "publishers": [
+        "A&F"
+      ],
+      "url": "",
+      "entry": "Kamikaze (1983)(A&F)/Kamikaze (1983)(A&F).ssd",
+      "disc_result": {
+        "result": "waiting"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/killergorilla",
+      "title": "Killer Gorilla",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Killer Gorilla (198x)(Acornsoft - Superior Software)/Killer Gorilla (198x)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "waiting"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/magicmushrooms",
+      "title": "Magic Mushrooms",
+      "year": "1985",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "url": "",
+      "entry": "Magic Mushrooms (1985)(Acornsoft)/Magic Mushrooms (1985)(Acornsoft).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/masterbreak",
+      "title": "Master Break",
+      "year": "19xx",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Master Break (19xx)(Acornsoft - Superior Software)[b]/Master Break (19xx)(Acornsoft - Superior Software)[b].ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/monsters",
+      "title": "Monsters",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "url": "",
+      "entry": "Monsters (1983)(Acornsoft)/Monsters (1983)(Acornsoft).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/perplexity",
+      "title": "Perplexity",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Perplexity (1989)(Acornsoft - Superior Software)/Perplexity (1989)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/planetoid",
+      "title": "Planetoid",
+      "year": "1984",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "url": "",
+      "entry": "Planetoid (1984)(Acornsoft)/Planetoid (1984)(Acornsoft).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/simcity",
+      "title": "Simcity",
+      "year": "1990",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Simcity (1990)(Acornsoft - Superior Software)/Simcity (1990)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/snapper",
+      "title": "Snapper",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "url": "",
+      "entry": "Snapper (1983)(Acornsoft)/Snapper (1983)(Acornsoft).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/superiorsoccer",
+      "title": "Superior Soccer",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Superior Soccer (1989)(Acornsoft - Superior Software)/Superior Soccer (1989)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/thenetwork",
+      "title": "The Network",
+      "year": "1985",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "url": "",
+      "entry": "Network, The (1985)(Acornsoft - Superior Software)/Network, The (1985)(Acornsoft - Superior Software).ssd",
+      "disc_result": {
+        "result": "running"
+      },
+      "notes": "",
       "include": null
     }
   ]

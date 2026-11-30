@@ -28,6 +28,7 @@ options:
                      default: Acornsoft and A&F)
   --catalogue FILE   the catalogue (default catalogue/electron.json)
   --archive FILE     a TOSEC zip of Electron tapes (default: download it once into the cache)
+  --ssd-archive FILE the TOSEC zip of Electron disc images (default: download it once)
   --cache DIR        where downloads are kept (default ~/.cache/electron-menu)
   --roms DIR         the ROM folder (default roms)
   --out DIR          where the discs go (default menu-out)
@@ -44,6 +45,8 @@ pub struct Options {
     pub companies: Vec<String>,
     pub catalogue: Option<PathBuf>,
     pub archive: Option<PathBuf>,
+    /// The TOSEC disc collection's zip (default: downloaded once into the cache).
+    pub ssd_archive: Option<PathBuf>,
     pub cache: Option<PathBuf>,
     pub roms: PathBuf,
     pub out: PathBuf,
@@ -80,6 +83,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
         companies: Vec::new(),
         catalogue: None,
         archive: None,
+        ssd_archive: None,
         cache: None,
         roms: PathBuf::from("roms"),
         out: PathBuf::from("menu-out"),
@@ -92,6 +96,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
             "--company" => o.companies.push(value("--company")?),
             "--catalogue" => o.catalogue = Some(value("--catalogue")?.into()),
             "--archive" => o.archive = Some(value("--archive")?.into()),
+            "--ssd-archive" => o.ssd_archive = Some(value("--ssd-archive")?.into()),
             "--cache" => o.cache = Some(value("--cache")?.into()),
             "--roms" => o.roms = value("--roms")?.into(),
             "--out" => o.out = value("--out")?.into(),
@@ -138,6 +143,21 @@ impl Options {
     }
 }
 
+impl Options {
+    /// The TOSEC disc collection's zip, downloaded into the cache if need be.
+    fn ssd_path(&self) -> Result<PathBuf, String> {
+        if let Some(path) = &self.ssd_archive {
+            return Ok(path.clone());
+        }
+        let path = source::cache_folder(self.cache.as_deref()).join(source::TOSEC_DISCS_FILE);
+        if !path.exists() {
+            eprintln!("downloading {}", source::TOSEC_DISCS_URL);
+        }
+        source::download(source::TOSEC_DISCS_URL, &path)?;
+        Ok(path)
+    }
+}
+
 fn archive_name(o: &Options) -> Result<String, String> {
     Ok(o.archive_path()?
         .file_name()
@@ -153,6 +173,14 @@ fn do_scan(o: &Options) -> Result<Catalogue, String> {
         println!("{} titles by {company}", fresh.titles.len());
         catalogue.merge_company(&company, fresh);
     }
+    // The disc images in the TOSEC collection: used in preference to a tape once
+    // they have been seen to run.
+    let ssds = source::read_ssds(&o.ssd_path()?)?;
+    for company in o.companies() {
+        let fresh = catalogue::scan_discs(&ssds, &company, &catalogue.discs);
+        println!("{} disc images by {company}", fresh.len());
+        catalogue.merge_company_discs(&company, fresh);
+    }
     catalogue.save(&path)?;
     println!("{} titles -> {}", catalogue.titles.len(), path.display());
     Ok(catalogue)
@@ -163,6 +191,13 @@ fn do_verify(o: &Options, mut catalogue: Catalogue) -> Result<Catalogue, String>
     verify::verify_catalogue(
         &mut catalogue,
         &entries,
+        &o.roms,
+        o.shots.as_deref(),
+        &|line| println!("{line}"),
+    );
+    verify::verify_discs(
+        &mut catalogue,
+        &source::read_ssds(&o.ssd_path()?)?,
         &o.roms,
         o.shots.as_deref(),
         &|line| println!("{line}"),
@@ -178,13 +213,14 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
     std::fs::create_dir_all(&o.out).map_err(|e| format!("{}: {e}", o.out.display()))?;
     let stem = "electron";
     let name = "ELECTRON";
-    let skipped = catalogue.titles.len() - items.len();
+    let wanted = catalogue.titles.len() + catalogue.discs.len();
     match o.format {
         Format::Mmb => {
             let placed = build::layout_card(&items);
             let cache = source::cache_folder(o.cache.as_deref());
+            let ssds = source::read_ssds(&o.ssd_path()?)?;
             let extras =
-                super::archive::fetch_discs(catalogue, &cache, &|line| eprintln!("{line}"));
+                super::archive::fetch_discs(catalogue, &ssds, &cache, &|line| eprintln!("{line}"));
             let card = build::build_mmb(&placed, &extras, name)?;
             let path = o.out.join(format!("{stem}.mmb"));
             std::fs::write(&path, card.to_bytes())
@@ -193,7 +229,7 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
                 "{} titles on an SD card image, {} ({} left off: see the catalogue)",
                 placed.len() + extras.len(),
                 path.display(),
-                skipped
+                wanted - (placed.len() + extras.len())
             );
             println!(
                 "try it: electron-rs --card {} --run '*MENU\\n'",
@@ -213,7 +249,7 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
                 placed.len(),
                 discs.len(),
                 o.out.display(),
-                skipped
+                wanted - placed.len()
             );
             println!(
                 "try it: electron-rs --dfs --disk {}/{stem}1.ssd   then type *EXEC !BOOT",

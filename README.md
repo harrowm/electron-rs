@@ -90,7 +90,8 @@ mounts one, and `LOAD`, `CHAIN`, `*RUN` and `*SAVE` work on it, with `PAGE` at `
 machine. The card is an MMB file (many 200K disc images in one file, no FAT32); saves are written to
 the file in place, and the first write keeps a copy of the original as `NAME.mmb.bak`. Tape games' loaders
 ask for "the next file"; a small layer in the emulator answers those requests from the title's disc (see
-`plan_menu.md`, 7.2), so most of the Acornsoft collection runs from the card.
+`plan_menu.md`, 7.2 to 7.4), so nearly all of the Acornsoft and A&F games in the TOSEC collection run from the card,
+Elite from its own disc image (fetched once from elite.bbcelite.com).
 
 ```
 ./scripts/fetch_mmfs.sh                         # the MMFS ROM is downloaded, not included

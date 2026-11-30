@@ -260,3 +260,30 @@ position and the screen. Two causes covered most of what was left:
 one-block files), Camelot (loads a file into the stack page `&100`, which probably overwrites MMFS's own stack:
 the shim may need to do that load itself), Number Gulper ("Bad program" after loading a BASIC program), Juggle
 Puzzle, Peeko-Computer and Repton Infinity (not yet understood).
+
+### 7.4 The rest of the Acornsoft titles, Elite, A&F, and discs in preference to tapes
+
+* **55 of the 57 Acornsoft tapes pass by themselves** after four more shim fixes found with `electron-menu why`:
+  * a second request for the same name takes the next file of that name (a tape only goes forward: Peeko-Computer
+    reloaded itself, Juggle Puzzle has five files called JUG);
+  * **a loader that times its own load** (Number Gulper sets an interval timer and an event handler, loads, and
+    decrypts with whether the timer went off): when the program has an event handler in RAM the shim holds the CPU on
+    a `JMP` to itself for the time the tape would take (5 s of leader, 1200 baud, a 21-byte header a block), with
+    interrupts running; the window goes flat out while it waits, as it does for a tape;
+  * a vector that points into RAM is a program's own wrapper and is left alone (only vectors pointing into ROM are put
+    back);
+  * **a load into the stack page** (Camelot's `*LOAD QUEST21 100`): the card's filing system needs that page, so the
+    shim does that load itself, and then every `*LOAD` and `*RUN` that follows.
+* **Elite cannot be done from its tape**: it is 76 one-block files named `ELITEcode` read by a custom loader. Elite is
+  on the card from a **disc image** instead: `elite.bbcelite.com/versions/elite/elite-electron-ib-acornsoft.ssd` (Mark
+  Moxon's site, built from Ian Bell's Acornsoft UEF). The catalogue now has `discs`: disc images put on the card as
+  they are, fetched once; the menu boots them with `*DBOOT n`. Saving a commander still goes to cassette: the disc loads
+  the cassette version.
+* **A disc from the TOSEC collection is used in preference to a tape** of the same game, once it has been booted from the
+  card and run (`DiscTitle::disc_result`). The same game is recognised by a key (letters and digits, without a leading
+  `Acornsoft` or `Electron`: `Electron Meteors` is `Acornsoft Meteors`). 16 of the 60 titles use a disc.
+* **One catalogue for several publishers** (`catalogue/electron.json`; `--company` repeats; default Acornsoft and
+  A&F). **A&F**: Chuckie Egg, Cylon Attack, Kamikaze are in TOSEC for the Electron (the rest of A&F's catalogue is
+  Atom or BBC). All run; Chuckie Egg was included by hand (its tape and disc show the game's demo mode on different
+  levels).
+* **Result: 60 titles on the card** (44 from tapes, 16 from discs, including Elite).

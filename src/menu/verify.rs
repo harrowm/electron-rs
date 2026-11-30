@@ -697,6 +697,91 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
     Ok(judge(&mut rig))
 }
 
+/// Put a whole disc image on a card (as disc 1), boot it as Shift-Break would
+/// (`*DBOOT 1`), wait, and look.
+pub fn run_disc_image(rom_dir: &Path, image: &[u8]) -> Result<Run, String> {
+    let mut bytes = image.to_vec();
+    bytes.resize(mmb::DISC_BYTES.max(bytes.len()), 0);
+    let disc = DiskImage::from_bytes(bytes, 1)?;
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "DISC", &disc, mmb::READ_WRITE)?;
+    let mut e = Electron::new();
+    e.bus
+        .memory
+        .load_standard_roms(rom_dir)
+        .map_err(|e| e.to_string())?;
+    e.fit_card(rom_dir, SdCard::from_bytes(mmb.to_bytes().to_vec()))
+        .map_err(|e| e.to_string())?;
+    e.power_on();
+    let mut rig = Rig::new(e);
+    rig.frames(600);
+    rig.clear();
+    rig.type_line("*DBOOT 1");
+    rig.frames(2000);
+    Ok(judge(&mut rig))
+}
+
+/// Boot every TOSEC disc title that has not been tried (in parallel) and record
+/// what happened. `entries` are the disc collection's images.
+pub fn verify_discs(
+    catalogue: &mut Catalogue,
+    entries: &[Entry],
+    rom_dir: &Path,
+    shots: Option<&Path>,
+    log: &(dyn Fn(&str) + Sync),
+) {
+    let todo: Vec<usize> = (0..catalogue.discs.len())
+        .filter(|&i| {
+            let d = &catalogue.discs[i];
+            d.entry.is_some() && d.disc_result.is_none()
+        })
+        .collect();
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(8);
+    let discs = &catalogue.discs;
+    let results: Vec<(usize, Outcome)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|w| {
+                let mine: Vec<usize> = todo.iter().copied().skip(w).step_by(workers).collect();
+                scope.spawn(move || {
+                    mine.into_iter()
+                        .map(|i| {
+                            let d = &discs[i];
+                            let run = entries
+                                .iter()
+                                .find(|e| Some(&e.path) == d.entry.as_ref())
+                                .ok_or_else(|| "not in the disc collection".to_string())
+                                .and_then(|e| run_disc_image(rom_dir, &e.bytes))
+                                .unwrap_or_else(failed);
+                            if let Some(folder) = shots {
+                                let _ = write_shot(
+                                    folder,
+                                    &format!("{}-disc-image", d.id.replace('/', "-")),
+                                    &run,
+                                );
+                            }
+                            log(&format!(
+                                "{:<40} disc image: {}",
+                                d.title,
+                                run.outcome.word()
+                            ));
+                            (i, run.outcome)
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|h| h.join().unwrap_or_default())
+            .collect()
+    });
+    for (i, outcome) in results {
+        catalogue.discs[i].disc_result = Some(outcome);
+    }
+}
+
 /// Start a title from a card as `run_card` does, and describe what happened in
 /// words: the files and the start command, every filing-system call the program
 /// made, what it printed, where the CPU is, and what is on the screen.

@@ -26,7 +26,8 @@ pub fn conversions<'a>(
     entries: &[Entry],
 ) -> Result<Vec<(&'a Title, Conversion)>, String> {
     let mut out = Vec::new();
-    for title in catalogue.titles.iter().filter(|t| t.on_menu()) {
+    let (tapes, _) = catalogue.menu_selection();
+    for title in tapes {
         let entry = entries
             .iter()
             .find(|e| e.path == title.source.entry)
@@ -37,19 +38,34 @@ pub fn conversions<'a>(
     Ok(out)
 }
 
-/// Fetch the catalogue's disc-image titles into `cache` (each once) and read
-/// them. One that cannot be fetched is reported through `say` and left out, so a
-/// dead link does not stop the rest of the card being built.
-pub fn fetch_discs(catalogue: &Catalogue, cache: &Path, say: &dyn Fn(&str)) -> Vec<ExtraDisc> {
+/// The catalogue's disc-image titles that go on the menu, read: from the TOSEC disc
+/// collection (`ssd_entries`) or fetched by address into `cache` (each once). One
+/// that cannot be had is reported through `say` and left out, so a dead link does
+/// not stop the rest of the card being built.
+pub fn fetch_discs(
+    catalogue: &Catalogue,
+    ssd_entries: &[Entry],
+    cache: &Path,
+    say: &dyn Fn(&str),
+) -> Vec<ExtraDisc> {
     let mut out = Vec::new();
-    for d in catalogue.discs.iter().filter(|d| d.include != Some(false)) {
-        let file = cache.join(format!("{}.ssd", super::tosec::slug(&d.id)));
-        if !file.exists() {
-            say(&format!("fetching {} from {}", d.title, d.url));
-        }
-        match source::download(&d.url, &file)
-            .and_then(|_| std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display())))
-        {
+    let (_, discs) = catalogue.menu_selection();
+    for d in discs {
+        let image = if let Some(entry) = &d.entry {
+            ssd_entries
+                .iter()
+                .find(|e| &e.path == entry)
+                .map(|e| e.bytes.clone())
+                .ok_or_else(|| format!("{entry} is not in the disc collection"))
+        } else {
+            let file = cache.join(format!("{}.ssd", super::tosec::slug(&d.id)));
+            if !file.exists() {
+                say(&format!("fetching {} from {}", d.title, d.url));
+            }
+            source::download(&d.url, &file)
+                .and_then(|_| std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display())))
+        };
+        match image {
             Ok(image) => out.push(ExtraDisc {
                 title: d.title.clone(),
                 year: d.year.clone(),
@@ -98,7 +114,9 @@ pub fn prepare(cache: &Path, rebuild: bool, say: &dyn Fn(&str)) -> Result<PathBu
     let catalogue: Catalogue =
         serde_json::from_str(CATALOGUE).map_err(|e| format!("the built-in catalogue: {e}"))?;
     let entries = source::read_uefs(&zip)?;
-    let extras = fetch_discs(&catalogue, cache, say);
+    let ssd = cache.join(source::TOSEC_DISCS_FILE);
+    source::download(source::TOSEC_DISCS_URL, &ssd)?;
+    let extras = fetch_discs(&catalogue, &source::read_ssds(&ssd)?, cache, say);
     let (mmb, count) = build_card(&catalogue, &entries, &extras, "ACORNSOFT")?;
     let partial = card.with_extension("part");
     std::fs::write(&partial, mmb.to_bytes()).map_err(|e| format!("{}: {e}", partial.display()))?;
@@ -146,6 +164,8 @@ mod tests {
             year: "1984".into(),
             publishers: vec![],
             url: url.into(),
+            entry: None,
+            disc_result: None,
             notes: String::new(),
             include: None,
         };
@@ -163,7 +183,7 @@ mod tests {
             ..Catalogue::default()
         };
         let said = std::sync::Mutex::new(Vec::new());
-        let got = fetch_discs(&c, &dir, &|line| {
+        let got = fetch_discs(&c, &[], &dir, &|line| {
             said.lock().unwrap().push(line.to_string())
         });
         assert_eq!(got.len(), 1, "only the cached one");
