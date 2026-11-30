@@ -8,3 +8,4 @@ pub mod keymap;
 pub mod logic;
 pub mod screenshot;
 pub mod settings;
+pub mod typist;

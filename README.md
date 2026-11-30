@@ -82,6 +82,20 @@ cargo llvm-cov                   # coverage; floors per module in coverage-floor
 `./scripts/gen_ula_traces.sh` regenerates the VHDL reference traces (it needs
 GHDL; ordinary test runs and CI do not).
 
+## SD card (MMFS)
+
+The Plus 1's printer port can carry an SD card, as on real hardware, and the real
+[MMFS](https://github.com/hoglet67/MMFS) ROM drives it: `*DCAT` lists the discs on the card, `*DIN 0 n`
+mounts one, and `LOAD`, `CHAIN`, `*RUN` and `*SAVE` work on it, with `PAGE` at `&E00` as on a tape
+machine. The card is an MMB file (many 200K disc images in one file, no FAT32); saves are written to
+the file in place, and the first write keeps a copy of the original as `NAME.mmb.bak`.
+
+```
+./scripts/fetch_mmfs.sh                         # the MMFS ROM is downloaded, not included
+electron-rs --card games.mmb --run '*MENU\n'    # fit a card and type *MENU for you
+electron-rs --archive                           # download the Acornsoft tapes once, build a card, run its menu
+```
+
 ## The menu builder
 
 `electron-menu` (a second program in this crate) builds a menu and a series of
@@ -93,7 +107,7 @@ its files and starts that too, and puts the titles that ran on the discs.
 
 ```
 cargo run --release --bin electron-menu -- all --company Acornsoft
-cargo run --release -- --dfs --disk menu-out/acornsoft1.ssd   # then type *EXEC !BOOT
+cargo run --release -- --card menu-out/acornsoft.mmb --run '*MENU\n'
 ```
 
 See `plan_menu.md` for how it works, what it found, and what it cannot do.

@@ -9,6 +9,7 @@
 use super::catalogue::Title;
 use super::convert::{Conversion, StartKind};
 use crate::machine::disk::DiskImage;
+use crate::machine::mmb::{self, Mmb};
 
 /// Directory letters, one per title on a disc.
 const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -72,9 +73,19 @@ fn quoted(text: &str) -> String {
     format!("\"{}\"", text.replace('"', "\"\""))
 }
 
+/// What the discs are kept on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Medium {
+    /// Floppy discs, one at a time in a drive: the menu asks for the right one.
+    Floppies,
+    /// An SD card with an MMB (see [`crate::machine::mmb`]): every title is a
+    /// disc on the card and the menu mounts it with `*DIN`.
+    Card,
+}
+
 /// The menu: BBC BASIC lines, typed into the machine by `*EXEC !BOOT`, which
 /// reads and starts the program. `disc` is the number of the disc it is on.
-pub fn menu_program(placed: &[Placed], disc: usize, name: &str) -> String {
+pub fn menu_program(placed: &[Placed], disc: usize, name: &str, medium: Medium) -> String {
     let mut lines: Vec<String> = Vec::new();
     let mut add = |line: &str| lines.push(line.to_string());
     add("NEW");
@@ -95,7 +106,10 @@ pub fn menu_program(placed: &[Placed], disc: usize, name: &str) -> String {
     add("130IF J%>N% THEN PRINT SPC(39):GOTO 150");
     add("140IF J%=S% THEN PRINT \">\"; ELSE PRINT \" \";");
     add("142PRINT LEFT$(T$(J%)+STRING$(28,\" \"),28);\" \";Y$(J%);\" \";");
-    add("144IF D%(J%)=DISC% THEN PRINT \"  \" ELSE PRINT \"D\";D%(J%)");
+    match medium {
+        Medium::Floppies => add("144IF D%(J%)=DISC% THEN PRINT \"  \" ELSE PRINT \"D\";D%(J%)"),
+        Medium::Card => add("144PRINT"),
+    }
     add("150NEXT");
     add("160PRINT TAB(0,23);\"UP/DOWN  LEFT/RIGHT page  RETURN\";");
     add("200G%=GET:IF G%=139 AND S%>1 THEN S%=S%-1");
@@ -103,9 +117,12 @@ pub fn menu_program(placed: &[Placed], disc: usize, name: &str) -> String {
     add("220IF G%=137 AND S%+20<=N% THEN S%=S%+20");
     add("230IF G%=136 AND S%>20 THEN S%=S%-20");
     add("240P%=(S%-1) DIV 20:IF G%<>13 THEN 120");
-    add(
-        "300IF D%(S%)<>DISC% THEN CLS:PRINT \"Put disc \";D%(S%);\" in the drive\":PRINT \"and press a key\":A%=GET:*EXEC !BOOT",
-    );
+    match medium {
+        Medium::Floppies => add(
+            "300IF D%(S%)<>DISC% THEN CLS:PRINT \"Put disc \";D%(S%);\" in the drive\":PRINT \"and press a key\":A%=GET:*EXEC !BOOT",
+        ),
+        Medium::Card => add("300OSCLI(\"DIN 0 \"+STR$(D%(S%)))"),
+    }
     add("310*FX4,0");
     add("315OSCLI(\"DIR \"+R$(S%)):IF K$(S%)=\"C\" THEN CHAIN F$(S%) ELSE OSCLI(\"RUN \"+F$(S%))");
     add("900*FX4,0");
@@ -132,6 +149,65 @@ pub fn menu_program(placed: &[Placed], disc: usize, name: &str) -> String {
     lines.iter().map(|l| format!("{l}\r")).collect()
 }
 
+/// Lay the titles out for a card: one disc each (disc 0 is the menu), all in
+/// directory `$`.
+pub fn layout_card<'a>(items: &[(&'a Title, &'a Conversion)]) -> Vec<Placed<'a>> {
+    items
+        .iter()
+        .enumerate()
+        .map(|(i, (title, conversion))| Placed {
+            title,
+            conversion,
+            disc: i + 1,
+            directory: '$',
+        })
+        .collect()
+}
+
+/// Where the `MENU` command program loads and runs.
+const MENU_LOAD: u32 = 0x0E00;
+
+/// The machine code of the `MENU` command: `LDX #lo`, `LDY #hi`, `JMP &FFF7`
+/// (OSCLI), then the text it points at.
+fn menu_command() -> Vec<u8> {
+    let text = b"EXEC !BOOT\r";
+    let at = MENU_LOAD + 7;
+    let mut code = vec![0xA2, at as u8, 0xA0, (at >> 8) as u8, 0x4C, 0xF7, 0xFF];
+    code.extend_from_slice(text);
+    code
+}
+
+/// Build the MMB for a card: the menu on disc 0 and a disc for every title.
+pub fn build_mmb(placed: &[Placed], series_name: &str) -> Result<Mmb, String> {
+    if placed.len() >= mmb::MAX_DISCS {
+        return Err(format!(
+            "{} titles do not fit on a card (the MMB holds {})",
+            placed.len(),
+            mmb::MAX_DISCS - 1
+        ));
+    }
+    let mut card = Mmb::new();
+    let mut menu = DiskImage::blank_80_track(1);
+    let text = menu_program(placed, 0, series_name, Medium::Card);
+    menu.add_file("!BOOT", 0xFFFF_FFFF, 0xFFFF_FFFF, text.as_bytes())?;
+    // `*MENU` runs this tiny program, which does `*EXEC !BOOT` (an unrecognised
+    // star command is tried as a file in the library, which is this disc).
+    menu.add_file("MENU", MENU_LOAD, MENU_LOAD, &menu_command())?;
+    menu.set_title("MENU");
+    menu.set_boot_option(3);
+    card.set_disc(0, "MENU", &menu, mmb::READ_WRITE)?;
+    for p in placed {
+        let mut disc = DiskImage::blank_80_track(1);
+        for f in &p.conversion.files {
+            disc.add_file(&f.name, f.load_address, f.exec_address, &f.data)?;
+        }
+        let name: String = p.title.title.chars().take(12).collect();
+        disc.set_title(&name);
+        card.set_disc(p.disc, &name, &disc, mmb::READ_WRITE)?;
+    }
+    Ok(card)
+}
+
 /// A disc of the series.
 pub struct BuiltDisc {
     pub number: usize,
@@ -144,7 +220,7 @@ pub fn build_discs(placed: &[Placed], series_name: &str) -> Result<Vec<BuiltDisc
     (1..=count)
         .map(|number| {
             let mut image = DiskImage::blank_80_track(1);
-            let menu = menu_program(placed, number, series_name);
+            let menu = menu_program(placed, number, series_name, Medium::Floppies);
             image.add_file("!BOOT", 0xFFFF_FFFF, 0xFFFF_FFFF, menu.as_bytes())?;
             for p in placed.iter().filter(|p| p.disc == number) {
                 for f in &p.conversion.files {
@@ -253,7 +329,7 @@ mod tests {
             conversion(1, 300, StartKind::Run),
         );
         let placed = layout(&[(&a, &ca), (&b, &cb)], 10);
-        let text = menu_program(&placed, 1, "ACORNSOFT");
+        let text = menu_program(&placed, 1, "ACORNSOFT", Medium::Floppies);
         assert!(text.starts_with("NEW\r") && text.ends_with("RUN\r"));
         assert!(text.contains("1000DATA 2\r"));
         assert!(text.contains("1001DATA \"ARCADIANS\",\"1983\",1,\"A\",\"C\",\"F0\"\r"));
@@ -284,6 +360,38 @@ mod tests {
             discs[0].image.to_bytes()[256 + 6] & 0x30 == 0x30,
             "boot option 3"
         );
+    }
+
+    #[test]
+    fn a_card_has_the_menu_on_disc_zero_and_a_disc_for_each_title() {
+        let (a, b) = (title("ARCADIANS"), title("PLANETOID"));
+        let (ca, cb) = (
+            conversion(2, 300, StartKind::Chain),
+            conversion(1, 3000, StartKind::Run),
+        );
+        let placed = layout_card(&[(&a, &ca), (&b, &cb)]);
+        assert_eq!(placed.iter().map(|p| p.disc).collect::<Vec<_>>(), [1, 2]);
+        let card = build_mmb(&placed, "ACORNSOFT").unwrap();
+        assert_eq!(card.formatted_discs(), 3);
+        assert_eq!(card.name(0), "MENU");
+        assert_eq!(card.name(2), "PLANETOID");
+        let menu = card.disc(0).unwrap();
+        let names: Vec<String> = menu.catalogue().into_iter().map(|f| f.name).collect();
+        assert!(names.contains(&"!BOOT".to_string()) && names.contains(&"MENU".to_string()));
+        assert_eq!(card.disc(1).unwrap().catalogue().len(), 2, "both files");
+        // The menu mounts a title with *DIN rather than asking for a disc.
+        let text = menu_program(&placed, 0, "ACORNSOFT", Medium::Card);
+        assert!(text.contains("DIN 0 \"+STR$(D%(S%))"));
+        assert!(!text.contains("Put disc"));
+        assert!(text.contains("1001DATA \"ARCADIANS\",\"1983\",1,\"$\",\"C\",\"F0\"\r"));
+    }
+
+    #[test]
+    fn too_many_titles_for_a_card_are_refused() {
+        let t = title("X");
+        let c = conversion(1, 10, StartKind::Run);
+        let items: Vec<_> = (0..511).map(|_| (&t, &c)).collect();
+        assert!(build_mmb(&layout_card(&items), "X").is_err());
     }
 
     #[test]

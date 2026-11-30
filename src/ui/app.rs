@@ -13,16 +13,22 @@ use super::keymap::KeyMap;
 use super::logic::{self, TickDebt};
 use super::screenshot;
 use super::settings::Settings;
+use super::typist::Typist;
 use crate::cli::Options;
 use crate::machine::Electron;
 use crate::machine::debug_session::DebugSession;
 use crate::machine::disk::DiskImage;
 use crate::machine::electron::{CLOCK_HZ, DiscRoms};
+use crate::machine::sdcard::{Backing, SdCard};
 use crate::machine::snapshot;
 use crate::machine::tape::TapeImage;
 use crate::machine::ula::display::{HEIGHT, WIDTH};
 
 /// Speeds on the Run menu.
+/// Frames the machine runs before `--run` starts typing (the OS banner, and MMFS
+/// looking for its card, take about this long).
+const RUN_DELAY_FRAMES: u64 = 600;
+
 const SPEEDS: [(f32, &str); 5] = [
     (0.25, "25%"),
     (0.5, "50%"),
@@ -56,6 +62,10 @@ pub struct ElectronApp {
     /// The arrow keys and Space work the Plus 1's joystick.
     joystick_keys: bool,
     dfs_first: bool,
+    /// The SD card file fitted, if any.
+    card_path: Option<PathBuf>,
+    /// Types what `--run` asked for.
+    typist: Typist,
     /// The last quick save (F6), in memory.
     quick_state: Option<Vec<u8>>,
     help_open: bool,
@@ -117,6 +127,8 @@ impl ElectronApp {
             fast_tape: settings.fast_tape,
             joystick_keys: settings.joystick_keys,
             dfs_first: settings.dfs_first,
+            card_path: None,
+            typist: Typist::default(),
             quick_state: None,
             help_open: false,
             about_open: false,
@@ -133,14 +145,16 @@ impl ElectronApp {
             // asks the disc for a file with no name ("Bad name"). So a tape on
             // the command line, with no disc and no request for the Plus 3, means
             // a plain tape machine for this run, whatever was saved.
-            let tape_only = options.tape.is_some()
-                && !options.plus3
-                && !options.dfs
-                && options.disks.iter().all(Option::is_none);
-            if options.plus3 || options.dfs || (settings.plus3 && !tape_only) {
+            let asks_for_a_disc =
+                options.plus3 || options.dfs || options.disks.iter().any(Option::is_some);
+            let tape_or_card = options.tape.is_some() || options.card.is_some();
+            if asks_for_a_disc || (settings.plus3 && !tape_or_card) {
                 app.set_plus3(true);
             } else if settings.plus3 {
-                app.status = "Plus 3 left off for this tape (add --plus3, then *TAPE)".into();
+                app.status = "Plus 3 left off for this run (add --plus3 to have it)".into();
+            }
+            if let Some(card) = options.card.as_ref().or(settings.card.as_ref()) {
+                app.set_card(card);
             }
             for (drive, path) in options.disks.iter().enumerate() {
                 if let Some(path) = path {
@@ -154,6 +168,11 @@ impl ElectronApp {
             if !note.is_empty() {
                 app.status = format!("{} ({note})", app.status);
             }
+        }
+        if let Some(text) = &options.run {
+            let from = app.electron.bus.ticks
+                + RUN_DELAY_FRAMES * crate::machine::electron::TICKS_PER_FRAME;
+            app.typist.type_text(&super::typist::unescape(text), from);
         }
         // What the command line changed for this run is not written to the
         // settings file by itself.
@@ -181,6 +200,7 @@ impl ElectronApp {
             plus1: self.electron.bus.plus1.is_some(),
             plus3: self.electron.bus.plus3.is_some(),
             dfs_first: self.dfs_first,
+            card: self.card_path.clone(),
             volume: self.volume,
             muted: self.muted,
             fast_tape: self.fast_tape,
@@ -259,6 +279,33 @@ impl ElectronApp {
         } else {
             self.electron.remove_plus1();
         }
+        self.restart();
+    }
+
+    /// Put an SD card (an MMB file, written in place) in the machine, with the
+    /// MMFS ROM, and start it afresh.
+    pub fn set_card(&mut self, path: &std::path::Path) {
+        let result = Backing::open(path)
+            .map_err(|e| e.to_string())
+            .and_then(|backing| {
+                self.electron
+                    .fit_card(&self.rom_dir, SdCard::new(backing))
+                    .map_err(|e| e.to_string())
+            });
+        match result {
+            Ok(()) => {
+                self.card_path = Some(path.to_path_buf());
+                self.status = format!("SD card: {}", path.display());
+                self.restart();
+            }
+            Err(e) => self.status = format!("Cannot fit the SD card: {e}"),
+        }
+    }
+
+    /// Take the SD card out (and start the machine afresh).
+    pub fn remove_card(&mut self) {
+        self.electron.remove_card();
+        self.card_path = None;
         self.restart();
     }
 
@@ -444,6 +491,9 @@ impl ElectronApp {
             &held,
             modifiers,
         );
+        // The typist's keys go in after the host's, which clear the matrix.
+        self.typist
+            .update(self.electron.bus.ticks, &mut self.electron.bus.keyboard);
         if brk && self.running() {
             self.electron.reset();
             self.restart_audio();
@@ -570,7 +620,32 @@ impl ElectronApp {
                     self.dfs_first = dfs_first;
                     self.set_plus3(true);
                 }
-                ui.label("(changing either switches the Electron off and on)");
+                ui.menu_button("SD card (MMFS)", |ui| {
+                    match &self.card_path {
+                        Some(path) => ui.label(format!("Fitted: {}", path.display())),
+                        None => ui.label("No card fitted"),
+                    };
+                    if ui.button("Choose a card file (.mmb)...").clicked() {
+                        if let Some(path) = rfd::FileDialog::new()
+                            .add_filter("MMB card image", &["mmb"])
+                            .pick_file()
+                        {
+                            self.set_card(&path);
+                        }
+                        ui.close();
+                    }
+                    if ui
+                        .add_enabled(
+                            self.card_path.is_some(),
+                            egui::Button::new("Remove the card"),
+                        )
+                        .clicked()
+                    {
+                        self.remove_card();
+                        ui.close();
+                    }
+                });
+                ui.label("(changing any of these switches the Electron off and on)");
                 ui.separator();
                 ui.add_enabled(
                     self.electron.bus.plus1.is_some(),
@@ -1067,6 +1142,64 @@ mod expansion_tests {
         assert!(!app.electron.memory_has_rom_for_tests(ADFS_LOW_ROM_SLOT));
         app.set_plus3(false);
         assert!(!app.electron.memory_has_rom_for_tests(ADFS_ROM_SLOT));
+    }
+
+    #[test]
+    fn a_card_and_run_on_the_command_line_start_the_machine_and_type_for_you() {
+        use crate::machine::mmb::{Mmb, READ_WRITE};
+        let roms = PathBuf::from("roms");
+        if !roms.join("eswmmfs.rom").exists() || !roms.join("adfs.rom").exists() {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("electron-rs-card-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("card.mmb");
+        let mut mmb = Mmb::new();
+        let mut disc = DiskImage::blank_80_track(1);
+        disc.set_title("TEST");
+        mmb.set_disc(0, "TEST ONE", &disc, READ_WRITE).unwrap();
+        std::fs::write(&path, mmb.to_bytes()).unwrap();
+        // A saved Plus 3 does not get in the way of a card.
+        let saved = Settings {
+            plus3: true,
+            ..Settings::default()
+        };
+        let mut app = ElectronApp::with_settings(
+            roms,
+            Options {
+                card: Some(path.clone()),
+                run: Some("*DCAT\\n".into()),
+                ..Options::default()
+            },
+            saved,
+            false,
+        );
+        assert!(app.electron.bus.plus3.is_none(), "{}", app.status);
+        assert!(app.electron.bus.mmc.is_some());
+        assert_eq!(app.settings().card, Some(path));
+        assert!(app.typist.busy());
+        // Run it as the window would: the typist is looked at between frames.
+        for _ in 0..1500 {
+            app.typist
+                .update(app.electron.bus.ticks, &mut app.electron.bus.keyboard);
+            app.electron.run_frame();
+        }
+        let screen = app.electron.screen_string();
+        assert!(
+            screen.contains("1 disc") && screen.contains("TEST ONE"),
+            "{screen}"
+        );
+        assert!(!app.typist.busy());
+        // The card can be taken out again.
+        app.remove_card();
+        assert!(app.electron.bus.mmc.is_none() && app.settings().card.is_none());
+        // A card that cannot be opened is reported, not fatal.
+        app.set_card(std::path::Path::new("/no/such/card.mmb"));
+        assert!(
+            app.status.starts_with("Cannot fit the SD card"),
+            "{}",
+            app.status
+        );
     }
 
     #[test]

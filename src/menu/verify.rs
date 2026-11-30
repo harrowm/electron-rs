@@ -14,6 +14,8 @@ use crate::machine::Electron;
 use crate::machine::disk::DiskImage;
 use crate::machine::electron::DiscRoms;
 use crate::machine::keyboard::{find_key, key_for_char};
+use crate::machine::mmb::{self, Mmb};
+use crate::machine::sdcard::SdCard;
 use crate::machine::tape::TapeImage;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -480,7 +482,7 @@ fn failed(why: impl std::fmt::Display) -> Run {
     }
 }
 
-/// Play the title's tape, then start the disc made from it.
+/// Play the title's tape, then start the disc made from it, from an SD card.
 fn try_title(rom_dir: &Path, entry: Option<&Entry>) -> (Option<Run>, Option<Run>) {
     let Some(entry) = entry else {
         return (
@@ -494,14 +496,36 @@ fn try_title(rom_dir: &Path, entry: Option<&Entry>) -> (Option<Run>, Option<Run>
     };
     let conversion = convert::convert(&tape.files());
     let tape_result = run_tape(rom_dir, tape).unwrap_or_else(failed);
-    let disc_result = match (&conversion.start, build::title_disc(&conversion, 'A')) {
-        (Some(start), Ok(disc)) => {
-            run_disc(rom_dir, disc, 'A', &start.command()).unwrap_or_else(failed)
-        }
+    let disc_result = match (&conversion.start, build::title_disc(&conversion, '$')) {
+        (Some(start), Ok(disc)) => run_card(rom_dir, disc, &start.command()).unwrap_or_else(failed),
         (None, _) => failed("nothing to start"),
         (_, Err(e)) => failed(e),
     };
     (Some(tape_result), Some(disc_result))
+}
+
+/// Put the disc on an SD card (as disc 1 of an MMB), start the machine with MMFS
+/// on it, mount the disc with `*DIN`, type the start command, wait, and look.
+/// This is the machine the menu is for: `PAGE` is `&E00`, as on a tape machine.
+pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, String> {
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "TITLE", &disc, mmb::READ_WRITE)?;
+    let mut e = Electron::new();
+    e.bus
+        .memory
+        .load_standard_roms(rom_dir)
+        .map_err(|e| e.to_string())?;
+    e.fit_card(rom_dir, SdCard::from_bytes(mmb.to_bytes().to_vec()))
+        .map_err(|e| e.to_string())?;
+    e.power_on();
+    let mut rig = Rig::new(e);
+    rig.frames(600);
+    rig.type_line("*DIN 0 1");
+    rig.frames(300);
+    rig.clear();
+    rig.type_line(command);
+    rig.frames(1500);
+    Ok(judge(&mut rig))
 }
 
 #[cfg(test)]

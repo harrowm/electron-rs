@@ -14,6 +14,7 @@
 //!   `.ssd` files;
 //! * [`verify`]: start every title on the real emulator and record what happened.
 
+pub mod archive;
 pub mod build;
 pub mod catalogue;
 pub mod cli;

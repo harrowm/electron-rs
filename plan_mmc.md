@@ -179,5 +179,18 @@ first write copies the original to `NAME.mmb.bak`.
 * **Tests**: frame-level unit tests for the card, container-layout tests, and `tests/mmc.rs` with the real ROM
   (list, mount, run, PAGE, load, save in place, reopen). CI runs `scripts/fetch_mmfs.sh` through
   `fetch_testdata.sh`; without the ROM the tests skip with a message.
-* **Not done**: C5 (menu builder `--mmb`), C6 (`--card`/`--archive`/typist in the app), saving the MMFS RAM slot in
-  save states (a restored machine keeps the slot as it is).
+* **C5, C6 (same day).** `electron-menu build` writes one MMB (`--format ssd` keeps the floppy series): disc 0 has
+  `!BOOT` (the menu) and `MENU`, a 7-byte machine-code program that does `*EXEC !BOOT`, so typing `*MENU` works
+  because MMFS tries an unknown star command as a file in the library. The menu mounts titles with
+  `*DIN 0 n`. `electron-rs --card FILE`, `--run TEXT` (a typist in `ui/typist.rs`, in emulated time, that puts
+  its keys in after the host's), `--archive` (`menu/archive.rs`: download the TOSEC zip once, build the card
+  from the compiled-in catalogue, never rebuild over the user's card), Hardware > SD card, and the card path
+  is remembered in the settings. A card or a tape on the command line keeps a saved Plus 3 off for that run.
+  Tried for real: `electron-rs --archive --cache DIR` downloaded the 10 MB zip, built a 2.4 MB card with 11
+  titles and opened the window.
+* **Result of verifying from the card.** All 57 titles were started again from an MMFS card (PAGE `&E00`)
+  instead of the Plus 3 DFS: the same 10 titles pass the comparison with the tape (plus Arcadians by hand). So
+  the low load addresses were not what stopped the rest; it is the loaders (nameless "next file" reads, custom
+  loaders), as `plan_menu.md` section 7 says.
+* **Not done**: saving the MMFS RAM slot in save states (a restored machine keeps the slot as it is); the
+  `S` interface (C7).

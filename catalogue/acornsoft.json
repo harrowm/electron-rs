@@ -89,7 +89,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 48,
+      "disc_similarity": 51,
       "notes": "",
       "include": null
     },
@@ -134,7 +134,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 88,
+      "disc_similarity": 98,
       "notes": "",
       "include": null
     },
@@ -821,7 +821,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "CHAIN \"DRAUGHT\"\nBad name at line 1100\n>"
+        "detail": "CHAIN \"DRAUGHT\"\nf\nBad name at line 1100\n>"
       },
       "disc_similarity": 9,
       "notes": "",
@@ -1976,7 +1976,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "notes": "",
       "include": null
     },
@@ -2223,7 +2223,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "notes": "",
       "include": null
     },
@@ -2470,7 +2470,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "notes": "",
       "include": null
     },
@@ -2787,7 +2787,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "CHAIN \"JOUST\"\nNot found at line 1\n>"
+        "detail": "CHAIN \"JOUST\"\nNot found at line 1\n>\nNot found at line 1\n>_"
       },
       "disc_similarity": 0,
       "notes": "",
@@ -2870,7 +2870,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "BASIC\n>*DIR A\n>CHAIN \"JUG\"\nBad name at line 80\nBad program\n>_"
+        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"JUG\"\nBad name at line 80\n>_"
       },
       "disc_similarity": 1,
       "notes": "",
@@ -3581,7 +3581,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "CHAIN \"GULPER\"\nWELCOME TOLoads in 2.35 mins.\nBad name at line 40\nBad program\n>"
+        "detail": "CHAIN \"GULPER\"\nWELCOME TOLoads in 2.35 mins.x\nBad name at line 40\n>"
       },
       "disc_similarity": 0,
       "notes": "",
@@ -3784,7 +3784,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad program          ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad name at line 110 ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
       },
       "disc_similarity": 1,
       "notes": "",
@@ -3871,7 +3871,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 0,
       "notes": "",
       "include": null
     },
@@ -5226,7 +5226,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "CHAIN \"TREE\"\nBad name at line 100\nBad program\n>"
+        "detail": "CHAIN \"TREE\"\nBad name at line 100\n>"
       },
       "disc_similarity": 3,
       "notes": "",
@@ -5350,9 +5350,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "notes": "",
       "include": null
     },
@@ -5414,7 +5414,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
       "disc_similarity": 100,
       "notes": "",

@@ -153,3 +153,65 @@ fn without_a_card_mmfs_says_so() {
     let screen = run(&mut rig, "*DCAT", 600);
     assert!(!screen.contains("Card?"), "{screen}");
 }
+
+#[test]
+fn star_menu_starts_the_menu_from_the_card() {
+    use electron_rs::menu::build::{build_mmb, layout_card};
+    use electron_rs::menu::catalogue::{SourceRef, Title};
+    use electron_rs::menu::convert::{Conversion, DiscFile, Start, StartKind};
+    let title = |name: &str| Title {
+        id: format!("t/{name}"),
+        title: name.to_string(),
+        year: "1983".into(),
+        publishers: vec![],
+        source: SourceRef {
+            archive: String::new(),
+            entry: String::new(),
+            hash: String::new(),
+            flags: vec![],
+        },
+        tape_files: vec![],
+        start: None,
+        problems: vec![],
+        tape_result: None,
+        disc_result: None,
+        disc_similarity: None,
+        notes: String::new(),
+        include: None,
+    };
+    let conversion = Conversion {
+        files: vec![DiscFile {
+            name: "GAME".into(),
+            load_address: 0x1900,
+            exec_address: 0x8023,
+            data: PROGRAM.to_vec(),
+        }],
+        start: Some(Start {
+            kind: StartKind::Chain,
+            file: "GAME".into(),
+        }),
+        problems: vec![],
+    };
+    let (a, b) = (title("FIRST GAME"), title("SECOND GAME"));
+    let placed = layout_card(&[(&a, &conversion), (&b, &conversion)]);
+    let card = build_mmb(&placed, "TESTSOFT").unwrap();
+    let Some(mut rig) = machine(SdCard::from_bytes(card.to_bytes().to_vec())) else {
+        return;
+    };
+    let screen = run(&mut rig, "*MENU", 900);
+    assert!(screen.contains("TESTSOFT disc 0"), "{screen}");
+    assert!(screen.contains(">FIRST GAME"), "{screen}");
+    assert!(screen.contains("SECOND GAME"), "{screen}");
+    // Down, Return: the second title's disc is mounted and its program runs.
+    rig.tap("DOWN", false);
+    rig.frames(30);
+    rig.clear();
+    rig.tap("RETURN", false);
+    rig.frames(900);
+    let screen = rig.e.screen_string();
+    assert!(
+        rig.printed.contains("FROM THE CARD"),
+        "the title's program ran:\n{screen}\n{:?}",
+        rig.printed
+    );
+}

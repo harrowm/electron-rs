@@ -19,6 +19,11 @@ OPTIONS:
     --no-plus1      leave the Plus 1 off (no joysticks, printer or expansion ROM)
     --disk FILE     put a disc image (.adf .adl .ssd .dsd) in drive 0 (implies --plus3)
     --disk1 FILE    ... in drive 1
+    --card FILE     fit the Plus 1 and an SD card (an MMB file) with the MMFS ROM
+    --run TEXT      type TEXT after the machine has started (\\n is RETURN), e.g. '*MENU\\n'
+    --archive       download the Acornsoft collection once, build an SD card from it and
+                    start its menu (implies --card and --run '*MENU\\n')
+    --cache DIR     where --archive keeps its files (default ~/.cache/electron-rs)
     --debug         open all the debugger windows
     -h, --help      show this message
 ";
@@ -32,6 +37,10 @@ pub struct Options {
     pub dfs: bool,
     pub no_plus1: bool,
     pub disks: [Option<PathBuf>; 2],
+    pub card: Option<PathBuf>,
+    pub run: Option<String>,
+    pub archive: bool,
+    pub cache: Option<PathBuf>,
     pub help: bool,
 }
 
@@ -53,6 +62,18 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
                 let file = args.next().ok_or(format!("{arg} needs a file name"))?;
                 options.disks[(arg == "--disk1") as usize] = Some(PathBuf::from(file));
                 options.plus3 = true;
+            }
+            "--card" => {
+                let file = args.next().ok_or("--card needs a file name")?;
+                options.card = Some(PathBuf::from(file));
+            }
+            "--run" => {
+                options.run = Some(args.next().ok_or("--run needs some text to type")?);
+            }
+            "--archive" => options.archive = true,
+            "--cache" => {
+                let dir = args.next().ok_or("--cache needs a folder")?;
+                options.cache = Some(PathBuf::from(dir));
             }
             "--tape" => {
                 let file = args.next().ok_or("--tape needs a file name")?;
@@ -106,6 +127,23 @@ mod tests {
         let o = parse_str(&["--dfs"]).unwrap();
         assert!(o.plus3 && o.dfs, "--dfs implies the Plus 3");
         assert!(!parse_str(&["--plus3"]).unwrap().dfs);
+        let o = parse_str(&[
+            "--card",
+            "a.mmb",
+            "--run",
+            "*MENU\\n",
+            "--archive",
+            "--cache",
+            "c",
+        ])
+        .unwrap();
+        assert_eq!(o.card, Some(PathBuf::from("a.mmb")));
+        assert_eq!(o.run.as_deref(), Some("*MENU\\n"));
+        assert!(o.archive);
+        assert_eq!(o.cache, Some(PathBuf::from("c")));
+        for flag in ["--card", "--run", "--cache"] {
+            assert!(parse_str(&[flag]).unwrap_err().contains("needs"), "{flag}");
+        }
         assert!(parse_str(&["--disk"]).unwrap_err().contains("--disk needs"));
     }
 

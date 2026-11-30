@@ -20,7 +20,7 @@ fn default_rom_dir() -> PathBuf {
 }
 
 fn main() -> eframe::Result {
-    let options = match cli::parse(std::env::args().skip(1)) {
+    let mut options = match cli::parse(std::env::args().skip(1)) {
         Ok(options) => options,
         Err(message) => {
             eprintln!("electron-rs: {message}\n\n{}", cli::USAGE);
@@ -30,6 +30,22 @@ fn main() -> eframe::Result {
     if options.help {
         print!("{}", cli::USAGE);
         return Ok(());
+    }
+    if options.archive {
+        // Get the collection once and build the card from it, then start as
+        // if `--card` and `--run '*MENU\n'` had been given.
+        let cache = electron_rs::menu::source::cache_folder(options.cache.as_deref());
+        match electron_rs::menu::archive::prepare(&cache, &|line| eprintln!("electron-rs: {line}"))
+        {
+            Ok(card) => {
+                options.card.get_or_insert(card);
+                options.run.get_or_insert_with(|| "*MENU\\n".to_string());
+            }
+            Err(message) => {
+                eprintln!("electron-rs: --archive: {message}");
+                std::process::exit(1);
+            }
+        }
     }
     let rom_dir = options.rom_dir.clone().unwrap_or_else(default_rom_dir);
     let native_options = eframe::NativeOptions {

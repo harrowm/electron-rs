@@ -2,10 +2,8 @@
 
 use super::build::{self, Placed};
 use super::catalogue::{self, Catalogue};
-use super::convert;
 use super::source;
 use super::verify;
-use crate::machine::tape::TapeImage;
 use std::path::PathBuf;
 
 pub const HELP: &str = "\
@@ -15,8 +13,8 @@ usage: electron-menu COMMAND [options]
 
 commands:
   scan      read the archive and (re)write the catalogue
-  verify    start every title that has not been tried (tape, and a disc made from it)
-  build     write the disc images and the menu for the titles that worked
+  verify    start every title not yet tried (its tape, and a disc made from it on an SD card)
+  build     write the card (MMB) or discs, and the menu, for the titles that worked
   list      show the catalogue
   all       scan, verify and build
 
@@ -28,6 +26,7 @@ options:
   --roms DIR         the ROM folder (default roms)
   --out DIR          where the discs go (default menu-out)
   --shots DIR        with verify: write a picture of how every run ended
+  --format mmb|ssd   with build: one MMB for an SD card (default), or floppy .ssd discs
 ";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,6 +39,16 @@ pub struct Options {
     pub roms: PathBuf,
     pub out: PathBuf,
     pub shots: Option<PathBuf>,
+    pub format: Format,
+}
+
+/// What `build` writes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Format {
+    /// One MMB file for an SD card (the default).
+    Mmb,
+    /// A series of floppy `.ssd` discs.
+    Ssd,
 }
 
 pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
@@ -60,6 +69,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
         roms: PathBuf::from("roms"),
         out: PathBuf::from("menu-out"),
         shots: None,
+        format: Format::Mmb,
     };
     while let Some(arg) = args.next() {
         let mut value = |name: &str| args.next().ok_or(format!("{name} needs a value"));
@@ -71,6 +81,13 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
             "--roms" => o.roms = value("--roms")?.into(),
             "--out" => o.out = value("--out")?.into(),
             "--shots" => o.shots = Some(value("--shots")?.into()),
+            "--format" => {
+                o.format = match value("--format")?.as_str() {
+                    "mmb" => Format::Mmb,
+                    "ssd" => Format::Ssd,
+                    other => return Err(format!("--format is mmb or ssd, not {other}")),
+                }
+            }
             other => return Err(format!("unknown option {other}")),
         }
     }
@@ -133,37 +150,51 @@ fn do_verify(o: &Options, mut catalogue: Catalogue) -> Result<Catalogue, String>
 
 fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
     let entries = source::read_uefs(&o.archive_path()?)?;
-    let mut conversions = Vec::new();
-    for title in catalogue.titles.iter().filter(|t| t.on_menu()) {
-        let entry = entries
-            .iter()
-            .find(|e| e.path == title.source.entry)
-            .ok_or(format!("{} is not in the archive", title.source.entry))?;
-        let tape = TapeImage::from_uef(&entry.bytes)?;
-        conversions.push((title, convert::convert(&tape.files())));
-    }
+    let conversions = super::archive::conversions(catalogue, &entries)?;
     let items: Vec<_> = conversions.iter().map(|(t, c)| (*t, c)).collect();
-    let placed: Vec<Placed> = build::layout(&items, 24);
-    let discs = build::build_discs(&placed, &o.company.to_ascii_uppercase())?;
     std::fs::create_dir_all(&o.out).map_err(|e| format!("{}: {e}", o.out.display()))?;
     let stem = super::tosec::slug(&o.company);
-    for d in &discs {
-        let path = o.out.join(format!("{stem}{}.ssd", d.number));
-        std::fs::write(&path, d.image.to_bytes())
-            .map_err(|e| format!("{}: {e}", path.display()))?;
+    let name = o.company.to_ascii_uppercase();
+    let skipped = catalogue.titles.len() - items.len();
+    match o.format {
+        Format::Mmb => {
+            let placed = build::layout_card(&items);
+            let card = build::build_mmb(&placed, &name)?;
+            let path = o.out.join(format!("{stem}.mmb"));
+            std::fs::write(&path, card.to_bytes())
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+            println!(
+                "{} titles on an SD card image, {} ({} left off: see the catalogue)",
+                placed.len(),
+                path.display(),
+                skipped
+            );
+            println!(
+                "try it: electron-rs --card {} --run '*MENU\\n'",
+                path.display()
+            );
+        }
+        Format::Ssd => {
+            let placed: Vec<Placed> = build::layout(&items, 24);
+            let discs = build::build_discs(&placed, &name)?;
+            for d in &discs {
+                let path = o.out.join(format!("{stem}{}.ssd", d.number));
+                std::fs::write(&path, d.image.to_bytes())
+                    .map_err(|e| format!("{}: {e}", path.display()))?;
+            }
+            println!(
+                "{} titles on {} discs in {} ({} left off: see the catalogue)",
+                placed.len(),
+                discs.len(),
+                o.out.display(),
+                skipped
+            );
+            println!(
+                "try it: electron-rs --dfs --disk {}/{stem}1.ssd   then type *EXEC !BOOT",
+                o.out.display()
+            );
+        }
     }
-    let skipped = catalogue.titles.len() - placed.len();
-    println!(
-        "{} titles on {} discs in {} ({} left off: see the catalogue)",
-        placed.len(),
-        discs.len(),
-        o.out.display(),
-        skipped
-    );
-    println!(
-        "try it: electron-rs --dfs --disk {}/{stem}1.ssd   then type *EXEC !BOOT",
-        o.out.display()
-    );
     Ok(())
 }
 
@@ -257,6 +288,11 @@ mod tests {
         assert_eq!(o.catalogue_path(), PathBuf::from("c.json"));
         assert_eq!(o.archive_path().unwrap(), PathBuf::from("a.zip"));
         assert_eq!(o.cache, Some(PathBuf::from("k")));
+        assert_eq!(o.format, Format::Mmb);
+        assert_eq!(
+            parse_str(&["build", "--format", "ssd"]).unwrap().format,
+            Format::Ssd
+        );
     }
 
     #[test]
@@ -278,5 +314,10 @@ mod tests {
                 .contains("needs a value")
         );
         assert!(parse_str(&["--help"]).unwrap_err().contains("usage:"));
+        assert!(
+            parse_str(&["build", "--format", "zip"])
+                .unwrap_err()
+                .contains("mmb or ssd")
+        );
     }
 }

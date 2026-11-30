@@ -34,6 +34,8 @@ pub struct Settings {
     pub plus3: bool,
     /// With the Plus 3: start in DFS instead of ADFS.
     pub dfs_first: bool,
+    /// The SD card (an MMB file) fitted last time, if any.
+    pub card: Option<PathBuf>,
     pub volume: f32,
     pub muted: bool,
     /// Run at full speed while a tape is loading.
@@ -49,6 +51,7 @@ impl Default for Settings {
             plus1: true,
             plus3: false,
             dfs_first: false,
+            card: None,
             volume: 0.5,
             muted: false,
             fast_tape: true,
@@ -128,6 +131,7 @@ mod tests {
             plus1: false,
             plus3: true,
             dfs_first: true,
+            card: Some(PathBuf::from("/x/card.mmb")),
             volume: 0.7,
             muted: true,
             fast_tape: false,

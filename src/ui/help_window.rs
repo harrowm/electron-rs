@@ -33,7 +33,7 @@ pub fn menu_help() -> Vec<(&'static str, &'static str)> {
         ),
         (
             "Hardware",
-            "fit the Plus 1 (joysticks, printer, cartridge slots) or the Plus 3 (two disc drives, ADFS or DFS); keyboard joystick; save what was printed",
+            "fit the Plus 1 (joysticks, printer, cartridge slots) the Plus 3 (two disc drives, ADFS or DFS) or an SD card (MMFS, an .mmb file); keyboard joystick; save what was printed",
         ),
         (
             "Disc",
