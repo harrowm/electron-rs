@@ -1,0 +1,5483 @@
+{
+  "version": 1,
+  "titles": [
+    {
+      "id": "acornsoft/3ddotty",
+      "title": "3D Dotty",
+      "year": "1987",
+      "publishers": [
+        "Acornsoft",
+        "Blue Ribbon"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "3D Dotty (1987)(Acornsoft - Blue Ribbon)/3D Dotty (1987)(Acornsoft - Blue Ribbon).uef",
+        "hash": "948a420668c3069a",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "3D-DOTTY.E",
+          "load": "FFFF1900",
+          "exec": "FFFF8023",
+          "length": 1920
+        },
+        {
+          "name": "E.DOTTY",
+          "load": "1900",
+          "exec": "2DA5",
+          "length": 9728
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "3D-DOTT"
+      },
+      "problems": [
+        "tape name \"3D-DOTTY.E\" had to become 3D-DOTT on the disc",
+        "tape name \"E.DOTTY\" had to become EDOTTY on the disc",
+        "EDOTTY loads at &1900, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "   3D-DOTTY\nfor  the\n  Acorn Electron \n Copyright 1987\nBad name at line 780\n>"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/acornsoftmeteors",
+      "title": "Acornsoft Meteors",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Acornsoft Meteors (1983)(Acornsoft)/Acornsoft Meteors (1983)(Acornsoft).uef",
+        "hash": "3904a6b1de5dd5d1",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "METEORS",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2432
+        },
+        {
+          "name": "METEOR2",
+          "load": "1100",
+          "exec": "3000",
+          "length": 8874
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "METEORS"
+      },
+      "problems": [
+        "METEOR2 loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 48,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/acornsoftplanetoid",
+      "title": "Acornsoft Planetoid",
+      "year": "1984",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Acornsoft Planetoid (1984)(Acornsoft)/Acornsoft Planetoid (1984)(Acornsoft).uef",
+        "hash": "583f319fa04484a9",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "PLANETOID",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2080
+        },
+        {
+          "name": "PLANET2",
+          "load": "1100",
+          "exec": "1400",
+          "length": 11769
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "PLANETO"
+      },
+      "problems": [
+        "tape name \"PLANETOID\" had to become PLANETO on the disc",
+        "PLANET2 loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 88,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/acornsoftreversi",
+      "title": "Acornsoft Reversi",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Acornsoft Reversi (1983)(Acornsoft)/Acornsoft Reversi (1983)(Acornsoft).uef",
+        "hash": "17532b47071fd881",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "REVERSI",
+          "load": "4000",
+          "exec": "4000",
+          "length": 2683
+        },
+        {
+          "name": "\r",
+          "load": "FFFF0E00",
+          "exec": "FFFF2700",
+          "length": 6519
+        },
+        {
+          "name": "V2.1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "REVERSI"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"REVERSI\"\nBad name at line 1700\n>"
+      },
+      "disc_similarity": 9,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/acornsoftsnapper",
+      "title": "Acornsoft Snapper",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Acornsoft Snapper (1983)(Acornsoft)/Acornsoft Snapper (1983)(Acornsoft).uef",
+        "hash": "e8a7cd476b28f24c",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "SNAPPER",
+          "load": "4000",
+          "exec": "4000",
+          "length": 2414
+        },
+        {
+          "name": "\r",
+          "load": "E00",
+          "exec": "3400",
+          "length": 10311
+        },
+        {
+          "name": "V1.1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "SNAPPER"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc",
+        "PART2 loads at &0E00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"SNAPPER\"\nBad name at line 150\n>"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/acornsoftstokmark",
+      "title": "Acornsoft Stokmark",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Acornsoft Stokmark (198x)(Acornsoft)/Acornsoft Stokmark (198x)(Acornsoft).uef",
+        "hash": "e184df8122c480d1",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "STOKMARK",
+          "load": "E00",
+          "exec": "8023",
+          "length": 1775
+        },
+        {
+          "name": "\r",
+          "load": "1900",
+          "exec": "325E",
+          "length": 6567
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "STOKMAR"
+      },
+      "problems": [
+        "tape name \"STOKMARK\" had to become STOKMAR on the disc",
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 8? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 7,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/acornsofttelemark",
+      "title": "Acornsoft Telemark",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Acornsoft Telemark (198x)(Acornsoft)/Acornsoft Telemark (198x)(Acornsoft).uef",
+        "hash": "5b77d95bc911abbd",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "TELEMARK",
+          "load": "E00",
+          "exec": "8023",
+          "length": 1775
+        },
+        {
+          "name": "\r",
+          "load": "1900",
+          "exec": "409F",
+          "length": 10216
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "TELEMAR"
+      },
+      "problems": [
+        "tape name \"TELEMARK\" had to become TELEMAR on the disc",
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 8? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 5,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/arcadians",
+      "title": "Arcadians",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Arcadians (198x)(Acornsoft)/Arcadians (198x)(Acornsoft).uef",
+        "hash": "7a49d8b864a43c2e",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "ARCADIANS",
+          "load": "1900",
+          "exec": "8023",
+          "length": 2031
+        },
+        {
+          "name": "ARCAD2",
+          "load": "1300",
+          "exec": "5AD0",
+          "length": 19673
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "ARCADIA"
+      },
+      "problems": [
+        "tape name \"ARCADIANS\" had to become ARCADIA on the disc",
+        "ARCAD2 loads at &1300, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
+      "notes": "Hand-checked from the screenshot: the disc shows the game's own high-score table, so it loaded. Its picture differs from the tape run only because the two were caught at different moments of the attract mode.",
+      "include": true
+    },
+    {
+      "id": "acornsoft/ballistix",
+      "title": "Ballistix",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Ballistix (1989)(Acornsoft - Superior Software)/Ballistix (1989)(Acornsoft - Superior Software).uef",
+        "hash": "b0209831bfe7f5df",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "BALLISTIX",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "BALLS",
+          "load": "1900",
+          "exec": "8023",
+          "length": 2495
+        },
+        {
+          "name": "STIX",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "BALLS1",
+          "load": "4E00",
+          "exec": "4E00",
+          "length": 12800
+        },
+        {
+          "name": "BALLS2",
+          "load": "2800",
+          "exec": "2800",
+          "length": 9728
+        },
+        {
+          "name": "BALLS3",
+          "load": "1100",
+          "exec": "20DE",
+          "length": 5888
+        },
+        {
+          "name": "BALLS4",
+          "load": "400",
+          "exec": "400",
+          "length": 1024
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "BALLIST"
+      },
+      "problems": [
+        "tape name \"BALLISTIX\" had to become BALLIST on the disc",
+        "BALLS3 loads at &1100, below where DFS leaves memory free (&1D00)",
+        "BALLS4 loads at &0400, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 6,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/boxer",
+      "title": "Boxer",
+      "year": "1984",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Boxer (1984)(Acornsoft)/Boxer (1984)(Acornsoft).uef",
+        "hash": "71d558fbc3b3671a",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "BOXER",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2031
+        },
+        {
+          "name": "\r",
+          "load": "FFFF16DF",
+          "exec": "FFFF56AF",
+          "length": 16409
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "BOXER"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc",
+        "PART2 loads at &16DF, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/camelot",
+      "title": "Camelot",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Camelot (1989)(Acornsoft - Superior Software)/Camelot (1989)(Acornsoft - Superior Software).uef",
+        "hash": "336f6d93a0c06e0e",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "CAMELOT",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "QLOAD",
+          "load": "E00",
+          "exec": "E00",
+          "length": 686
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "QUEST21",
+          "load": "100",
+          "exec": "100",
+          "length": 186
+        },
+        {
+          "name": "QUEST22",
+          "load": "B60",
+          "exec": "B60",
+          "length": 416
+        },
+        {
+          "name": "QUEST23",
+          "load": "1200",
+          "exec": "2A43",
+          "length": 16640
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "CAMELOT"
+      },
+      "problems": [
+        "QUEST21 loads at &0100, below where DFS leaves memory free (&1D00)",
+        "QUEST22 loads at &0B60, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 4,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/castleofriddles",
+      "title": "Castle of Riddles",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Castle of Riddles (198x)(Acornsoft)/Castle of Riddles (198x)(Acornsoft).uef",
+        "hash": "ad11c75a9dc1175f",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "CASTLE",
+          "load": "1900",
+          "exec": "1900",
+          "length": 1775
+        },
+        {
+          "name": "\r",
+          "load": "FFFF0E00",
+          "exec": "FFFF606E",
+          "length": 21175
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "CASTLE"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/chess",
+      "title": "Chess",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Chess (1983)(Acornsoft)/Chess (1983)(Acornsoft).uef",
+        "hash": "d11e2c70d3e26842",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "CHESS",
+          "load": "4000",
+          "exec": "4000",
+          "length": 2166
+        },
+        {
+          "name": "\r",
+          "load": "1100",
+          "exec": "1100",
+          "length": 15074
+        },
+        {
+          "name": "V1.>",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "CHESS"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc",
+        "PART2 loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"CHESS\"\nBad name at line 100\n>"
+      },
+      "disc_similarity": 2,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/cosmiccamouflage",
+      "title": "Cosmic Camouflage",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Cosmic Camouflage (1988)(Acornsoft - Superior Software)/Cosmic Camouflage (1988)(Acornsoft - Superior Software).uef",
+        "hash": "9c181aa3f5d1ad81",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "COSMIC",
+          "load": "1100",
+          "exec": "1100",
+          "length": 1134
+        },
+        {
+          "name": "COSMIC1",
+          "load": "1100",
+          "exec": "1100",
+          "length": 80
+        },
+        {
+          "name": "COSSCRN",
+          "load": "5800",
+          "exec": "0",
+          "length": 8448
+        },
+        {
+          "name": "SB3",
+          "load": "2000",
+          "exec": "2000",
+          "length": 12288
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "COSMIC"
+      },
+      "problems": [],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/crazytracer",
+      "title": "Crazy Tracer",
+      "year": "1984",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Crazy Tracer (1984)(Acornsoft)/Crazy Tracer (1984)(Acornsoft).uef",
+        "hash": "f624848c8cc43a72",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "TRACER",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2031
+        },
+        {
+          "name": "\r",
+          "load": "FFFF1100",
+          "exec": "FFFF45C2",
+          "length": 13579
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "TRACER"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc",
+        "PART2 loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/draughts",
+      "title": "Draughts",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Draughts (198x)(Acornsoft)/Draughts (198x)(Acornsoft).uef",
+        "hash": "7adf3c889ec320bb",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "DRAUGHTS",
+          "load": "4000",
+          "exec": "4000",
+          "length": 2486
+        },
+        {
+          "name": "\r",
+          "load": "FFFF0E00",
+          "exec": "FFFF2A00",
+          "length": 7287
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "DRAUGHT"
+      },
+      "problems": [
+        "tape name \"DRAUGHTS\" had to become DRAUGHT on the disc",
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"DRAUGHT\"\nBad name at line 1100\n>"
+      },
+      "disc_similarity": 9,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/elite",
+      "title": "Elite",
+      "year": "1984",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Elite (1984)(Acornsoft)/Elite (1984)(Acornsoft).uef",
+        "hash": "bcf19d0f143fc368",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "ELITE",
+          "load": "FFFF1900",
+          "exec": "FFFF8023",
+          "length": 251
+        },
+        {
+          "name": "ELITEdata",
+          "load": "FFFF0E00",
+          "exec": "FFFF1C00",
+          "length": 4995
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "B7",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 256
+        },
+        {
+          "name": "ELITEcode",
+          "load": "D73",
+          "exec": "87",
+          "length": 19
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "ELITE"
+      },
+      "problems": [
+        "78 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
+        "tape name \"ELITEdata\" had to become ELITEDA on the disc",
+        "ELITEDA loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITECO on the disc",
+        "ELITECO loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC1 on the disc",
+        "ELITEC1 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC2 on the disc",
+        "ELITEC2 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC3 on the disc",
+        "ELITEC3 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC4 on the disc",
+        "ELITEC4 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC5 on the disc",
+        "ELITEC5 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC6 on the disc",
+        "ELITEC6 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC7 on the disc",
+        "ELITEC7 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC8 on the disc",
+        "ELITEC8 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITEC9 on the disc",
+        "ELITEC9 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE10 on the disc",
+        "ELITE10 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE11 on the disc",
+        "ELITE11 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE12 on the disc",
+        "ELITE12 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE13 on the disc",
+        "ELITE13 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE14 on the disc",
+        "ELITE14 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE15 on the disc",
+        "ELITE15 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE16 on the disc",
+        "ELITE16 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE17 on the disc",
+        "ELITE17 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE18 on the disc",
+        "ELITE18 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE19 on the disc",
+        "ELITE19 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE20 on the disc",
+        "ELITE20 loads at &0D73, below where DFS leaves memory free (&1D00)",
+        "tape name \"ELITEcode\" had to become ELITE21 on the disc",
+        "ELITE21 loads at &0D73, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"ELITE\"\nBad name at line 90\n>\nBad name at line 90\n>"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/exile",
+      "title": "Exile",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Exile (198x)(Acornsoft - Superior Software)/Exile (198x)(Acornsoft - Superior Software).uef",
+        "hash": "8e527d1031ac3397",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "EXILE",
+          "load": "FFFF0E00",
+          "exec": "FFFF8023",
+          "length": 190
+        },
+        {
+          "name": "EXILE1",
+          "load": "FFFF0E00",
+          "exec": "FFFF8023",
+          "length": 1134
+        },
+        {
+          "name": "EXILE2",
+          "load": "FFFF0E00",
+          "exec": "FFFF8023",
+          "length": 70
+        },
+        {
+          "name": "EXILE3",
+          "load": "FFFF2000",
+          "exec": "FFFF2001",
+          "length": 1261
+        },
+        {
+          "name": "ExileL",
+          "load": "FFFF0900",
+          "exec": "FFFF0900",
+          "length": 769
+        },
+        {
+          "name": "Game�",
+          "load": "FFFFBBC1",
+          "exec": "FFFFBBC2",
+          "length": 18952
+        },
+        {
+          "name": "ExileMC",
+          "load": "FFFF0900",
+          "exec": "FFFF0900",
+          "length": 769
+        },
+        {
+          "name": "Game2�",
+          "load": "FFFFBBC1",
+          "exec": "FFFFBBC2",
+          "length": 26793
+        },
+        {
+          "name": "QSAVE",
+          "load": "FFFF0E00",
+          "exec": "FFFF8023",
+          "length": 309
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "EXILE"
+      },
+      "problems": [
+        "EXILEL loads at &0900, below where DFS leaves memory free (&1D00)",
+        "tape name \"Game�\\u{7f}\" had to become GAME on the disc",
+        "EXILEMC loads at &0900, below where DFS leaves memory free (&1D00)",
+        "tape name \"Game2�\\u{7f}\" had to become GAME2 on the disc"
+      ],
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/firetrack",
+      "title": "Firetrack",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Firetrack (1988)(Acornsoft - Superior Software)/Firetrack (1988)(Acornsoft - Superior Software).uef",
+        "hash": "53230db670a7c5fc",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "FIRETRACK",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1134
+        },
+        {
+          "name": "TRACK1",
+          "load": "E00",
+          "exec": "E00",
+          "length": 118
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "TRACK1",
+          "load": "400",
+          "exec": "400",
+          "length": 416
+        },
+        {
+          "name": "1",
+          "load": "E00",
+          "exec": "E00",
+          "length": 9051
+        },
+        {
+          "name": "2",
+          "load": "600",
+          "exec": "600",
+          "length": 256
+        },
+        {
+          "name": "3",
+          "load": "C00",
+          "exec": "C00",
+          "length": 239
+        },
+        {
+          "name": "4",
+          "load": "4C00",
+          "exec": "4C00",
+          "length": 3072
+        },
+        {
+          "name": "5",
+          "load": "2C73",
+          "exec": "2C73",
+          "length": 7795
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "FIRETRA"
+      },
+      "problems": [
+        "tape name \"FIRETRACK\" had to become FIRETRA on the disc",
+        "tape name \"TRACK1\" had to become TRACK11 on the disc",
+        "TRACK11 loads at &0400, below where DFS leaves memory free (&1D00)",
+        "1 loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "2 loads at &0600, below where DFS leaves memory free (&1D00)",
+        "3 loads at &0C00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/fruitmachine",
+      "title": "Fruit Machine",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Fruit Machine (1983)(Acornsoft - Superior Software)/Fruit Machine (1983)(Acornsoft - Superior Software).uef",
+        "hash": "4ea21342ac2780b3",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "FRUIT",
+          "load": "1900",
+          "exec": "1900",
+          "length": 416
+        },
+        {
+          "name": "\u0003",
+          "load": "FFFF0E00",
+          "exec": "FFFF2F00",
+          "length": 8567
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "FRUIT"
+      },
+      "problems": [
+        "tape name \"\\u{3}\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/galaforce2",
+      "title": "Galaforce 2",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Galaforce 2 (1988)(Acornsoft - Superior Software)/Galaforce 2 (1988)(Acornsoft - Superior Software).uef",
+        "hash": "79044869beaad03d",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "Gala2Intro",
+          "load": "FFFF1900",
+          "exec": "FFFF8023",
+          "length": 1134
+        },
+        {
+          "name": "Galaforce2",
+          "load": "FFFF1900",
+          "exec": "FFFF8023",
+          "length": 284
+        },
+        {
+          "name": "Gala2Title",
+          "load": "FFFF2000",
+          "exec": "FFFF2000",
+          "length": 8367
+        },
+        {
+          "name": "Gala2",
+          "load": "FFFF0400",
+          "exec": "FFFF0400",
+          "length": 769
+        },
+        {
+          "name": "Game�",
+          "load": "FFFFBBC1",
+          "exec": "FFFFBBC2",
+          "length": 1024
+        },
+        {
+          "name": "Game2�",
+          "load": "FFFFBBC1",
+          "exec": "FFFFBBC2",
+          "length": 19840
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "GALA2IN"
+      },
+      "problems": [
+        "tape name \"Gala2Intro\" had to become GALA2IN on the disc",
+        "tape name \"Galaforce2\" had to become GALAFOR on the disc",
+        "tape name \"Gala2Title\" had to become GALA2TI on the disc",
+        "GALA2 loads at &0400, below where DFS leaves memory free (&1D00)",
+        "tape name \"Game�\\u{7f}\" had to become GAME on the disc",
+        "tape name \"Game2�\\u{7f}\" had to become GAME2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/go",
+      "title": "Go",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Go (198x)(Acornsoft)/Go (198x)(Acornsoft).uef",
+        "hash": "0c7fb1e26f94bb0f",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "GO",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2031
+        },
+        {
+          "name": "\r",
+          "load": "13B2",
+          "exec": "49C8",
+          "length": 13919
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "GO"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc",
+        "PART2 loads at &13B2, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/grandmasterquizseriesbrianaldisssciencefictionquiz",
+      "title": "Grandmaster Quiz Series - Brian Aldiss - Science Fiction Quiz",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft",
+        "Ivan Berg Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Grandmaster Quiz Series - Brian Aldiss - Science Fiction Quiz (1983)(Acornsoft - Ivan Berg Software)/Grandmaster Quiz Series - Brian Aldiss - Science Fiction Quiz (1983)(Acornsoft - Ivan Berg Software).uef",
+        "hash": "041f81350a138817",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "PROGRAM",
+          "load": "1900",
+          "exec": "1900",
+          "length": 3507
+        },
+        {
+          "name": "GMQ",
+          "load": "FF1900",
+          "exec": "FF8023",
+          "length": 6083
+        },
+        {
+          "name": "sf1",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3759
+        },
+        {
+          "name": "sf2",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3526
+        },
+        {
+          "name": "sf3",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3566
+        },
+        {
+          "name": "sf4",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 593
+        },
+        {
+          "name": "sf5",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2745
+        },
+        {
+          "name": "sf6",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2819
+        },
+        {
+          "name": "sf7",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4557
+        },
+        {
+          "name": "sf8",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4028
+        },
+        {
+          "name": "sf9",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 644
+        },
+        {
+          "name": "sf10",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3168
+        },
+        {
+          "name": "sf11",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 1658
+        },
+        {
+          "name": "sf12",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3398
+        },
+        {
+          "name": "sf13",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3061
+        },
+        {
+          "name": "sf14",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 5294
+        },
+        {
+          "name": "sf15",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2287
+        },
+        {
+          "name": "sf16",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3742
+        },
+        {
+          "name": "sf17",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3239
+        },
+        {
+          "name": "sf18",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 5422
+        },
+        {
+          "name": "sf19",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4594
+        },
+        {
+          "name": "sf20",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 958
+        },
+        {
+          "name": "sf21",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3792
+        },
+        {
+          "name": "sf22",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2646
+        },
+        {
+          "name": "sf23",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3141
+        },
+        {
+          "name": "sf24",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3677
+        },
+        {
+          "name": "sf25",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3445
+        },
+        {
+          "name": "sf26",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 1018
+        },
+        {
+          "name": "sf27",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4203
+        },
+        {
+          "name": "sf28",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 5164
+        },
+        {
+          "name": "sf29",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 5865
+        },
+        {
+          "name": "sf30",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3459
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "PROGRAM"
+      },
+      "problems": [
+        "32 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
+        "SF1 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF2 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF3 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF4 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF5 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF6 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF7 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF8 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF9 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF10 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF11 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF12 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF13 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF14 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF15 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF16 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF17 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF18 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF19 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF20 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF21 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "SF22 loads at &1B91, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 100,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/grandmasterquizseriescrimeanddetection",
+      "title": "Grandmaster Quiz Series - Crime and Detection",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft",
+        "Ivan Berg Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Grandmaster Quiz Series - Crime and Detection (1983)(Acornsoft - Ivan Berg Software)/Grandmaster Quiz Series - Crime and Detection (1983)(Acornsoft - Ivan Berg Software).uef",
+        "hash": "66dafe8a1f442745",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "PROGRAM",
+          "load": "1900",
+          "exec": "1900",
+          "length": 3507
+        },
+        {
+          "name": "GMQ",
+          "load": "FFFF1900",
+          "exec": "FFFF8023",
+          "length": 6166
+        },
+        {
+          "name": "cd1",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2704
+        },
+        {
+          "name": "cd2",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4572
+        },
+        {
+          "name": "cd3",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3024
+        },
+        {
+          "name": "cd4",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3651
+        },
+        {
+          "name": "cd5",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2995
+        },
+        {
+          "name": "cd6",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3936
+        },
+        {
+          "name": "cd7",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2869
+        },
+        {
+          "name": "cd8",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3528
+        },
+        {
+          "name": "cd9",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3944
+        },
+        {
+          "name": "cd10",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4336
+        },
+        {
+          "name": "cd11",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3320
+        },
+        {
+          "name": "cd12",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3483
+        },
+        {
+          "name": "cd13",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2696
+        },
+        {
+          "name": "cd14",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2648
+        },
+        {
+          "name": "cd15",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3203
+        },
+        {
+          "name": "cd16",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 5477
+        },
+        {
+          "name": "cd17",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3907
+        },
+        {
+          "name": "cd18",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2629
+        },
+        {
+          "name": "cd19",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3086
+        },
+        {
+          "name": "cd20",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4741
+        },
+        {
+          "name": "cd21",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3991
+        },
+        {
+          "name": "cd22",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3107
+        },
+        {
+          "name": "cd23",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 1800
+        },
+        {
+          "name": "cd24",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2250
+        },
+        {
+          "name": "cd25",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2315
+        },
+        {
+          "name": "cd26",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3009
+        },
+        {
+          "name": "cd27",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3765
+        },
+        {
+          "name": "cd28",
+          "load": "63204556",
+          "exec": "D383264",
+          "length": 3358
+        },
+        {
+          "name": "cd29",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3136
+        },
+        {
+          "name": "cd30",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 4034
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "PROGRAM"
+      },
+      "problems": [
+        "32 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
+        "CD1 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD2 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD3 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD4 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD5 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD6 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD7 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD8 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD9 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD10 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD11 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD12 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD13 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD14 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD15 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD16 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD17 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD18 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD19 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD20 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD21 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "CD22 loads at &1B91, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 100,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/grandmasterquizserieshistoryquiz",
+      "title": "Grandmaster Quiz Series - History Quiz",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft",
+        "Ivan Berg Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Grandmaster Quiz Series - History Quiz (1983)(Acornsoft - Ivan Berg Software)/Grandmaster Quiz Series - History Quiz (1983)(Acornsoft - Ivan Berg Software).uef",
+        "hash": "2a0b5eb12eba1d52",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "PROGRAM",
+          "load": "1900",
+          "exec": "1900",
+          "length": 3500
+        },
+        {
+          "name": "GMQ",
+          "load": "FFFF1900",
+          "exec": "FFFF8023",
+          "length": 6021
+        },
+        {
+          "name": "H1",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 1988
+        },
+        {
+          "name": "H2",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 1793
+        },
+        {
+          "name": "H3",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2540
+        },
+        {
+          "name": "H4",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3120
+        },
+        {
+          "name": "H5",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2422
+        },
+        {
+          "name": "H6",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2947
+        },
+        {
+          "name": "H7",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2030
+        },
+        {
+          "name": "H8",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3008
+        },
+        {
+          "name": "H9",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 1625
+        },
+        {
+          "name": "H10",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3052
+        },
+        {
+          "name": "H11",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2673
+        },
+        {
+          "name": "H12",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2332
+        },
+        {
+          "name": "H13",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3765
+        },
+        {
+          "name": "H14",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3045
+        },
+        {
+          "name": "H15",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2846
+        },
+        {
+          "name": "H16",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 5254
+        },
+        {
+          "name": "H17",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3227
+        },
+        {
+          "name": "H18",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3686
+        },
+        {
+          "name": "H19",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2954
+        },
+        {
+          "name": "H20",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3596
+        },
+        {
+          "name": "H21",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3252
+        },
+        {
+          "name": "H22",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2909
+        },
+        {
+          "name": "H23",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2746
+        },
+        {
+          "name": "H24",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2997
+        },
+        {
+          "name": "H25",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3328
+        },
+        {
+          "name": "H26",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3143
+        },
+        {
+          "name": "H27",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2668
+        },
+        {
+          "name": "H28",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2064
+        },
+        {
+          "name": "H29",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 2714
+        },
+        {
+          "name": "H30",
+          "load": "1B91",
+          "exec": "1B91",
+          "length": 3256
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "PROGRAM"
+      },
+      "problems": [
+        "32 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
+        "H1 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H2 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H3 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H4 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H5 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H6 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H7 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H8 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H9 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H10 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H11 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H12 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H13 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H14 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H15 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H16 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H17 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H18 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H19 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H20 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H21 loads at &1B91, below where DFS leaves memory free (&1D00)",
+        "H22 loads at &1B91, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 100,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/hopper",
+      "title": "Hopper",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Hopper (1983)(Acornsoft)/Hopper (1983)(Acornsoft).uef",
+        "hash": "28b6194dde3aa4bb",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "HOPPER",
+          "load": "2000",
+          "exec": "2000",
+          "length": 2031
+        },
+        {
+          "name": "\r",
+          "load": "3000",
+          "exec": "5257",
+          "length": 8816
+        },
+        {
+          "name": "V1.>",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "HOPPER"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"HOPPER\"\nBad command at line 80\n>"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/imogen",
+      "title": "Imogen",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Micropower",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Imogen (1988)(Acornsoft - Micropower - Superior Software)/Imogen (1988)(Acornsoft - Micropower - Superior Software).uef",
+        "hash": "1bd3f745cc33dacb",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "IMOGEN",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "IMOGEN1",
+          "load": "1900",
+          "exec": "8023",
+          "length": 142
+        },
+        {
+          "name": "SCREEN",
+          "load": "558000",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "IMOG1",
+          "load": "1234",
+          "exec": "1234",
+          "length": 2286
+        },
+        {
+          "name": "G",
+          "load": "1234",
+          "exec": "36F2",
+          "length": 10253
+        },
+        {
+          "name": "SPRDATA",
+          "load": "1234",
+          "exec": "0",
+          "length": 4652
+        },
+        {
+          "name": "DATAA",
+          "load": "0",
+          "exec": "0",
+          "length": 4002
+        },
+        {
+          "name": "DATAB",
+          "load": "0",
+          "exec": "0",
+          "length": 4020
+        },
+        {
+          "name": "DATAC",
+          "load": "0",
+          "exec": "0",
+          "length": 4005
+        },
+        {
+          "name": "DATAD",
+          "load": "0",
+          "exec": "0",
+          "length": 4094
+        },
+        {
+          "name": "DATAE",
+          "load": "0",
+          "exec": "0",
+          "length": 4060
+        },
+        {
+          "name": "DATAF",
+          "load": "0",
+          "exec": "0",
+          "length": 4063
+        },
+        {
+          "name": "DATAG",
+          "load": "0",
+          "exec": "0",
+          "length": 4091
+        },
+        {
+          "name": "DATAH",
+          "load": "0",
+          "exec": "0",
+          "length": 4071
+        },
+        {
+          "name": "DATAI",
+          "load": "0",
+          "exec": "0",
+          "length": 4089
+        },
+        {
+          "name": "DATAJ",
+          "load": "0",
+          "exec": "0",
+          "length": 3912
+        },
+        {
+          "name": "DATAK",
+          "load": "0",
+          "exec": "0",
+          "length": 3923
+        },
+        {
+          "name": "DATAL",
+          "load": "0",
+          "exec": "0",
+          "length": 4079
+        },
+        {
+          "name": "DATAM",
+          "load": "0",
+          "exec": "0",
+          "length": 4054
+        },
+        {
+          "name": "DATAN",
+          "load": "0",
+          "exec": "0",
+          "length": 4083
+        },
+        {
+          "name": "DATAO",
+          "load": "0",
+          "exec": "0",
+          "length": 3969
+        },
+        {
+          "name": "DATAP",
+          "load": "0",
+          "exec": "0",
+          "length": 3899
+        },
+        {
+          "name": "DATAQ",
+          "load": "0",
+          "exec": "0",
+          "length": 3001
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "IMOGEN"
+      },
+      "problems": [
+        "IMOG1 loads at &1234, below where DFS leaves memory free (&1D00)",
+        "G loads at &1234, below where DFS leaves memory free (&1D00)",
+        "SPRDATA loads at &1234, below where DFS leaves memory free (&1D00)",
+        "DATAA loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAB loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAC loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAD loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAE loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAF loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAG loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAH loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAI loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAJ loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAK loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAL loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAM loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAN loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAO loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAP loads at &0000, below where DFS leaves memory free (&1D00)",
+        "DATAQ loads at &0000, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/joust",
+      "title": "Joust",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Joust (198x)(Acornsoft - Superior Software)/Joust (198x)(Acornsoft - Superior Software).uef",
+        "hash": "4c34a8c0d0da7943",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "JOUST",
+          "load": "1900",
+          "exec": "1929",
+          "length": 251
+        },
+        {
+          "name": "O.S1",
+          "load": "5480",
+          "exec": "5480",
+          "length": 1536
+        },
+        {
+          "name": "O.S2",
+          "load": "7300",
+          "exec": "7300",
+          "length": 3328
+        },
+        {
+          "name": "O.CHARS&1",
+          "load": "100",
+          "exec": "100",
+          "length": 165
+        },
+        {
+          "name": "O.CHARS&4",
+          "load": "400",
+          "exec": "400",
+          "length": 1024
+        },
+        {
+          "name": "O.CODE",
+          "load": "1900",
+          "exec": "4391",
+          "length": 10941
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "JOUST"
+      },
+      "problems": [
+        "tape name \"O.S1\" had to become OS1 on the disc",
+        "tape name \"O.S2\" had to become OS2 on the disc",
+        "tape name \"O.CHARS&1\" had to become OCHARS& on the disc",
+        "OCHARS& loads at &0100, below where DFS leaves memory free (&1D00)",
+        "tape name \"O.CHARS&4\" had to become OCHARS1 on the disc",
+        "OCHARS1 loads at &0400, below where DFS leaves memory free (&1D00)",
+        "tape name \"O.CODE\" had to become OCODE on the disc",
+        "OCODE loads at &1900, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"JOUST\"\nNot found at line 1\n>"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/jugglepuzzle",
+      "title": "Juggle Puzzle",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Juggle Puzzle (198x)(Acornsoft)/Juggle Puzzle (198x)(Acornsoft).uef",
+        "hash": "16578602536dcb4b",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "JUG",
+          "load": "1900",
+          "exec": "1900",
+          "length": 84
+        },
+        {
+          "name": "JUG",
+          "load": "1900",
+          "exec": "1900",
+          "length": 1548
+        },
+        {
+          "name": "JUG",
+          "load": "900",
+          "exec": "900",
+          "length": 486
+        },
+        {
+          "name": "JUG",
+          "load": "AE6",
+          "exec": "AE6",
+          "length": 282
+        },
+        {
+          "name": "JUG",
+          "load": "C00",
+          "exec": "C00",
+          "length": 256
+        },
+        {
+          "name": "JUG",
+          "load": "25A8",
+          "exec": "25A8",
+          "length": 2648
+        },
+        {
+          "name": "JUG",
+          "load": "1900",
+          "exec": "1900",
+          "length": 5469
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "JUG"
+      },
+      "problems": [
+        "tape name \"JUG\" had to become JUG1 on the disc",
+        "tape name \"JUG\" had to become JUG2 on the disc",
+        "JUG2 loads at &0900, below where DFS leaves memory free (&1D00)",
+        "tape name \"JUG\" had to become JUG3 on the disc",
+        "JUG3 loads at &0AE6, below where DFS leaves memory free (&1D00)",
+        "tape name \"JUG\" had to become JUG4 on the disc",
+        "JUG4 loads at &0C00, below where DFS leaves memory free (&1D00)",
+        "tape name \"JUG\" had to become JUG5 on the disc",
+        "tape name \"JUG\" had to become JUG6 on the disc"
+      ],
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "BASIC\n>*DIR A\n>CHAIN \"JUG\"\nBad name at line 80\nBad program\n>_"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/killergorilla",
+      "title": "Killer Gorilla",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Killer Gorilla (198x)(Acornsoft - Superior Software)/Killer Gorilla (198x)(Acornsoft - Superior Software).uef",
+        "hash": "a1d1bb4391445ae2",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "GORILLA",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1134
+        },
+        {
+          "name": "KILLER1",
+          "load": "E00",
+          "exec": "802B",
+          "length": 120
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "KILLER",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2144
+        },
+        {
+          "name": "GORILLA",
+          "load": "1900",
+          "exec": "1D00",
+          "length": 1073
+        },
+        {
+          "name": "GORILLA2",
+          "load": "D00",
+          "exec": "3000",
+          "length": 8970
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "GORILLA"
+      },
+      "problems": [
+        "tape name \"GORILLA\" had to become GORILL1 on the disc",
+        "GORILL1 loads at &1900, below where DFS leaves memory free (&1D00)",
+        "tape name \"GORILLA2\" had to become GORILL2 on the disc",
+        "GORILL2 loads at &0D00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/killergorilla2",
+      "title": "Killer Gorilla 2",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Killer Gorilla 2 (1988)(Acornsoft - Superior Software)/Killer Gorilla 2 (1988)(Acornsoft - Superior Software).uef",
+        "hash": "774ffdb6e72efc31",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "GORILLA2",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1134
+        },
+        {
+          "name": "KILLER",
+          "load": "E00",
+          "exec": "8023",
+          "length": 134
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "KILLER2",
+          "load": "1900",
+          "exec": "1900",
+          "length": 288
+        },
+        {
+          "name": "KG2B",
+          "load": "400",
+          "exec": "3000",
+          "length": 11293
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "GORILLA"
+      },
+      "problems": [
+        "tape name \"GORILLA2\" had to become GORILLA on the disc",
+        "KILLER2 loads at &1900, below where DFS leaves memory free (&1D00)",
+        "KG2B loads at &0400, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/magicmushrooms",
+      "title": "Magic Mushrooms",
+      "year": "1985",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Magic Mushrooms (1985)(Acornsoft)/Magic Mushrooms (1985)(Acornsoft).uef",
+        "hash": "5a844b305371600f",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "MUSHROOMS",
+          "load": "FFFF1900",
+          "exec": "FFFF1900",
+          "length": 2031
+        },
+        {
+          "name": "\r",
+          "load": "FFFF2000",
+          "exec": "FFFF4836",
+          "length": 10367
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "MUSHROO"
+      },
+      "problems": [
+        "tape name \"MUSHROOMS\" had to become MUSHROO on the disc",
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/masterbreak",
+      "title": "Master Break",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Master Break (198x)(Acornsoft - Superior Software)/Master Break (198x)(Acornsoft - Superior Software).uef",
+        "hash": "3c5e1f85d93caea0",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "MASTER",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "SNOOKER",
+          "load": "1900",
+          "exec": "1900",
+          "length": 402
+        },
+        {
+          "name": "GAME",
+          "load": "1100",
+          "exec": "3B00",
+          "length": 11008
+        },
+        {
+          "name": "QUIZ",
+          "load": "3000",
+          "exec": "3000",
+          "length": 9728
+        },
+        {
+          "name": "FRAMEA",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEB",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEC",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMED",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEE",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEF",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEG",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEH",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEI",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEJ",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEK",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEL",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEM",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEN",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEO",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEP",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEQ",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMER",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMES",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMET",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEU",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEV",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEW",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEX",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEY",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "FRAMEZ",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        },
+        {
+          "name": "PATCH1",
+          "load": "2480",
+          "exec": "0",
+          "length": 2944
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "MASTER"
+      },
+      "problems": [
+        "56 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
+        "GAME loads at &1100, below where DFS leaves memory free (&1D00)",
+        "tape name \"PATCH1\" had to become PATCH11 on the disc",
+        "tape name \"PATCH1\" had to become PATCH12 on the disc",
+        "tape name \"PATCH1\" had to become PATCH13 on the disc",
+        "tape name \"PATCH1\" had to become PATCH14 on the disc",
+        "tape name \"PATCH1\" had to become PATCH15 on the disc",
+        "tape name \"PATCH1\" had to become PATCH16 on the disc",
+        "tape name \"PATCH1\" had to become PATCH17 on the disc",
+        "tape name \"PATCH1\" had to become PATCH18 on the disc",
+        "tape name \"PATCH1\" had to become PATCH19 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 91,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/maze",
+      "title": "Maze",
+      "year": "1984",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Maze (1984)(Acornsoft)/Maze (1984)(Acornsoft).uef",
+        "hash": "cff2fd6f6537e7bf",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "MAZE",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2047
+        },
+        {
+          "name": "MAZE2",
+          "load": "E00",
+          "exec": "3A5D",
+          "length": 11482
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "MAZE"
+      },
+      "problems": [
+        "MAZE2 loads at &0E00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 99,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/monsters",
+      "title": "Monsters",
+      "year": "1983",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Monsters (1983)(Acornsoft)/Monsters (1983)(Acornsoft).uef",
+        "hash": "4177b1d70f5c3b03",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "MONSTERS",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2656
+        },
+        {
+          "name": "MONSTR2",
+          "load": "E00",
+          "exec": "E00",
+          "length": 10240
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "MONSTER"
+      },
+      "problems": [
+        "tape name \"MONSTERS\" had to become MONSTER on the disc",
+        "MONSTR2 loads at &0E00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 100,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/numbergulper",
+      "title": "Number Gulper",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "ASK"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Number Gulper (198x)(Acornsoft - ASK)[b]/Number Gulper (198x)(Acornsoft - ASK)[b].uef",
+        "hash": "416c5fdb6a78ecba",
+        "flags": [
+          "b"
+        ]
+      },
+      "tape_files": [
+        {
+          "name": "Gulper",
+          "load": "2000",
+          "exec": "2000",
+          "length": 1480
+        },
+        {
+          "name": "Prog",
+          "load": "F00",
+          "exec": "F00",
+          "length": 624
+        },
+        {
+          "name": "Program",
+          "load": "3000",
+          "exec": "3000",
+          "length": 10496
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "GULPER"
+      },
+      "problems": [
+        "PROG loads at &0F00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"GULPER\"\nWELCOME TOLoads in 2.35 mins.\nBad name at line 40\nBad program\n>"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/pandemonium",
+      "title": "Pandemonium",
+      "year": "1985",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Pandemonium (1985)(Acornsoft - Superior Software)/Pandemonium (1985)(Acornsoft - Superior Software).uef",
+        "hash": "8152dd0e3b4fb77f",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "PAND",
+          "load": "1900",
+          "exec": "1900",
+          "length": 1134
+        },
+        {
+          "name": "PAND1",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1792
+        },
+        {
+          "name": "R.MONIUM",
+          "load": "1800",
+          "exec": "1800",
+          "length": 1279
+        },
+        {
+          "name": "PSCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8960
+        },
+        {
+          "name": "PADATA!",
+          "load": "30F9",
+          "exec": "30F9",
+          "length": 9991
+        },
+        {
+          "name": "PACODE!",
+          "load": "5800",
+          "exec": "5800",
+          "length": 4608
+        },
+        {
+          "name": "PACODE2",
+          "load": "74C0",
+          "exec": "74C0",
+          "length": 2880
+        },
+        {
+          "name": "PANDEM",
+          "load": "1900",
+          "exec": "1900",
+          "length": 4607
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "PAND"
+      },
+      "problems": [
+        "tape name \"R.MONIUM\" had to become RMONIUM on the disc",
+        "RMONIUM loads at &1800, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 4,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/pauldanielsmagicshow",
+      "title": "Paul Daniel's Magic Show",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Paul Daniel's Magic Show (198x)(Acornsoft)/Paul Daniel's Magic Show (198x)(Acornsoft).uef",
+        "hash": "772f699a294687b0",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "MAGIC",
+          "load": "4233",
+          "exec": "4233",
+          "length": 1161
+        },
+        {
+          "name": "BIRTH",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 2886
+        },
+        {
+          "name": "BOOK",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 3966
+        },
+        {
+          "name": "CARD1",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 2245
+        },
+        {
+          "name": "CARD2",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 2391
+        },
+        {
+          "name": "CLUE",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 6645
+        },
+        {
+          "name": "CLUE1",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 6645
+        },
+        {
+          "name": "LETTER",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 1769
+        },
+        {
+          "name": "LIAR",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 5390
+        },
+        {
+          "name": "MONEY",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 2020
+        },
+        {
+          "name": "NAME",
+          "load": "FFFF1900",
+          "exec": "FFFF801F",
+          "length": 3289
+        },
+        {
+          "name": "WORD",
+          "load": "1100",
+          "exec": "1100",
+          "length": 9553
+        },
+        {
+          "name": "ARRANGE",
+          "load": "4235",
+          "exec": "4235",
+          "length": 1147
+        },
+        {
+          "name": "ARRANG1",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 1700
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "MAGIC"
+      },
+      "problems": [],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad program          ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/peekocomputer",
+      "title": "Peeko-Computer",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Peeko-Computer (198x)(Acornsoft)/Peeko-Computer (198x)(Acornsoft).uef",
+        "hash": "1561603572384919",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "PEEKO",
+          "load": "4233",
+          "exec": "4233",
+          "length": 1192
+        },
+        {
+          "name": "peeko",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 5958
+        },
+        {
+          "name": "COUNT",
+          "load": "0",
+          "exec": "0",
+          "length": 90
+        },
+        {
+          "name": "FACTOR",
+          "load": "0",
+          "exec": "0",
+          "length": 90
+        },
+        {
+          "name": "COPY",
+          "load": "0",
+          "exec": "0",
+          "length": 90
+        },
+        {
+          "name": "ADD",
+          "load": "0",
+          "exec": "0",
+          "length": 90
+        },
+        {
+          "name": "PRIMES",
+          "load": "0",
+          "exec": "0",
+          "length": 90
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "PEEKO"
+      },
+      "problems": [
+        "tape name \"peeko\" had to become PEEKO1 on the disc",
+        "COUNT loads at &0000, below where DFS leaves memory free (&1D00)",
+        "FACTOR loads at &0000, below where DFS leaves memory free (&1D00)",
+        "COPY loads at &0000, below where DFS leaves memory free (&1D00)",
+        "ADD loads at &0000, below where DFS leaves memory free (&1D00)",
+        "PRIMES loads at &0000, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/perplexity",
+      "title": "Perplexity",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Perplexity (1989)(Acornsoft - Superior Software)/Perplexity (1989)(Acornsoft - Superior Software).uef",
+        "hash": "0855fcffe96742e5",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "PERPLEXITY",
+          "load": "E00",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "START",
+          "load": "E00",
+          "exec": "E00",
+          "length": 587
+        },
+        {
+          "name": "LOADSCR",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8960
+        },
+        {
+          "name": "LOADER",
+          "load": "400",
+          "exec": "400",
+          "length": 1024
+        },
+        {
+          "name": "PERP1",
+          "load": "9C0",
+          "exec": "9C0",
+          "length": 64
+        },
+        {
+          "name": "PERP2",
+          "load": "B00",
+          "exec": "B00",
+          "length": 512
+        },
+        {
+          "name": "PERP3",
+          "load": "E00",
+          "exec": "E00",
+          "length": 20544
+        },
+        {
+          "name": "PERP4",
+          "load": "6200",
+          "exec": "6200",
+          "length": 2131
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "PERPLEX"
+      },
+      "problems": [
+        "tape name \"PERPLEXITY\" had to become PERPLEX on the disc",
+        "LOADER loads at &0400, below where DFS leaves memory free (&1D00)",
+        "PERP1 loads at &09C0, below where DFS leaves memory free (&1D00)",
+        "PERP2 loads at &0B00, below where DFS leaves memory free (&1D00)",
+        "PERP3 loads at &0E00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/philosophersquest",
+      "title": "Philosopher's Quest",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Philosopher's Quest (198x)(Acornsoft)/Philosopher's Quest (198x)(Acornsoft).uef",
+        "hash": "b937c197d0fc7c3f",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "QUEST",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2031
+        },
+        {
+          "name": "\r",
+          "load": "E00",
+          "exec": "6041",
+          "length": 21130
+        },
+        {
+          "name": "INIT",
+          "load": "32B0",
+          "exec": "32B0",
+          "length": 434
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "QUEST"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????Bad command at line 9? ??????\n  ?????   0                    ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 8,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/pipeline",
+      "title": "Pipeline",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Pipeline (1988)(Acornsoft - Superior Software)/Pipeline (1988)(Acornsoft - Superior Software).uef",
+        "hash": "1f64d9be67f7575e",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "LOADER",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1646
+        },
+        {
+          "name": "PIPELINE",
+          "load": "1900",
+          "exec": "8023",
+          "length": 10752
+        },
+        {
+          "name": "GAME",
+          "load": "11F4",
+          "exec": "11F4",
+          "length": 18067
+        },
+        {
+          "name": "IO",
+          "load": "2465",
+          "exec": "2465",
+          "length": 11867
+        },
+        {
+          "name": "GRAPHIC",
+          "load": "1A00",
+          "exec": "2B47",
+          "length": 7773
+        },
+        {
+          "name": "DEFAULT",
+          "load": "4000",
+          "exec": "0",
+          "length": 2560
+        },
+        {
+          "name": "LEVDES",
+          "load": "1900",
+          "exec": "802B",
+          "length": 58
+        },
+        {
+          "name": "LEVDES2",
+          "load": "1000",
+          "exec": "2E21",
+          "length": 12288
+        },
+        {
+          "name": "LEVEL1",
+          "load": "25A1",
+          "exec": "8380",
+          "length": 2655
+        },
+        {
+          "name": "MISSION",
+          "load": "1900",
+          "exec": "8023",
+          "length": 5116
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "LOADER"
+      },
+      "problems": [
+        "tape name \"PIPELINE\" had to become PIPELIN on the disc",
+        "GAME loads at &11F4, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 2,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/qwak",
+      "title": "Qwak",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Qwak (198x)(Acornsoft - Superior Software)/Qwak (198x)(Acornsoft - Superior Software).uef",
+        "hash": "d7e216d7cacaa4a9",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "QWAK",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1134
+        },
+        {
+          "name": "QWAK1",
+          "load": "1900",
+          "exec": "1900",
+          "length": 254
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "QWAK2",
+          "load": "7100",
+          "exec": "7100",
+          "length": 129
+        },
+        {
+          "name": "E.DAT",
+          "load": "2400",
+          "exec": "2400",
+          "length": 18432
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "QWAK"
+      },
+      "problems": [
+        "tape name \"E.DAT\" had to become EDAT on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 2,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/ravenskull",
+      "title": "Ravenskull",
+      "year": "1986",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Ravenskull (1986)(Acornsoft - Superior Software)/Ravenskull (1986)(Acornsoft - Superior Software).uef",
+        "hash": "7b19e81a09de61d5",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "RAVENSKULL",
+          "load": "1900",
+          "exec": "1900",
+          "length": 1792
+        },
+        {
+          "name": "PIC",
+          "load": "2600",
+          "exec": "2600",
+          "length": 2560
+        },
+        {
+          "name": "CONTROL",
+          "load": "1900",
+          "exec": "1900",
+          "length": 5376
+        },
+        {
+          "name": "SCREEN",
+          "load": "2700",
+          "exec": "2700",
+          "length": 10496
+        },
+        {
+          "name": "DATA",
+          "load": "480",
+          "exec": "480",
+          "length": 3200
+        },
+        {
+          "name": "DAT1",
+          "load": "3500",
+          "exec": "3500",
+          "length": 1792
+        },
+        {
+          "name": "DAT2",
+          "load": "3700",
+          "exec": "3700",
+          "length": 8448
+        },
+        {
+          "name": "MAIN",
+          "load": "1100",
+          "exec": "480",
+          "length": 9440
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "RAVENSK"
+      },
+      "problems": [
+        "tape name \"RAVENSKULL\" had to become RAVENSK on the disc",
+        "DATA loads at &0480, below where DFS leaves memory free (&1D00)",
+        "MAIN loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/reptoninfinity",
+      "title": "Repton Infinity",
+      "year": "1988",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Repton Infinity (1988)(Acornsoft - Superior Software)/Repton Infinity (1988)(Acornsoft - Superior Software).uef",
+        "hash": "515c9a67fdf521fa",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "Repton",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "Screen",
+          "load": "E00",
+          "exec": "E00",
+          "length": 9552
+        },
+        {
+          "name": "Menu",
+          "load": "5000",
+          "exec": "5000",
+          "length": 737
+        },
+        {
+          "name": "Game",
+          "load": "E00",
+          "exec": "E00",
+          "length": 2151
+        },
+        {
+          "name": "Game2",
+          "load": "E00",
+          "exec": "2E00",
+          "length": 18944
+        },
+        {
+          "name": "Infinity",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1024
+        },
+        {
+          "name": "Menu",
+          "load": "5000",
+          "exec": "5000",
+          "length": 737
+        },
+        {
+          "name": "LandScape",
+          "load": "E00",
+          "exec": "E00",
+          "length": 4689
+        },
+        {
+          "name": "Menu",
+          "load": "5000",
+          "exec": "5000",
+          "length": 737
+        },
+        {
+          "name": "BluePrint",
+          "load": "E00",
+          "exec": "E00",
+          "length": 7644
+        },
+        {
+          "name": "Menu",
+          "load": "5000",
+          "exec": "5000",
+          "length": 737
+        },
+        {
+          "name": "FilmStrip",
+          "load": "E00",
+          "exec": "E00",
+          "length": 5655
+        },
+        {
+          "name": "Menu",
+          "load": "5000",
+          "exec": "5000",
+          "length": 737
+        },
+        {
+          "name": "FileLinker",
+          "load": "E00",
+          "exec": "E00",
+          "length": 2447
+        },
+        {
+          "name": "Menu",
+          "load": "5000",
+          "exec": "5000",
+          "length": 737
+        },
+        {
+          "name": "Game",
+          "load": "E00",
+          "exec": "E00",
+          "length": 2163
+        },
+        {
+          "name": "Game2",
+          "load": "1100",
+          "exec": "4C00",
+          "length": 19200
+        },
+        {
+          "name": "eG.Rep3A",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eG.Rep3B",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eG.Rep4A",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eG.Rep4B",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eG.RobboA",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eG.RobboB",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eG.TrakA",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eG.TrakB",
+          "load": "0",
+          "exec": "0",
+          "length": 9520
+        },
+        {
+          "name": "eE.Rep3",
+          "load": "5800",
+          "exec": "5800",
+          "length": 768
+        },
+        {
+          "name": "eT.Rep3",
+          "load": "2000",
+          "exec": "2000",
+          "length": 2127
+        },
+        {
+          "name": "eM.Rep3A",
+          "load": "0",
+          "exec": "0",
+          "length": 2064
+        },
+        {
+          "name": "eO.Rep3",
+          "load": "0",
+          "exec": "FFFF",
+          "length": 834
+        },
+        {
+          "name": "eS.Rep3",
+          "load": "0",
+          "exec": "0",
+          "length": 6420
+        },
+        {
+          "name": "eE.Rep4",
+          "load": "0",
+          "exec": "0",
+          "length": 768
+        },
+        {
+          "name": "eT.Rep4",
+          "load": "0",
+          "exec": "0",
+          "length": 2535
+        },
+        {
+          "name": "eO.Rep4",
+          "load": "0",
+          "exec": "0",
+          "length": 929
+        },
+        {
+          "name": "eS.Rep4",
+          "load": "0",
+          "exec": "0",
+          "length": 6420
+        },
+        {
+          "name": "eE.Robbo",
+          "load": "0",
+          "exec": "0",
+          "length": 768
+        },
+        {
+          "name": "eT.Robbo",
+          "load": "0",
+          "exec": "0",
+          "length": 1707
+        },
+        {
+          "name": "eO.Robbo",
+          "load": "0",
+          "exec": "0",
+          "length": 735
+        },
+        {
+          "name": "eS.Robbo",
+          "load": "0",
+          "exec": "0",
+          "length": 6420
+        },
+        {
+          "name": "eE.Trak",
+          "load": "0",
+          "exec": "0",
+          "length": 768
+        },
+        {
+          "name": "eT.Trak",
+          "load": "0",
+          "exec": "0",
+          "length": 2045
+        },
+        {
+          "name": "eO.Trak",
+          "load": "0",
+          "exec": "0",
+          "length": 956
+        },
+        {
+          "name": "eS.Trak",
+          "load": "0",
+          "exec": "0",
+          "length": 6420
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "REPTON"
+      },
+      "problems": [
+        "42 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
+        "GAME loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "GAME2 loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Infinity\" had to become INFINIT on the disc",
+        "tape name \"Menu\" had to become MENU1 on the disc",
+        "tape name \"LandScape\" had to become LANDSCA on the disc",
+        "LANDSCA loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Menu\" had to become MENU2 on the disc",
+        "tape name \"BluePrint\" had to become BLUEPRI on the disc",
+        "BLUEPRI loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Menu\" had to become MENU3 on the disc",
+        "tape name \"FilmStrip\" had to become FILMSTR on the disc",
+        "FILMSTR loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Menu\" had to become MENU4 on the disc",
+        "tape name \"FileLinker\" had to become FILELIN on the disc",
+        "FILELIN loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Menu\" had to become MENU5 on the disc",
+        "tape name \"Game\" had to become GAME1 on the disc",
+        "GAME1 loads at &0E00, below where DFS leaves memory free (&1D00)",
+        "tape name \"Game2\" had to become GAME21 on the disc",
+        "GAME21 loads at &1100, below where DFS leaves memory free (&1D00)",
+        "tape name \"eG.Rep3A\" had to become EGREP3A on the disc",
+        "EGREP3A loads at &0000, below where DFS leaves memory free (&1D00)",
+        "tape name \"eG.Rep3B\" had to become EGREP3B on the disc",
+        "EGREP3B loads at &0000, below where DFS leaves memory free (&1D00)",
+        "tape name \"eG.Rep4A\" had to become EGREP4A on the disc",
+        "EGREP4A loads at &0000, below where DFS leaves memory free (&1D00)",
+        "tape name \"eG.Rep4B\" had to become EGREP4B on the disc",
+        "EGREP4B loads at &0000, below where DFS leaves memory free (&1D00)",
+        "tape name \"eG.RobboA\" had to become EGROBBO on the disc",
+        "EGROBBO loads at &0000, below where DFS leaves memory free (&1D00)",
+        "tape name \"eG.RobboB\" had to become EGROBB1 on the disc",
+        "EGROBB1 loads at &0000, below where DFS leaves memory free (&1D00)",
+        "tape name \"eG.TrakA\" had to become EGTRAKA on the disc",
+        "EGTRAKA loads at &0000, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/ricochet",
+      "title": "Ricochet",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Ricochet (198x)(Acornsoft - Superior Software)/Ricochet (198x)(Acornsoft - Superior Software).uef",
+        "hash": "5d16115b75c97f1d",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "RICOCHET",
+          "load": "E00",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "MENU",
+          "load": "E00",
+          "exec": "E00",
+          "length": 160
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "RICOCHE",
+          "load": "E00",
+          "exec": "E00",
+          "length": 3053
+        },
+        {
+          "name": "RICO/1",
+          "load": "900",
+          "exec": "900",
+          "length": 767
+        },
+        {
+          "name": "RICO/2",
+          "load": "3000",
+          "exec": "3000",
+          "length": 1603
+        },
+        {
+          "name": "RIC/SCR",
+          "load": "5800",
+          "exec": "5800",
+          "length": 10240
+        },
+        {
+          "name": "RICCD/TAPE",
+          "load": "E53",
+          "exec": "1953",
+          "length": 21741
+        },
+        {
+          "name": "RICO/1",
+          "load": "900",
+          "exec": "900",
+          "length": 767
+        },
+        {
+          "name": "RICO/5",
+          "load": "BBA",
+          "exec": "BBA",
+          "length": 251
+        },
+        {
+          "name": "RIC/SNE",
+          "load": "0",
+          "exec": "0",
+          "length": 104
+        },
+        {
+          "name": "RICDIM1",
+          "load": "2000",
+          "exec": "2000",
+          "length": 9617
+        },
+        {
+          "name": "RICDIM2",
+          "load": "2000",
+          "exec": "2000",
+          "length": 9617
+        },
+        {
+          "name": "RICDIM3",
+          "load": "2000",
+          "exec": "2000",
+          "length": 9617
+        },
+        {
+          "name": "RICDIM4",
+          "load": "2000",
+          "exec": "2000",
+          "length": 9617
+        },
+        {
+          "name": "RICDIM5",
+          "load": "2000",
+          "exec": "2000",
+          "length": 9617
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "RICOCHE"
+      },
+      "problems": [
+        "tape name \"RICOCHET\" had to become RICOCHE on the disc",
+        "tape name \"RICOCHE\" had to become RICOCH1 on the disc",
+        "RICO/1 loads at &0900, below where DFS leaves memory free (&1D00)",
+        "tape name \"RICCD/TAPE\" had to become RICCD/T on the disc",
+        "RICCD/T loads at &0E53, below where DFS leaves memory free (&1D00)",
+        "tape name \"RICO/1\" had to become RICO/11 on the disc",
+        "RICO/11 loads at &0900, below where DFS leaves memory free (&1D00)",
+        "RICO/5 loads at &0BBA, below where DFS leaves memory free (&1D00)",
+        "RIC/SNE loads at &0000, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 2,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/simcity",
+      "title": "Sim City",
+      "year": "1990",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Sim City (1990)(Acornsoft - Superior Software)/Sim City (1990)(Acornsoft - Superior Software).uef",
+        "hash": "f4b43f0f9ed0eb3e",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "SIMCITY",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "SIM_CITY",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2056
+        },
+        {
+          "name": "SIMSCR1",
+          "load": "5800",
+          "exec": "5800",
+          "length": 10240
+        },
+        {
+          "name": "SIM1",
+          "load": "990",
+          "exec": "990",
+          "length": 880
+        },
+        {
+          "name": "SIMCIT2",
+          "load": "1900",
+          "exec": "1900",
+          "length": 908
+        },
+        {
+          "name": "SIM2",
+          "load": "1100",
+          "exec": "2974",
+          "length": 11008
+        },
+        {
+          "name": "SIM3",
+          "load": "4000",
+          "exec": "4000",
+          "length": 9984
+        },
+        {
+          "name": "SIM4",
+          "load": "79C0",
+          "exec": "79C0",
+          "length": 1600
+        },
+        {
+          "name": "SANFRAN",
+          "load": "5000",
+          "exec": "5000",
+          "length": 5888
+        },
+        {
+          "name": "NEWCAST",
+          "load": "5000",
+          "exec": "5000",
+          "length": 5888
+        },
+        {
+          "name": "CHERN",
+          "load": "5000",
+          "exec": "5000",
+          "length": 5888
+        },
+        {
+          "name": "HONG",
+          "load": "5000",
+          "exec": "5000",
+          "length": 5888
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "SIMCITY"
+      },
+      "problems": [
+        "tape name \"SIM_CITY\" had to become SIM_CIT on the disc",
+        "SIM1 loads at &0990, below where DFS leaves memory free (&1D00)",
+        "SIM2 loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/snooker",
+      "title": "Snooker",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Snooker (198x)(Acornsoft)/Snooker (198x)(Acornsoft).uef",
+        "hash": "676dc3dfe17a979a",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "SNOOKER",
+          "load": "4233",
+          "exec": "4233",
+          "length": 1175
+        },
+        {
+          "name": "SNOOKER2",
+          "load": "E00",
+          "exec": "802B",
+          "length": 1542
+        },
+        {
+          "name": "SNOOKER3",
+          "load": "E00",
+          "exec": "2F8A",
+          "length": 8786
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "SNOOKER"
+      },
+      "problems": [
+        "tape name \"SNOOKER2\" had to become SNOOKE1 on the disc",
+        "tape name \"SNOOKER3\" had to become SNOOKE2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ???????                     ? ??????\n  ?????   Bad name at line 90  ????? ?\n ?????????>                    ???   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/sphinxadventure",
+      "title": "Sphinx Adventure",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Sphinx Adventure (198x)(Acornsoft)/Sphinx Adventure (198x)(Acornsoft).uef",
+        "hash": "bc7b9ea51ce6577a",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "SPHINX",
+          "load": "3000",
+          "exec": "3000",
+          "length": 2799
+        },
+        {
+          "name": "\r",
+          "load": "E00",
+          "exec": "57F3",
+          "length": 19004
+        },
+        {
+          "name": "V1.2",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "SPHINX"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "    ?????? ??? ?????? ?????? ??? ??????\n   ??????Bad command at line 1?? ??????\n  ?????  10                   ?????? ?\n ????????>                    ????   ?\n ?? ???????????? ???? ????????????   ?\n                             ??"
+      },
+      "disc_similarity": 3,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/starshipcommand",
+      "title": "Starship Command",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Starship Command (198x)(Acornsoft)/Starship Command (198x)(Acornsoft).uef",
+        "hash": "6d77777b5569b719",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "COMMAND",
+          "load": "4000",
+          "exec": "4000",
+          "length": 2239
+        },
+        {
+          "name": "\r",
+          "load": "E00",
+          "exec": "47B1",
+          "length": 17408
+        },
+        {
+          "name": "V1.2",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "COMMAND"
+      },
+      "problems": [
+        "tape name \"\\r\" had to become PART2 on the disc",
+        "PART2 loads at &0E00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"COMMAND\"\nBad name at line 100\n>"
+      },
+      "disc_similarity": 6,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/superiorsoccer",
+      "title": "Superior Soccer",
+      "year": "1989",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Superior Soccer (1989)(Acornsoft - Superior Software)/Superior Soccer (1989)(Acornsoft - Superior Software).uef",
+        "hash": "967fced5c04b4ecd",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "SOCCER",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "MENU",
+          "load": "1900",
+          "exec": "1900",
+          "length": 160
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "2SOCCER",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2559
+        },
+        {
+          "name": "SOCSCRN",
+          "load": "5800",
+          "exec": "2800",
+          "length": 5120
+        },
+        {
+          "name": "SOCCER0",
+          "load": "6200",
+          "exec": "6200",
+          "length": 1280
+        },
+        {
+          "name": "SOCCER1",
+          "load": "7B00",
+          "exec": "7B00",
+          "length": 1280
+        },
+        {
+          "name": "SOCCER2",
+          "load": "1100",
+          "exec": "1100",
+          "length": 2048
+        },
+        {
+          "name": "SOCCER3",
+          "load": "3AC0",
+          "exec": "3AC0",
+          "length": 4928
+        },
+        {
+          "name": "SOCCER4",
+          "load": "1173",
+          "exec": "237D",
+          "length": 10573
+        },
+        {
+          "name": "SOCCER5",
+          "load": "400",
+          "exec": "400",
+          "length": 1024
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "SOCCER"
+      },
+      "problems": [
+        "SOCCER2 loads at &1100, below where DFS leaves memory free (&1D00)",
+        "SOCCER4 loads at &1173, below where DFS leaves memory free (&1D00)",
+        "SOCCER5 loads at &0400, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 2,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/thenetwork",
+      "title": "The Network",
+      "year": "1985",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Network, The (1985)(Acornsoft - Superior Software)/Network, The (1985)(Acornsoft - Superior Software).uef",
+        "hash": "02025f96b756ef66",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "NETWORK",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1134
+        },
+        {
+          "name": "NETLOAD",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1792
+        },
+        {
+          "name": "NETWOR0",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1791
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8960
+        },
+        {
+          "name": "A-CODE",
+          "load": "1100",
+          "exec": "1100",
+          "length": 2048
+        },
+        {
+          "name": "B-CODE",
+          "load": "7240",
+          "exec": "7240",
+          "length": 3520
+        },
+        {
+          "name": "C-CODE",
+          "load": "1100",
+          "exec": "1100",
+          "length": 2815
+        },
+        {
+          "name": "D-CODE",
+          "load": "2F5F",
+          "exec": "3192",
+          "length": 10401
+        },
+        {
+          "name": "NETWOR1",
+          "load": "1900",
+          "exec": "1900",
+          "length": 4351
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "NETWORK"
+      },
+      "problems": [
+        "A-CODE loads at &1100, below where DFS leaves memory free (&1D00)",
+        "C-CODE loads at &1100, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/treeofknowledge",
+      "title": "Tree of Knowledge",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Tree of Knowledge (198x)(Acornsoft)/Tree of Knowledge (198x)(Acornsoft).uef",
+        "hash": "a253f1d3171722e1",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "TREE",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2180
+        },
+        {
+          "name": "Tree",
+          "load": "1900",
+          "exec": "1900",
+          "length": 12245
+        },
+        {
+          "name": "M/C",
+          "load": "1900",
+          "exec": "1900",
+          "length": 1467
+        },
+        {
+          "name": "FRUIT",
+          "load": "1900",
+          "exec": "1900",
+          "length": 1403
+        },
+        {
+          "name": "CLASS",
+          "load": "1900",
+          "exec": "1900",
+          "length": 2369
+        },
+        {
+          "name": "V2.1",
+          "load": "0",
+          "exec": "0",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "TREE"
+      },
+      "problems": [
+        "tape name \"Tree\" had to become TREE1 on the disc",
+        "M/C loads at &1900, below where DFS leaves memory free (&1D00)",
+        "FRUIT loads at &1900, below where DFS leaves memory free (&1D00)",
+        "CLASS loads at &1900, below where DFS leaves memory free (&1D00)",
+        "tape name \"V2.1\" had to become V21 on the disc",
+        "V21 loads at &0000, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "CHAIN \"TREE\"\nBad name at line 100\nBad program\n>"
+      },
+      "disc_similarity": 3,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/videosrevenge",
+      "title": "Video's Revenge",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Video's Revenge (198x)(Acornsoft - Superior Software)/Video's Revenge (198x)(Acornsoft - Superior Software).uef",
+        "hash": "d54cd726ac02843e",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "VIDEO",
+          "load": "E00",
+          "exec": "E00",
+          "length": 1134
+        },
+        {
+          "name": "VIDEO2",
+          "load": "E00",
+          "exec": "E00",
+          "length": 618
+        },
+        {
+          "name": "VIDLSCR",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "VIDEO3",
+          "load": "9C0",
+          "exec": "9C0",
+          "length": 14848
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "VIDEO"
+      },
+      "problems": [
+        "VIDEO3 loads at &09C0, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/wordhunt",
+      "title": "Word Hunt",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "ESM"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Word Hunt (198x)(Acornsoft - ESM)/Word Hunt (198x)(Acornsoft - ESM).uef",
+        "hash": "09308ab5fae83299",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "INDEX",
+          "load": "4AAA",
+          "exec": "4AAA",
+          "length": 3575
+        },
+        {
+          "name": "HUNT1",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 6447
+        },
+        {
+          "name": "HUNT2",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 6505
+        },
+        {
+          "name": "HUNT3",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 6879
+        },
+        {
+          "name": "HUNT4",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 8012
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "INDEX"
+      },
+      "problems": [],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 100,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/wordsequencing",
+      "title": "Word Sequencing",
+      "year": "198x",
+      "publishers": [
+        "Acornsoft",
+        "ESM"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Word Sequencing (198x)(Acornsoft - ESM)/Word Sequencing (198x)(Acornsoft - ESM).uef",
+        "hash": "0903a9e9b45ac5b9",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "INDEX",
+          "load": "4AAA",
+          "exec": "4AAA",
+          "length": 3593
+        },
+        {
+          "name": "PROVERBS",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 8195
+        },
+        {
+          "name": "RHYMES",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 7354
+        },
+        {
+          "name": "SENTENCES",
+          "load": "FFFF1B00",
+          "exec": "FFFF8023",
+          "length": 7735
+        },
+        {
+          "name": "V1",
+          "load": "FFFFFFFF",
+          "exec": "FFFFFFFF",
+          "length": 0
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "INDEX"
+      },
+      "problems": [
+        "tape name \"PROVERBS\" had to become PROVERB on the disc",
+        "tape name \"SENTENCES\" had to become SENTENC on the disc"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 100,
+      "notes": "",
+      "include": null
+    },
+    {
+      "id": "acornsoft/zalaga",
+      "title": "Zalaga",
+      "year": "1987",
+      "publishers": [
+        "Aardvark",
+        "Acornsoft",
+        "Superior Software"
+      ],
+      "source": {
+        "archive": "games_uef.zip",
+        "entry": "Zalaga (1987)(Aardvark - Acornsoft - Superior Software)/Zalaga (1987)(Aardvark - Acornsoft - Superior Software).uef",
+        "hash": "6a7d9594c705806e",
+        "flags": []
+      },
+      "tape_files": [
+        {
+          "name": "ZALAGA",
+          "load": "1900",
+          "exec": "8023",
+          "length": 1134
+        },
+        {
+          "name": "ZALAGA2",
+          "load": "E00",
+          "exec": "E00",
+          "length": 170
+        },
+        {
+          "name": "SCREEN",
+          "load": "5800",
+          "exec": "5800",
+          "length": 8448
+        },
+        {
+          "name": "ElkZalaga3",
+          "load": "E00",
+          "exec": "F00",
+          "length": 18729
+        }
+      ],
+      "start": {
+        "kind": "chain",
+        "file": "ZALAGA"
+      },
+      "problems": [
+        "tape name \"ElkZalaga3\" had to become ELKZALA on the disc",
+        "ELKZALA loads at &0E00, below where DFS leaves memory free (&1D00)"
+      ],
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 1,
+      "notes": "",
+      "include": null
+    }
+  ]
+}

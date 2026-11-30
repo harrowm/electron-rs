@@ -58,6 +58,22 @@ pub struct TapeFile {
     pub complete: bool,
 }
 
+/// The block header after the name: load and execute addresses (4 bytes each),
+/// block number (2), data length (2), flags (1), 4 spare bytes, header CRC (2).
+const HEADER_SIZE: usize = 19;
+
+/// A file read off a tape, with its contents (see [`TapeImage::files`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TapeFileData {
+    pub name: String,
+    pub load_address: u32,
+    pub exec_address: u32,
+    pub data: Vec<u8>,
+    pub blocks: usize,
+    /// Was the last block (the one with the "last block" flag) there?
+    pub complete: bool,
+}
+
 impl TapeImage {
     /// Parse a UEF file (gzip-compressed or plain).
     pub fn from_uef(file: &[u8]) -> Result<Self, String> {
@@ -138,6 +154,23 @@ impl TapeImage {
     /// the flags (1), 4 spare bytes, a 2-byte header CRC, the data, and a
     /// 2-byte data CRC. Bit 7 of the flags marks the last block of a file.
     pub fn catalogue(&self) -> Vec<TapeFile> {
+        self.files()
+            .into_iter()
+            .map(|f| TapeFile {
+                name: f.name,
+                load_address: f.load_address,
+                exec_address: f.exec_address,
+                length: f.data.len(),
+                blocks: f.blocks,
+                complete: f.complete,
+            })
+            .collect()
+    }
+
+    /// The files on the tape with their contents (see [`catalogue`](Self::catalogue)
+    /// for the block layout). A file's blocks are joined; the block CRCs are
+    /// not checked.
+    pub fn files(&self) -> Vec<TapeFileData> {
         let bytes: Vec<u8> = self
             .chunks
             .iter()
@@ -146,7 +179,7 @@ impl TapeImage {
                 _ => None,
             })
             .collect();
-        let mut files: Vec<TapeFile> = Vec::new();
+        let mut files: Vec<TapeFileData> = Vec::new();
         let mut at = 0;
         while at < bytes.len() {
             if bytes[at] != 0x2A {
@@ -159,7 +192,7 @@ impl TapeImage {
             };
             let name = String::from_utf8_lossy(&bytes[at + 1..at + 1 + name_end]).to_string();
             let h = at + 1 + name_end + 1; // after the name's zero
-            let Some(header) = bytes.get(h..h + 17) else {
+            let Some(header) = bytes.get(h..h + HEADER_SIZE) else {
                 break;
             };
             let word = |from: usize, n: usize| {
@@ -167,18 +200,20 @@ impl TapeImage {
             };
             let (load, exec) = (word(0, 4), word(4, 4));
             let (block, length, flags) = (word(8, 2), word(10, 2) as usize, header[12]);
-            let end = h + 17 + length + if length > 0 { 2 } else { 0 };
+            let data_start = h + HEADER_SIZE;
+            let end = data_start + length + if length > 0 { 2 } else { 0 };
+            let data = bytes.get(data_start..data_start + length).unwrap_or(&[]);
             match files.last_mut() {
                 Some(f) if f.name == name && block > 0 && !f.complete => {
-                    f.length += length;
+                    f.data.extend_from_slice(data);
                     f.blocks += 1;
                     f.complete = flags & 0x80 != 0;
                 }
-                _ => files.push(TapeFile {
+                _ => files.push(TapeFileData {
                     name,
                     load_address: load,
                     exec_address: exec,
-                    length,
+                    data: data.to_vec(),
                     blocks: 1,
                     complete: flags & 0x80 != 0,
                 }),

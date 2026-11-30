@@ -5,4 +5,5 @@
 
 pub mod cli;
 pub mod machine;
+pub mod menu;
 pub mod ui;

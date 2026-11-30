@@ -1,0 +1,244 @@
+//! Taking a title off a tape image and working out how to start it from a disc.
+//!
+//! A tape holds a series of files in blocks; the first is loaded by typing
+//! `CHAIN ""` (a BASIC loader) or `*RUN ""`, and it loads the rest, often by
+//! asking the tape system for "the next file" with a blank name. A disc needs
+//! every file to have a name of up to seven characters, so files are renamed
+//! where they must be; whether the result still starts is for [`super::verify`]
+//! to find out by running it.
+
+use crate::machine::tape::TapeFileData;
+use serde::{Deserialize, Serialize};
+
+/// A file ready to go on a disc.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DiscFile {
+    pub name: String,
+    pub load_address: u32,
+    pub exec_address: u32,
+    pub data: Vec<u8>,
+}
+
+/// How to start a title from a disc.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Start {
+    /// `chain` for a BASIC program, `run` for machine code.
+    pub kind: StartKind,
+    /// The file to start, as it is named on the disc.
+    pub file: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StartKind {
+    Chain,
+    Run,
+}
+
+impl Start {
+    /// The line to type (the menu does the same with `OSCLI` and `CHAIN`).
+    pub fn command(&self) -> String {
+        match self.kind {
+            StartKind::Chain => format!("CHAIN \"{}\"", self.file),
+            StartKind::Run => format!("*RUN {}", self.file),
+        }
+    }
+}
+
+/// The result of [`convert`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Conversion {
+    pub files: Vec<DiscFile>,
+    pub start: Option<Start>,
+    /// Anything that makes it unlikely to work from a disc, in words.
+    pub problems: Vec<String>,
+}
+
+/// The most files one title may have: a disc catalogue holds 31, and the menu
+/// needs a few.
+pub const MAX_FILES: usize = 24;
+
+/// Does this look like a BBC BASIC program? A program is a series of lines, each
+/// `CR`, a two-byte line number (high byte first, below `&80`) and a length
+/// (at least 4), ending `CR`, `&FF`; some tapes leave the ending off.
+pub fn is_basic(data: &[u8]) -> bool {
+    data.len() >= 5 && data[0] == 0x0D && data[1] < 0x80 && data[3] >= 4
+}
+
+/// A DFS-safe name: seven characters of the printable ASCII that DFS allows.
+fn disc_name(tape_name: &str, index: usize, taken: &[String]) -> String {
+    let mut name: String = tape_name
+        .chars()
+        .filter(|c| c.is_ascii_graphic() && !matches!(c, '.' | ':' | '"' | '#' | '*' | '|' | '$'))
+        .take(7)
+        .collect::<String>()
+        .to_ascii_uppercase();
+    if name.is_empty() {
+        name = format!("PART{index}");
+    }
+    let base = name.clone();
+    let mut n = 1;
+    while taken.contains(&name) {
+        let suffix = n.to_string();
+        n += 1;
+        name = format!("{}{suffix}", &base[..base.len().min(7 - suffix.len())]);
+    }
+    name
+}
+
+/// Convert the files read off a tape.
+pub fn convert(files: &[TapeFileData]) -> Conversion {
+    let mut problems = Vec::new();
+    // Files with no data and no real addresses (version markers some tapes
+    // end with) are not programs.
+    let real: Vec<&TapeFileData> = files
+        .iter()
+        .filter(|f| !(f.data.is_empty() && f.load_address == 0xFFFF_FFFF))
+        .collect();
+    if real.is_empty() {
+        return Conversion {
+            files: Vec::new(),
+            start: None,
+            problems: vec!["no standard files on the tape (a custom loader?)".into()],
+        };
+    }
+    if real.len() > MAX_FILES {
+        problems.push(format!(
+            "{} files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
+            real.len()
+        ));
+    }
+    let mut out: Vec<DiscFile> = Vec::new();
+    for (i, f) in real.iter().take(MAX_FILES).enumerate() {
+        if !f.complete {
+            problems.push(format!("file {:?} is cut short on the tape", f.name));
+        }
+        let taken: Vec<String> = out.iter().map(|d| d.name.clone()).collect();
+        let name = disc_name(&f.name, i + 1, &taken);
+        if name != f.name.to_ascii_uppercase() {
+            problems.push(format!(
+                "tape name {:?} had to become {name} on the disc",
+                f.name
+            ));
+        }
+        if !is_basic(&f.data) && f.load_address & 0xFFFF < 0x1D00 && f.load_address != 0xFFFF_FFFF {
+            problems.push(format!(
+                "{name} loads at &{:04X}, below where DFS leaves memory free (&1D00)",
+                f.load_address & 0xFFFF
+            ));
+        }
+        out.push(DiscFile {
+            name,
+            load_address: f.load_address,
+            exec_address: f.exec_address,
+            data: f.data.clone(),
+        });
+    }
+    let first = &out[0];
+    let start = Start {
+        kind: if is_basic(&first.data) {
+            StartKind::Chain
+        } else {
+            StartKind::Run
+        },
+        file: first.name.clone(),
+    };
+    Conversion {
+        files: out,
+        start: Some(start),
+        problems,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn file(name: &str, load: u32, data: &[u8], complete: bool) -> TapeFileData {
+        TapeFileData {
+            name: name.to_string(),
+            load_address: load,
+            exec_address: load,
+            data: data.to_vec(),
+            blocks: 1,
+            complete,
+        }
+    }
+
+    const BASIC: &[u8] = &[0x0D, 0x00, 0x0A, 0x05, 0xF4, 0x0D, 0xFF];
+
+    #[test]
+    fn basic_programs_are_recognised_by_their_shape() {
+        assert!(is_basic(BASIC));
+        assert!(is_basic(&BASIC[..5]), "with the ending cut off");
+        assert!(
+            !is_basic(&[0x0D, 0x90, 0x00, 0x20, 0x00]),
+            "not a line number"
+        );
+        assert!(!is_basic(&[0xA9, 0x00, 0x60]));
+        assert!(!is_basic(&[]));
+    }
+
+    #[test]
+    fn a_basic_loader_is_chained_and_machine_code_is_run() {
+        let c = convert(&[
+            file("LOADER", 0x1900, BASIC, true),
+            file("CODE", 0x2000, &[0xA9, 1, 0x60], true),
+        ]);
+        assert_eq!(c.files.len(), 2);
+        let start = c.start.unwrap();
+        assert_eq!(start.command(), "CHAIN \"LOADER\"");
+        assert!(c.problems.is_empty(), "{:?}", c.problems);
+        let c = convert(&[file("GAME", 0x2000, &[0xA9, 1, 0x60], true)]);
+        assert_eq!(c.start.unwrap().command(), "*RUN GAME");
+    }
+
+    #[test]
+    fn long_blank_and_repeated_names_become_disc_names() {
+        let c = convert(&[
+            file("LONGERNAME", 0x1900, BASIC, true),
+            file("\r", 0x2000, &[1], true),
+            file("LONGERNAME", 0x2000, &[2], true),
+            file("A.B*C", 0x2000, &[3], true),
+        ]);
+        let names: Vec<&str> = c.files.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(names, ["LONGERN", "PART2", "LONGER1", "ABC"]);
+        assert_eq!(
+            c.problems
+                .iter()
+                .filter(|p| p.contains("had to become"))
+                .count(),
+            4
+        );
+    }
+
+    #[test]
+    fn trouble_is_reported_not_hidden() {
+        let c = convert(&[file("LOW", 0x0E00, &[0xA9, 1], false)]);
+        assert!(c.problems.iter().any(|p| p.contains("cut short")));
+        assert!(c.problems.iter().any(|p| p.contains("below")));
+        let many: Vec<_> = (0..40)
+            .map(|i| file(&format!("F{i}"), 0x2000, &[1], true))
+            .collect();
+        let c = convert(&many);
+        assert_eq!(c.files.len(), MAX_FILES);
+        assert!(c.problems.iter().any(|p| p.contains("too many")));
+    }
+
+    #[test]
+    fn a_tape_with_nothing_on_it_cannot_be_converted() {
+        let marker = TapeFileData {
+            name: "V1".into(),
+            load_address: 0xFFFF_FFFF,
+            exec_address: 0xFFFF_FFFF,
+            data: vec![],
+            blocks: 1,
+            complete: true,
+        };
+        let c = convert(&[marker]);
+        assert!(c.files.is_empty() && c.start.is_none());
+        assert!(!c.problems.is_empty());
+        let c = convert(&[]);
+        assert!(c.start.is_none());
+    }
+}

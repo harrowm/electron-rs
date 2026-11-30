@@ -181,6 +181,8 @@ impl DiskImage {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CatalogueEntry {
     pub name: String,
+    /// The DFS directory letter (`$` unless the file was saved elsewhere).
+    pub directory: char,
     pub load_address: u32,
     pub exec_address: u32,
     pub length: u32,
@@ -216,6 +218,7 @@ impl DiskImage {
                 let high = e[6] as u32;
                 CatalogueEntry {
                     name: name.trim_end().to_string(),
+                    directory: (names[at + 7] & 0x7F) as char,
                     load_address: u16::from_le_bytes([e[0], e[1]]) as u32 | ((high >> 2) & 3) << 16,
                     exec_address: u16::from_le_bytes([e[2], e[3]]) as u32 | ((high >> 6) & 3) << 16,
                     length: u16::from_le_bytes([e[4], e[5]]) as u32 | ((high >> 4) & 3) << 16,
@@ -234,6 +237,22 @@ impl DiskImage {
         exec_address: u32,
         data: &[u8],
     ) -> Result<(), String> {
+        self.add_file_in('$', name, load_address, exec_address, data)
+    }
+
+    /// As [`add_file`](Self::add_file), in the DFS directory `directory`
+    /// (one printable ASCII character).
+    pub fn add_file_in(
+        &mut self,
+        directory: char,
+        name: &str,
+        load_address: u32,
+        exec_address: u32,
+        data: &[u8],
+    ) -> Result<(), String> {
+        if !directory.is_ascii_graphic() {
+            return Err(format!("{directory:?} is not a directory letter"));
+        }
         let name = name.to_ascii_uppercase();
         if name.is_empty() || name.len() > 7 || !name.is_ascii() {
             return Err(format!(
@@ -241,8 +260,11 @@ impl DiskImage {
             ));
         }
         let files = self.catalogue();
-        if files.iter().any(|f| f.name == name) {
-            return Err(format!("{name} is already on the disk"));
+        if files
+            .iter()
+            .any(|f| f.name == name && f.directory == directory)
+        {
+            return Err(format!("{directory}.{name} is already on the disk"));
         }
         if files.len() >= MAX_FILES {
             return Err(format!("the catalogue is full ({MAX_FILES} files)"));
@@ -285,7 +307,7 @@ impl DiskImage {
 
         let mut padded = [b' '; CATALOGUE_ENTRY_SIZE];
         padded[..name.len()].copy_from_slice(name.as_bytes());
-        padded[7] = b'$'; // the directory: files made here are in DFS directory `$`
+        padded[7] = directory as u8;
         names[8..16].copy_from_slice(&padded);
 
         let length = data.len() as u32;
@@ -307,6 +329,45 @@ impl DiskImage {
         self.write_sector(0, 0, 0, &names);
         self.write_sector(0, 0, 1, &info);
         Ok(())
+    }
+
+    /// Sectors not used by the catalogue or any file.
+    pub fn free_sectors(&self) -> usize {
+        let used = self
+            .catalogue()
+            .iter()
+            .map(|f| f.start_sector as usize + (f.length as usize).div_ceil(SECTOR_SIZE))
+            .max()
+            .unwrap_or(FIRST_FILE_SECTOR as usize)
+            .max(FIRST_FILE_SECTOR as usize);
+        (self.tracks as usize * SECTORS_PER_TRACK).saturating_sub(used)
+    }
+
+    /// Set the disc title (12 characters at most), shown by `*CAT`.
+    pub fn set_title(&mut self, title: &str) {
+        let mut padded = [0u8; 12];
+        for (slot, c) in padded.iter_mut().zip(title.chars()) {
+            *slot = c as u8;
+        }
+        let (Some(names), Some(info)) = (self.read_sector(0, 0, 0), self.read_sector(0, 0, 1))
+        else {
+            return;
+        };
+        let (mut names, mut info) = (names.to_vec(), info.to_vec());
+        names[..8].copy_from_slice(&padded[..8]);
+        info[..4].copy_from_slice(&padded[8..]);
+        self.write_sector(0, 0, 0, &names);
+        self.write_sector(0, 0, 1, &info);
+    }
+
+    /// The `*OPT 4` boot option (0 to 3): 2 is `*RUN !BOOT`, 3 is `*EXEC !BOOT`.
+    pub fn set_boot_option(&mut self, option: u8) {
+        let Some(info) = self.read_sector(0, 0, 1) else {
+            return;
+        };
+        let mut info = info.to_vec();
+        info[6] = (info[6] & !0x30) | (option & 3) << 4;
+        self.write_sector(0, 0, 1, &info);
     }
 }
 

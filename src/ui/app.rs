@@ -129,8 +129,18 @@ impl ElectronApp {
                 app.set_plus1(true);
             }
             app.dfs_first = settings.dfs_first || options.dfs;
-            if settings.plus3 || options.plus3 || options.dfs {
+            // A Plus 3 makes ADFS the default filing system, and `CHAIN ""` then
+            // asks the disc for a file with no name ("Bad name"). So a tape on
+            // the command line, with no disc and no request for the Plus 3, means
+            // a plain tape machine for this run, whatever was saved.
+            let tape_only = options.tape.is_some()
+                && !options.plus3
+                && !options.dfs
+                && options.disks.iter().all(Option::is_none);
+            if options.plus3 || options.dfs || (settings.plus3 && !tape_only) {
                 app.set_plus3(true);
+            } else if settings.plus3 {
+                app.status = "Plus 3 left off for this tape (add --plus3, then *TAPE)".into();
             }
             for (drive, path) in options.disks.iter().enumerate() {
                 if let Some(path) = path {
@@ -139,8 +149,15 @@ impl ElectronApp {
             }
         }
         if let Some(tape) = options.tape {
+            let note = std::mem::take(&mut app.status);
             app.insert_tape_file(&tape);
+            if !note.is_empty() {
+                app.status = format!("{} ({note})", app.status);
+            }
         }
+        // What the command line changed for this run is not written to the
+        // settings file by itself.
+        app.saved_settings = app.settings();
         if options.debug {
             let windows = &mut app.debug_windows;
             windows.show_cpu = true;
@@ -1050,6 +1067,48 @@ mod expansion_tests {
         assert!(!app.electron.memory_has_rom_for_tests(ADFS_LOW_ROM_SLOT));
         app.set_plus3(false);
         assert!(!app.electron.memory_has_rom_for_tests(ADFS_ROM_SLOT));
+    }
+
+    #[test]
+    fn a_tape_on_the_command_line_beats_a_saved_plus_3() {
+        let roms = PathBuf::from("roms");
+        if !roms.join("adfs.rom").exists() {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("electron-rs-tape-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let tape = dir.join("t.uef");
+        std::fs::write(&tape, crate::machine::tape::TapeImage::default().to_uef()).unwrap();
+        let saved = Settings {
+            plus3: true,
+            ..Settings::default()
+        };
+        let start = |options: Options| {
+            ElectronApp::with_settings(roms.clone(), options, saved.clone(), false)
+        };
+        let app = start(Options {
+            tape: Some(tape.clone()),
+            ..Options::default()
+        });
+        assert!(app.electron.bus.plus3.is_none(), "a plain tape machine");
+        assert!(app.status.contains("Plus 3 left off"), "{}", app.status);
+        assert!(app.status.contains("Tape inserted"), "{}", app.status);
+        // Asking for the Plus 3 (or a disc) keeps it.
+        let app = start(Options {
+            tape: Some(tape.clone()),
+            plus3: true,
+            ..Options::default()
+        });
+        assert!(app.electron.bus.plus3.is_some());
+        // With no tape the saved setting applies.
+        assert!(start(Options::default()).electron.bus.plus3.is_some());
+        // And the saved copy is the machine as it started, so nothing is
+        // rewritten just because of the command line.
+        let app = start(Options {
+            tape: Some(tape),
+            ..Options::default()
+        });
+        assert_eq!(app.saved_settings, app.settings());
     }
 
     #[test]

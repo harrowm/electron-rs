@@ -1,0 +1,282 @@
+//! The `electron-menu` command line.
+
+use super::build::{self, Placed};
+use super::catalogue::{self, Catalogue};
+use super::convert;
+use super::source;
+use super::verify;
+use crate::machine::tape::TapeImage;
+use std::path::PathBuf;
+
+pub const HELP: &str = "\
+electron-menu: build a menu and disc images from a collection of Electron tapes
+
+usage: electron-menu COMMAND [options]
+
+commands:
+  scan      read the archive and (re)write the catalogue
+  verify    start every title that has not been tried (tape, and a disc made from it)
+  build     write the disc images and the menu for the titles that worked
+  list      show the catalogue
+  all       scan, verify and build
+
+options:
+  --company NAME     the publisher to collect (default Acornsoft)
+  --catalogue FILE   the catalogue (default catalogue/NAME.json)
+  --archive FILE     a TOSEC zip of Electron tapes (default: download it once into the cache)
+  --cache DIR        where downloads are kept (default ~/.cache/electron-menu)
+  --roms DIR         the ROM folder (default roms)
+  --out DIR          where the discs go (default menu-out)
+  --shots DIR        with verify: write a picture of how every run ended
+";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Options {
+    pub command: String,
+    pub company: String,
+    pub catalogue: Option<PathBuf>,
+    pub archive: Option<PathBuf>,
+    pub cache: Option<PathBuf>,
+    pub roms: PathBuf,
+    pub out: PathBuf,
+    pub shots: Option<PathBuf>,
+}
+
+pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
+    let mut args = args.into_iter();
+    let command = args.next().ok_or("no command given")?;
+    if matches!(command.as_str(), "-h" | "--help" | "help") {
+        return Err(HELP.to_string());
+    }
+    if !["scan", "verify", "build", "list", "all"].contains(&command.as_str()) {
+        return Err(format!("unknown command {command}"));
+    }
+    let mut o = Options {
+        command,
+        company: "Acornsoft".into(),
+        catalogue: None,
+        archive: None,
+        cache: None,
+        roms: PathBuf::from("roms"),
+        out: PathBuf::from("menu-out"),
+        shots: None,
+    };
+    while let Some(arg) = args.next() {
+        let mut value = |name: &str| args.next().ok_or(format!("{name} needs a value"));
+        match arg.as_str() {
+            "--company" => o.company = value("--company")?,
+            "--catalogue" => o.catalogue = Some(value("--catalogue")?.into()),
+            "--archive" => o.archive = Some(value("--archive")?.into()),
+            "--cache" => o.cache = Some(value("--cache")?.into()),
+            "--roms" => o.roms = value("--roms")?.into(),
+            "--out" => o.out = value("--out")?.into(),
+            "--shots" => o.shots = Some(value("--shots")?.into()),
+            other => return Err(format!("unknown option {other}")),
+        }
+    }
+    Ok(o)
+}
+
+impl Options {
+    fn catalogue_path(&self) -> PathBuf {
+        self.catalogue.clone().unwrap_or_else(|| {
+            PathBuf::from("catalogue").join(format!("{}.json", super::tosec::slug(&self.company)))
+        })
+    }
+
+    fn archive_path(&self) -> Result<PathBuf, String> {
+        if let Some(path) = &self.archive {
+            return Ok(path.clone());
+        }
+        let path = source::cache_folder(self.cache.as_deref()).join(source::TOSEC_GAMES_FILE);
+        if !path.exists() {
+            eprintln!("downloading {}", source::TOSEC_GAMES_URL);
+        }
+        source::download(source::TOSEC_GAMES_URL, &path)?;
+        Ok(path)
+    }
+}
+
+fn archive_name(o: &Options) -> Result<String, String> {
+    Ok(o.archive_path()?
+        .file_name()
+        .map_or(String::new(), |n| n.to_string_lossy().to_string()))
+}
+
+fn do_scan(o: &Options) -> Result<Catalogue, String> {
+    let path = o.catalogue_path();
+    let previous = Catalogue::load(&path).ok();
+    let entries = source::read_uefs(&o.archive_path()?)?;
+    let catalogue = catalogue::scan(&archive_name(o)?, &entries, &o.company, previous.as_ref());
+    catalogue.save(&path)?;
+    println!(
+        "{} titles by {} -> {}",
+        catalogue.titles.len(),
+        o.company,
+        path.display()
+    );
+    Ok(catalogue)
+}
+
+fn do_verify(o: &Options, mut catalogue: Catalogue) -> Result<Catalogue, String> {
+    let entries = source::read_uefs(&o.archive_path()?)?;
+    verify::verify_catalogue(
+        &mut catalogue,
+        &entries,
+        &o.roms,
+        o.shots.as_deref(),
+        &|line| println!("{line}"),
+    );
+    catalogue.save(&o.catalogue_path())?;
+    Ok(catalogue)
+}
+
+fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
+    let entries = source::read_uefs(&o.archive_path()?)?;
+    let mut conversions = Vec::new();
+    for title in catalogue.titles.iter().filter(|t| t.on_menu()) {
+        let entry = entries
+            .iter()
+            .find(|e| e.path == title.source.entry)
+            .ok_or(format!("{} is not in the archive", title.source.entry))?;
+        let tape = TapeImage::from_uef(&entry.bytes)?;
+        conversions.push((title, convert::convert(&tape.files())));
+    }
+    let items: Vec<_> = conversions.iter().map(|(t, c)| (*t, c)).collect();
+    let placed: Vec<Placed> = build::layout(&items, 24);
+    let discs = build::build_discs(&placed, &o.company.to_ascii_uppercase())?;
+    std::fs::create_dir_all(&o.out).map_err(|e| format!("{}: {e}", o.out.display()))?;
+    let stem = super::tosec::slug(&o.company);
+    for d in &discs {
+        let path = o.out.join(format!("{stem}{}.ssd", d.number));
+        std::fs::write(&path, d.image.to_bytes())
+            .map_err(|e| format!("{}: {e}", path.display()))?;
+    }
+    let skipped = catalogue.titles.len() - placed.len();
+    println!(
+        "{} titles on {} discs in {} ({} left off: see the catalogue)",
+        placed.len(),
+        discs.len(),
+        o.out.display(),
+        skipped
+    );
+    println!(
+        "try it: electron-rs --dfs --disk {}/{stem}1.ssd   then type *EXEC !BOOT",
+        o.out.display()
+    );
+    Ok(())
+}
+
+fn do_list(catalogue: &Catalogue) {
+    for t in &catalogue.titles {
+        let word = |r: &Option<verify::Outcome>| r.as_ref().map_or("-", verify::Outcome::word);
+        println!(
+            "{:<42} {:<5} tape {:<8} disc {:<8} {}{}",
+            t.title,
+            t.year,
+            word(&t.tape_result),
+            word(&t.disc_result),
+            if t.on_menu() { "MENU " } else { "" },
+            t.problems.first().map_or("", String::as_str)
+        );
+    }
+    let total = catalogue.titles.len();
+    let tape = catalogue
+        .titles
+        .iter()
+        .filter(|t| t.tape_result.as_ref().is_some_and(|r| r.is_ok()))
+        .count();
+    let menu = catalogue.titles.iter().filter(|t| t.on_menu()).count();
+    println!("{total} titles; {tape} run from tape; {menu} on the menu");
+}
+
+pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), String> {
+    let o = parse(args)?;
+    match o.command.as_str() {
+        "scan" => {
+            do_scan(&o)?;
+        }
+        "verify" => {
+            let c = Catalogue::load(&o.catalogue_path())?;
+            do_verify(&o, c)?;
+        }
+        "build" => do_build(&o, &Catalogue::load(&o.catalogue_path())?)?,
+        "list" => do_list(&Catalogue::load(&o.catalogue_path())?),
+        _ => {
+            let c = do_scan(&o)?;
+            let c = do_verify(&o, c)?;
+            do_list(&c);
+            do_build(&o, &c)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse_str(args: &[&str]) -> Result<Options, String> {
+        parse(args.iter().map(|s| s.to_string()))
+    }
+
+    #[test]
+    fn commands_and_options() {
+        let o = parse_str(&["all"]).unwrap();
+        assert_eq!(o.company, "Acornsoft");
+        assert_eq!(
+            o.catalogue_path(),
+            PathBuf::from("catalogue/acornsoft.json")
+        );
+        let o = parse_str(&[
+            "build",
+            "--company",
+            "Superior Software",
+            "--out",
+            "x",
+            "--roms",
+            "r",
+        ])
+        .unwrap();
+        assert_eq!(o.command, "build");
+        assert_eq!(
+            o.catalogue_path(),
+            PathBuf::from("catalogue/superiorsoftware.json")
+        );
+        assert_eq!((o.out, o.roms), (PathBuf::from("x"), PathBuf::from("r")));
+        let o = parse_str(&[
+            "scan",
+            "--catalogue",
+            "c.json",
+            "--archive",
+            "a.zip",
+            "--cache",
+            "k",
+        ])
+        .unwrap();
+        assert_eq!(o.catalogue_path(), PathBuf::from("c.json"));
+        assert_eq!(o.archive_path().unwrap(), PathBuf::from("a.zip"));
+        assert_eq!(o.cache, Some(PathBuf::from("k")));
+    }
+
+    #[test]
+    fn mistakes_are_reported() {
+        assert!(parse_str(&[]).unwrap_err().contains("no command"));
+        assert!(
+            parse_str(&["dance"])
+                .unwrap_err()
+                .contains("unknown command")
+        );
+        assert!(
+            parse_str(&["scan", "--bogus"])
+                .unwrap_err()
+                .contains("--bogus")
+        );
+        assert!(
+            parse_str(&["scan", "--out"])
+                .unwrap_err()
+                .contains("needs a value")
+        );
+        assert!(parse_str(&["--help"]).unwrap_err().contains("usage:"));
+    }
+}

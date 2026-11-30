@@ -82,6 +82,22 @@ cargo llvm-cov                   # coverage; floors per module in coverage-floor
 `./scripts/gen_ula_traces.sh` regenerates the VHDL reference traces (it needs
 GHDL; ordinary test runs and CI do not).
 
+## The menu builder
+
+`electron-menu` (a second program in this crate) builds a menu and a series of
+disc images from a collection of Electron tapes, and records everything it
+learns in a JSON catalogue. It reads the Internet Archive's TOSEC collection of
+Electron tapes (downloaded once into `~/.cache/electron-menu`), keeps the
+titles by one publisher, plays each tape in the emulator, makes a DFS disc from
+its files and starts that too, and puts the titles that ran on the discs.
+
+```
+cargo run --release --bin electron-menu -- all --company Acornsoft
+cargo run --release -- --dfs --disk menu-out/acornsoft1.ssd   # then type *EXEC !BOOT
+```
+
+See `plan_menu.md` for how it works, what it found, and what it cannot do.
+
 ## Limitations
 
 * The DFS ROM keeps its workspace in its own ROM slot, so that slot is part
