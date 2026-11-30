@@ -294,6 +294,9 @@ fn a_loader_that_chains_the_next_file_by_no_name_works_from_the_card() {
         "the second file ran:\n{:?}",
         rig.printed
     );
+    // A request answered as a tape's leaves the tape filing system's mark: the
+    // break effects value is 3 (some loaders check it, see Electron::shim_hook).
+    assert_eq!(rig.e.bus.memory.ram[0x258], 3);
 }
 
 #[test]

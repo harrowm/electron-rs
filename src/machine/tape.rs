@@ -190,7 +190,12 @@ impl TapeImage {
                 at += 1;
                 continue;
             };
-            let name = String::from_utf8_lossy(&bytes[at + 1..at + 1 + name_end]).to_string();
+            // A name is bytes, not UTF-8 (some use the high-bit characters): one
+            // character per byte.
+            let name: String = bytes[at + 1..at + 1 + name_end]
+                .iter()
+                .map(|&b| b as char)
+                .collect();
             let h = at + 1 + name_end + 1; // after the name's zero
             let Some(header) = bytes.get(h..h + HEADER_SIZE) else {
                 break;

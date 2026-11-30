@@ -230,8 +230,33 @@ Every tape was played again with the OS filing calls (`OSFILE`, `OSFIND`, `OSCLI
 * **Limit: it exists only in the emulator.** A real Electron with a real card has no such layer; a 6502 version
   would need sideways-RAM vector plumbing that has not been worked out.
 
-**Result (57 Acornsoft titles, started from an SD card with the shim):** 41 running, 7 waiting at a title screen,
+**First result with the shim (57 Acornsoft titles, started from an SD card):** 41 running, 7 waiting at a title screen,
 6 blank, 3 stopped; **37 end up looking like their own tape (similarity 40% or more) and are on the menu** (15 before
 the shim); 11 more ran with a different final picture, kept off the menu except Arcadians, which was checked by
 eye. Still failing: Exile and Galaforce 2 ("Bad name": a name the shim does not recognise), Number Gulper ("Bad
 program"), and six that draw nothing (Elite among them: 78 one-block files read by a custom loader).
+
+### 7.3 Going through the failures (`electron-menu why TITLE`)
+
+`why` starts one title from the card and prints its files, every filing-system call, what it printed, the CPU
+position and the screen. Two causes covered most of what was left:
+
+* **A tape-loading check (about a dozen Acornsoft titles: Castle of Riddles, Go, Telemark, Magic Mushrooms,
+  Philosopher's Quest, Crazy Tracer, Sphinx Adventure, Stokmark, Boxer, Hopper ...).** Found by running the
+  tape and the card side by side and comparing the program counter: they agreed for 269 steps after the game's
+  start (`&606E`) and diverged at a `BEQ` that tests a value built from `OSBYTE &C8` (the break effects setting,
+  kept at `&258`): the routine reads the old value back and crashes the machine (wipes memory, jumps through the
+  reset vector) unless it is 3. **The tape filing system sets it to 3 while it loads**, so the game checks that it
+  was loaded from a tape. Fix: a request the shim answers as a tape's sets `&258` to 3.
+* **Names with high-bit characters (Exile, Galaforce 2: `Game` then `&BB &7F`).** Tape names were decoded as
+  UTF-8 text, turning those bytes into replacement characters, so the shim could not match the request. Names are
+  now one character per byte.
+* **A better oracle.** The picture alone said "different" for games caught at different moments of their attract
+  mode. The verifier now also compares RAM from `&0E00` at the end of the tape run and the disc run (bytes that
+  are non-zero in either): a loaded game and a stuck loader give very different memory. A title passes if either
+  the RAM (70% or more) or the picture (40% or more) matches.
+
+**Result: 51 of 57 titles pass and are on the menu.** Still failing: Elite (a custom loader reading 78
+one-block files), Camelot (loads a file into the stack page `&100`, which probably overwrites MMFS's own stack:
+the shim may need to do that load itself), Number Gulper ("Bad program" after loading a BASIC program), Juggle
+Puzzle, Peeko-Computer and Repton Infinity (not yet understood).

@@ -271,6 +271,11 @@ impl Electron {
         let Some(text) = replacement else {
             return;
         };
+        // The tape filing system sets the break/escape effects (OSBYTE &C8, kept at
+        // &258) to 3 while it loads, and some loaders check for that (they read the
+        // old value back with OSBYTE &C8 and crash if it is not 3: a test that the
+        // program came from a tape). A request answered as a tape's is the same.
+        self.bus.memory.ram[0x258] = 3;
         let mut bytes = text.into_bytes();
         bytes.push(0x0D);
         self.bus.memory.write_os(SCRATCH, &bytes);

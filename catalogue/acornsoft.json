@@ -44,7 +44,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 97,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,3",
@@ -93,7 +93,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 51,
+      "disc_similarity": 97,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX4 1",
@@ -143,7 +143,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 98,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/PLANET2"
@@ -253,7 +253,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 82,
+      "disc_similarity": 92,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/"
@@ -300,9 +300,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 7,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -358,9 +358,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -412,7 +412,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 84,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*RUN ARCAD2",
@@ -556,7 +556,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 78,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -692,9 +692,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -809,7 +809,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -868,9 +868,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 84,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -1537,7 +1537,7 @@
           "length": 769
         },
         {
-          "name": "Game�",
+          "name": "Game",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 18952
@@ -1549,7 +1549,7 @@
           "length": 769
         },
         {
-          "name": "Game2�",
+          "name": "Game2",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 26793
@@ -1567,18 +1567,17 @@
       },
       "problems": [
         "EXILEL loads at &0900, below where DFS leaves memory free (&1D00)",
-        "tape name \"Game�\\u{7f}\" had to become GAME on the disc",
+        "tape name \"Game\\u{84}\\u{7f}\" had to become GAME on the disc",
         "EXILEMC loads at &0900, below where DFS leaves memory free (&1D00)",
-        "tape name \"Game2�\\u{7f}\" had to become GAME2 on the disc"
+        "tape name \"Game2\\u{85}\\u{7f}\" had to become GAME2 on the disc"
       ],
       "tape_result": {
         "result": "waiting"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"EXILE\"\nEXILESUPERIORSOFTWAREpresentsACORNSOFTBad name\nBad name"
+        "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 97,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*TAPE",
@@ -1686,7 +1685,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 7,
+      "disc_similarity": 95,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -1807,13 +1806,13 @@
           "length": 769
         },
         {
-          "name": "Game�",
+          "name": "Game",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 1024
         },
         {
-          "name": "Game2�",
+          "name": "Game2",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 19840
@@ -1828,17 +1827,16 @@
         "tape name \"Galaforce2\" had to become GALAFOR on the disc",
         "tape name \"Gala2Title\" had to become GALA2TI on the disc",
         "GALA2 loads at &0400, below where DFS leaves memory free (&1D00)",
-        "tape name \"Game�\\u{7f}\" had to become GAME on the disc",
-        "tape name \"Game2�\\u{7f}\" had to become GAME2 on the disc"
+        "tape name \"Game\\u{83}\\u{7f}\" had to become GAME on the disc",
+        "tape name \"Game2\\u{84}\\u{7f}\" had to become GAME2 on the disc"
       ],
       "tape_result": {
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"GALA2IN\"\nGALAFORCE2SUPERIORSOFTWAREpresentsACORNSOFTBad name"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 95,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -1901,9 +1899,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M"
@@ -2716,7 +2714,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 90,
+      "disc_similarity": 94,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -3269,7 +3267,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 85,
+      "disc_similarity": 96,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3328,9 +3326,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M"
@@ -3764,7 +3762,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 96,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/MAZE2"
@@ -3813,7 +3811,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 97,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/MONSTR2"
@@ -3962,7 +3960,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -4352,9 +4350,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -4527,7 +4525,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 94,
+      "disc_similarity": 92,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -5298,7 +5296,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 41,
+      "disc_similarity": 72,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "OSFILE load to the file's own address \"snooker2\"",
@@ -5356,9 +5354,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -5414,7 +5412,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 94,
+      "disc_similarity": 95,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/"
@@ -5519,7 +5517,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 79,
+      "disc_similarity": 77,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -5797,7 +5795,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 32,
+      "disc_similarity": 87,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -6007,7 +6005,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 18,
+      "disc_similarity": 95,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",

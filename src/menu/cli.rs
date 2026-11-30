@@ -14,6 +14,7 @@ usage: electron-menu COMMAND [options]
 commands:
   scan      read the archive and (re)write the catalogue
   verify    start every title not yet tried (its tape, and a disc made from it on an SD card)
+  why TITLE explain what one title does from the card: its calls, what it printed, the screen
   trace     play every tape and record what its loaders ask the filing system for
   build     write the card (MMB) or discs, and the menu, for the titles that worked
   list      show the catalogue
@@ -33,6 +34,8 @@ options:
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Options {
     pub command: String,
+    /// The title `why` is asked about.
+    pub title: Option<String>,
     pub company: String,
     pub catalogue: Option<PathBuf>,
     pub archive: Option<PathBuf>,
@@ -58,11 +61,17 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
     if matches!(command.as_str(), "-h" | "--help" | "help") {
         return Err(HELP.to_string());
     }
-    if !["scan", "verify", "trace", "build", "list", "all"].contains(&command.as_str()) {
+    if !["scan", "verify", "trace", "build", "list", "why", "all"].contains(&command.as_str()) {
         return Err(format!("unknown command {command}"));
     }
+    let title = if command == "why" {
+        Some(args.next().ok_or("why needs a title (or part of one)")?)
+    } else {
+        None
+    };
     let mut o = Options {
         command,
+        title,
         company: "Acornsoft".into(),
         catalogue: None,
         archive: None,
@@ -268,6 +277,24 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), String> {
         "verify" => {
             let c = Catalogue::load(&o.catalogue_path())?;
             do_verify(&o, c)?;
+        }
+        "why" => {
+            let c = Catalogue::load(&o.catalogue_path())?;
+            let wanted = o.title.clone().unwrap_or_default().to_ascii_lowercase();
+            let title = c
+                .titles
+                .iter()
+                .find(|t| t.title.to_ascii_lowercase().contains(&wanted))
+                .ok_or(format!("no title matches {wanted:?}"))?;
+            let entries = source::read_uefs(&o.archive_path()?)?;
+            let entry = entries
+                .iter()
+                .find(|e| e.path == title.source.entry)
+                .ok_or("the title's file is not in the archive")?;
+            let tape = crate::machine::tape::TapeImage::from_uef(&entry.bytes)?;
+            let conversion = super::convert::convert(&tape.files());
+            println!("== {} ({})", title.title, title.year);
+            print!("{}", verify::diagnose(&o.roms, &conversion)?);
         }
         "trace" => {
             let mut c = Catalogue::load(&o.catalogue_path())?;

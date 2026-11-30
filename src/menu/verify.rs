@@ -90,7 +90,8 @@ const OSWRCH: u16 = 0xFFEE;
 const OSFILE: u16 = 0xFFDD;
 const OSFIND: u16 = 0xFFCE;
 const OSCLI: u16 = 0xFFF7;
-/// `OSBYTE`: only the calls that choose a filing system (`&8C` tape, `&8D` ROM) are recorded.
+/// `OSBYTE`: only a few calls are recorded: the ones that choose a filing system
+/// (`&8C` tape, `&8D` ROM), the break effects (`&C8`) and the last break type (`&FD`).
 const OSBYTE: u16 = 0xFFF4;
 
 impl Rig {
@@ -161,7 +162,9 @@ impl Rig {
         let (a, block) = (regs.a, u16::from_le_bytes([regs.x, regs.y]));
         let word = |at: u16| u16::from_le_bytes([self.e.bus.peek(at), self.e.bus.peek(at + 1)]);
         let line = match entry {
-            OSBYTE if matches!(a, 0x8C | 0x8D) => format!("OSBYTE &{a:02X} X={:02X}", regs.x),
+            OSBYTE if matches!(a, 0x8C | 0x8D | 0xC8 | 0xFD) => {
+                format!("OSBYTE &{a:02X} X={:02X} Y={:02X}", regs.x, regs.y)
+            }
             OSBYTE => return,
             OSCLI => format!("*{}", self.string_at(block).trim_start_matches(['*', ' '])),
             OSFIND => format!("OSFIND &{a:02X} \"{}\"", self.string_at(block)),
@@ -315,6 +318,8 @@ fn tail(text: &str, n: usize) -> &str {
 pub struct Run {
     pub outcome: Outcome,
     pub rgba: Vec<u8>,
+    /// The RAM from `&0E00` to the top, at the end of the run.
+    pub ram: Vec<u8>,
 }
 
 fn last_lines(text: &str, n: usize) -> String {
@@ -327,6 +332,7 @@ fn judge(rig: &mut Rig) -> Run {
     Run {
         outcome,
         rgba: rig.e.bus.ula.display.framebuffer.to_rgba(),
+        ram: rig.e.bus.memory.ram[0x0E00..].to_vec(),
     }
 }
 
@@ -509,6 +515,36 @@ pub fn trace_catalogue(
     }
 }
 
+/// How alike two RAM images are, as a percentage: of the bytes that are not zero
+/// in either, how many are the same. A game that has loaded and a loader that has
+/// not give very different memory, whatever is on the screen.
+pub fn ram_similarity(a: &[u8], b: &[u8]) -> u32 {
+    let (mut same, mut either) = (0u64, 0u64);
+    for (&x, &y) in a.iter().zip(b) {
+        if x != 0 || y != 0 {
+            either += 1;
+            if x == y {
+                same += 1;
+            }
+        }
+    }
+    (same * 100).checked_div(either).map_or(100, |p| p as u32)
+}
+
+/// The score that decides whether a title's disc ended up like its tape: the RAM
+/// comparison if it is high (the same program is in memory), else the picture's.
+pub fn closeness(tape: &Run, disc: &Run) -> Option<u32> {
+    if tape.rgba.is_empty() || disc.rgba.is_empty() {
+        return None;
+    }
+    let ram = ram_similarity(&tape.ram, &disc.ram);
+    Some(if ram >= 70 {
+        ram
+    } else {
+        similarity(&tape.rgba, &disc.rgba)
+    })
+}
+
 /// Try every title in `catalogue` that has no result yet: play its tape, and
 /// make a disc from it and start that. `entries` are the archive's files (the
 /// catalogue says which entry each title came from). The work is shared out
@@ -553,9 +589,7 @@ pub fn verify_catalogue(
                             let word =
                                 |r: &Option<Run>| r.as_ref().map_or("-", |r| r.outcome.word());
                             let alike = match (&tape, &disc) {
-                                (Some(t), Some(d)) if !t.rgba.is_empty() && !d.rgba.is_empty() => {
-                                    Some(similarity(&t.rgba, &d.rgba))
-                                }
+                                (Some(t), Some(d)) => closeness(t, d),
                                 _ => None,
                             };
                             log(&format!(
@@ -605,6 +639,7 @@ fn failed(why: impl std::fmt::Display) -> Run {
     Run {
         outcome: Outcome::Stopped(why.to_string()),
         rgba: Vec::new(),
+        ram: Vec::new(),
     }
 }
 
@@ -654,6 +689,61 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
     rig.type_line(command);
     rig.frames(1500);
     Ok(judge(&mut rig))
+}
+
+/// Start a title from a card as `run_card` does, and describe what happened in
+/// words: the files and the start command, every filing-system call the program
+/// made, what it printed, where the CPU is, and what is on the screen.
+pub fn diagnose(rom_dir: &Path, conversion: &convert::Conversion) -> Result<String, String> {
+    let start = conversion
+        .start
+        .as_ref()
+        .ok_or("nothing to start")?
+        .command();
+    let disc = build::title_disc(conversion, '$')?;
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "TITLE", &disc, mmb::READ_WRITE)?;
+    let mut e = Electron::new();
+    e.bus
+        .memory
+        .load_standard_roms(rom_dir)
+        .map_err(|e| e.to_string())?;
+    e.fit_card(rom_dir, SdCard::from_bytes(mmb.to_bytes().to_vec()))
+        .map_err(|e| e.to_string())?;
+    e.power_on();
+    let mut rig = Rig::new(e);
+    rig.frames(600);
+    rig.type_line("*DIN 0 1");
+    rig.frames(300);
+    rig.e.bus.select_title(1);
+    rig.trace_calls = true;
+    rig.clear();
+    rig.type_line(&start);
+    rig.frames(2500);
+    let mut out = String::new();
+    out.push_str("files (tape name -> disc name, load, exec, length):\n");
+    for (f, t) in conversion.files.iter().zip(&conversion.tape_names) {
+        out.push_str(&format!(
+            "  {:?} -> {}  &{:X} &{:X} {}\n",
+            t,
+            f.name,
+            f.load_address,
+            f.exec_address,
+            f.data.len()
+        ));
+    }
+    out.push_str(&format!("start: {start}\n\ncalls:\n"));
+    for c in &rig.calls {
+        out.push_str(&format!("  {c}\n"));
+    }
+    out.push_str(&format!(
+        "\nprinted (end): {:?}\n\npc &{:04X}, shim at file {:?}\n\nscreen:\n{}\n",
+        tail(&rig.printed, 300),
+        rig.e.cpu.regs.pc,
+        rig.e.bus.shim.as_ref().map(|s| s.cursor()),
+        rig.e.screen_string()
+    ));
+    Ok(out)
 }
 
 #[cfg(test)]
@@ -753,6 +843,34 @@ mod tests {
             "not in the middle of the two-byte character"
         );
         assert_eq!(last_lines("a\n\nb\nc", 2), "b\nc");
+    }
+
+    #[test]
+    fn ram_images_are_compared_by_their_non_zero_bytes() {
+        assert_eq!(ram_similarity(&[0, 0, 0], &[0, 0, 0]), 100);
+        assert_eq!(ram_similarity(&[1, 2, 3, 0], &[1, 2, 9, 0]), 66);
+        assert_eq!(ram_similarity(&[1, 2], &[0, 0]), 0);
+        let run = |rgba: Vec<u8>, ram: Vec<u8>| Run {
+            outcome: Outcome::Running,
+            rgba,
+            ram,
+        };
+        let lit = vec![255, 255, 255, 255];
+        let dark = vec![0, 0, 0, 255];
+        // Same program in memory: close, whatever the pictures say.
+        let a = run(lit.clone(), vec![5; 100]);
+        let b = run(dark.clone(), vec![5; 100]);
+        assert_eq!(closeness(&a, &b), Some(100));
+        // Different memory: the picture decides.
+        let c = run(lit.clone(), vec![6; 100]);
+        assert_eq!(closeness(&a, &c), Some(100), "pictures equal");
+        let d = run(dark, vec![6; 100]);
+        assert_eq!(closeness(&a, &d), Some(0), "nothing alike");
+        assert_eq!(
+            closeness(&run(vec![], vec![]), &a),
+            None,
+            "a run that failed"
+        );
     }
 
     #[test]
