@@ -33,8 +33,8 @@ independent oracles rather than the author's own idea of the hardware.
   tick (so mid-frame changes work), the keyboard read through the address
   bus, palette, sound, 1200 baud cassette in and out (UEF files).
 * **Expansions:** the Plus 1 (analogue joysticks, printer port, its ROM) and the
-  Plus 3 (WD1770 disc controller with two drives, ADFS; `.adf` `.adl` `.ssd`
-  `.dsd` images).
+  Plus 3 (WD1770 disc controller with two drives, ADFS and DFS; `.adf` `.adl`
+  `.ssd` `.dsd` images).
 * **Front end:** an [egui/eframe](https://github.com/emilk/egui) window; sound
   through cpal; a debugger made of separate windows (CPU, disassembly, memory,
   breakpoints with conditions, watchpoints, instruction history, a command box,
@@ -55,7 +55,7 @@ cargo run --release -- --debug               # with all the debugger windows
 cargo build --release                        # binary: target/release/electron-rs
 ```
 
-Options: `--tape FILE`, `--plus3`, `--no-plus1`, `--disk FILE`, `--disk1 FILE`,
+Options: `--tape FILE`, `--plus3`, `--dfs` (start the Plus 3 in DFS instead of ADFS), `--no-plus1`, `--disk FILE`, `--disk1 FILE`,
 `--debug`, and a ROM folder as the last argument. Press **F1** in the window
 for the keys and menus (F12 is BREAK, F6 / F7 quick save and load, F10 takes a
 screenshot). Loading a tape: `*TAPE` if a Plus 3 is fitted, then `CHAIN ""`
@@ -84,8 +84,9 @@ GHDL; ordinary test runs and CI do not).
 
 ## Limitations
 
-* The Plus 3's DFS ROM starts but does not read discs yet (ADFS, the Plus 3's
-  own filing system, works fully). See the M7 notes in `plan.md`.
+* The DFS ROM keeps its workspace in its own ROM slot, so that slot is part
+  RAM here (as in Elkulator); whether real hardware does that is not known.
+  See the M7 notes in `plan.md`.
 * No CSW tapes, no cartridge-slot menu, no RS423, no Master RAM Board or turbo
   board, no teletext (the Electron has none).
 * The video is drawn progressively (the real signal alternates 312 and 313

@@ -29,6 +29,8 @@ pub const PLUS1_ROM_SLOT: u8 = 12;
 /// also one of the cartridge slots' ROM numbers. Elkulator does the same.
 pub const ADFS_ROM_SLOT: u8 = 15;
 pub const DFS_ROM_SLOT: u8 = 3;
+/// Where ADFS goes when the machine is to start in DFS: below the DFS ROM.
+pub const ADFS_LOW_ROM_SLOT: u8 = 2;
 
 /// Ticks (2 MHz cycles) an analogue conversion takes.
 const CONVERSION_TICKS: u32 = 80;

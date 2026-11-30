@@ -15,6 +15,7 @@ ARGS:
 OPTIONS:
     --tape FILE     put a UEF tape (plain or .gz) in the cassette recorder
     --plus3         fit the Plus 3 disc system (Plus 1 is fitted unless --no-plus1)
+    --dfs           with the Plus 3, start in DFS instead of ADFS (implies --plus3)
     --no-plus1      leave the Plus 1 off (no joysticks, printer or expansion ROM)
     --disk FILE     put a disc image (.adf .adl .ssd .dsd) in drive 0 (implies --plus3)
     --disk1 FILE    ... in drive 1
@@ -28,6 +29,7 @@ pub struct Options {
     pub tape: Option<PathBuf>,
     pub debug: bool,
     pub plus3: bool,
+    pub dfs: bool,
     pub no_plus1: bool,
     pub disks: [Option<PathBuf>; 2],
     pub help: bool,
@@ -42,6 +44,10 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
             "-h" | "--help" => options.help = true,
             "--debug" => options.debug = true,
             "--plus3" => options.plus3 = true,
+            "--dfs" => {
+                options.plus3 = true;
+                options.dfs = true;
+            }
             "--no-plus1" => options.no_plus1 = true,
             "--disk" | "--disk1" => {
                 let file = args.next().ok_or(format!("{arg} needs a file name"))?;
@@ -97,6 +103,9 @@ mod tests {
         );
         let o = parse_str(&["--plus3"]).unwrap();
         assert!(o.plus3 && !o.no_plus1 && o.disks == [None, None]);
+        let o = parse_str(&["--dfs"]).unwrap();
+        assert!(o.plus3 && o.dfs, "--dfs implies the Plus 3");
+        assert!(!parse_str(&["--plus3"]).unwrap().dfs);
         assert!(parse_str(&["--disk"]).unwrap_err().contains("--disk needs"));
     }
 

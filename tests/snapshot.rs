@@ -200,3 +200,30 @@ fn a_bad_file_or_a_missing_rom_leaves_the_machine_as_it_was() {
     }
     assert_eq!(state(&e), before, "nothing changed");
 }
+
+#[test]
+fn a_machine_that_starts_in_dfs_is_restored_in_dfs_with_its_workspace() {
+    use electron_rs::machine::electron::DiscRoms;
+    let roms = DiscRoms {
+        dfs_first: true,
+        ..DiscRoms::default()
+    };
+    let Some(original) = common::booted_with(true, Some(roms), 300) else {
+        return;
+    };
+    let bytes = snapshot::save(&original).unwrap();
+    let Some(mut copy) = common::booted_expanded(true, false, 1) else {
+        return;
+    };
+    snapshot::load(&mut copy, &bytes, Path::new(common::ROM_DIR)).unwrap();
+    assert!(copy.memory_has_rom_for_tests(2), "ADFS below the DFS");
+    assert!(!copy.memory_has_rom_for_tests(15));
+    assert!(copy.memory_has_rom_for_tests(3));
+    for addr in 0xB500..0xB800u16 {
+        assert_eq!(
+            copy.bus.peek(addr),
+            original.bus.peek(addr),
+            "DFS workspace at {addr:04X}"
+        );
+    }
+}

@@ -55,6 +55,7 @@ pub struct ElectronApp {
     fast_tape: bool,
     /// The arrow keys and Space work the Plus 1's joystick.
     joystick_keys: bool,
+    dfs_first: bool,
     /// The last quick save (F6), in memory.
     quick_state: Option<Vec<u8>>,
     help_open: bool,
@@ -115,6 +116,7 @@ impl ElectronApp {
             volume: settings.volume,
             fast_tape: settings.fast_tape,
             joystick_keys: settings.joystick_keys,
+            dfs_first: settings.dfs_first,
             quick_state: None,
             help_open: false,
             about_open: false,
@@ -126,7 +128,8 @@ impl ElectronApp {
             if settings.plus1 && !options.no_plus1 {
                 app.set_plus1(true);
             }
-            if settings.plus3 || options.plus3 {
+            app.dfs_first = settings.dfs_first || options.dfs;
+            if settings.plus3 || options.plus3 || options.dfs {
                 app.set_plus3(true);
             }
             for (drive, path) in options.disks.iter().enumerate() {
@@ -160,6 +163,7 @@ impl ElectronApp {
         Settings {
             plus1: self.electron.bus.plus1.is_some(),
             plus3: self.electron.bus.plus3.is_some(),
+            dfs_first: self.dfs_first,
             volume: self.volume,
             muted: self.muted,
             fast_tape: self.fast_tape,
@@ -244,7 +248,11 @@ impl ElectronApp {
     /// Fit or remove the Plus 3 (and start the machine afresh).
     pub fn set_plus3(&mut self, on: bool) {
         if on {
-            if let Err(e) = self.electron.fit_plus3(&self.rom_dir, DiscRoms::default()) {
+            let roms = DiscRoms {
+                dfs_first: self.dfs_first,
+                ..DiscRoms::default()
+            };
+            if let Err(e) = self.electron.fit_plus3(&self.rom_dir, roms) {
                 self.status = format!("Cannot fit the Plus 3: {e}");
                 return;
             }
@@ -533,6 +541,17 @@ impl ElectronApp {
                     .changed()
                 {
                     self.set_plus3(plus3);
+                }
+                let mut dfs_first = self.dfs_first;
+                if ui
+                    .add_enabled(
+                        plus3,
+                        egui::Checkbox::new(&mut dfs_first, "Start the Plus 3 in DFS, not ADFS"),
+                    )
+                    .changed()
+                {
+                    self.dfs_first = dfs_first;
+                    self.set_plus3(true);
                 }
                 ui.label("(changing either switches the Electron off and on)");
                 ui.separator();
@@ -1011,6 +1030,26 @@ mod expansion_tests {
         };
         assert!(app.electron.bus.plus1.is_none());
         assert!(app.electron.bus.plus3.is_some());
+    }
+
+    #[test]
+    fn the_plus_3_can_start_in_dfs_and_the_choice_is_remembered() {
+        use crate::machine::expansion::{ADFS_LOW_ROM_SLOT, ADFS_ROM_SLOT};
+        let Some(mut app) = app_with(Options {
+            dfs: true,
+            ..Options::default()
+        }) else {
+            return;
+        };
+        assert!(app.settings().dfs_first && app.settings().plus3);
+        assert!(app.electron.memory_has_rom_for_tests(ADFS_LOW_ROM_SLOT));
+        assert!(!app.electron.memory_has_rom_for_tests(ADFS_ROM_SLOT));
+        app.dfs_first = false;
+        app.set_plus3(true);
+        assert!(app.electron.memory_has_rom_for_tests(ADFS_ROM_SLOT));
+        assert!(!app.electron.memory_has_rom_for_tests(ADFS_LOW_ROM_SLOT));
+        app.set_plus3(false);
+        assert!(!app.electron.memory_has_rom_for_tests(ADFS_ROM_SLOT));
     }
 
     #[test]

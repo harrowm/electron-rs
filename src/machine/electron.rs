@@ -7,7 +7,9 @@ use m6502::{Cpu, Nmos};
 use super::bus::ElectronBus;
 use super::debug::{HistoryEntry, StopReason};
 use super::disk::DiskImage;
-use super::expansion::{ADFS_ROM_SLOT, DFS_ROM_SLOT, PLUS1_ROM_SLOT, Plus1, Plus3};
+use super::expansion::{
+    ADFS_LOW_ROM_SLOT, ADFS_ROM_SLOT, DFS_ROM_SLOT, PLUS1_ROM_SLOT, Plus1, Plus3,
+};
 use super::memory::RomError;
 use super::ula::Ula;
 
@@ -19,6 +21,9 @@ pub const TICKS_PER_FRAME: u64 = 40_000;
 pub struct DiscRoms {
     pub adfs: bool,
     pub dfs: bool,
+    /// Put ADFS in a slot below the DFS, so that the machine starts as a DFS
+    /// machine (the highest slot wins); `*ADFS` and `*DFS` switch either way.
+    pub dfs_first: bool,
 }
 
 impl Default for DiscRoms {
@@ -27,6 +32,7 @@ impl Default for DiscRoms {
         DiscRoms {
             adfs: true,
             dfs: true,
+            dfs_first: false,
         }
     }
 }
@@ -87,12 +93,15 @@ impl Electron {
         let read = |name: &str| {
             std::fs::read(dir.join(name)).map_err(|e| RomError(format!("{name}: {e}")))
         };
-        match roms.adfs {
-            true => self
-                .bus
-                .memory
-                .load_rom(ADFS_ROM_SLOT, &read("adfs.rom")?)?,
-            false => self.bus.memory.unload_rom(ADFS_ROM_SLOT),
+        self.bus.memory.unload_rom(ADFS_ROM_SLOT);
+        self.bus.memory.unload_rom(ADFS_LOW_ROM_SLOT);
+        if roms.adfs {
+            let slot = if roms.dfs_first {
+                ADFS_LOW_ROM_SLOT
+            } else {
+                ADFS_ROM_SLOT
+            };
+            self.bus.memory.load_rom(slot, &read("adfs.rom")?)?;
         }
         match roms.dfs {
             true => {
@@ -109,6 +118,7 @@ impl Electron {
 
     pub fn remove_plus3(&mut self) {
         self.bus.memory.unload_rom(ADFS_ROM_SLOT);
+        self.bus.memory.unload_rom(ADFS_LOW_ROM_SLOT);
         self.bus.memory.unload_rom(DFS_ROM_SLOT);
         self.bus.plus3 = None;
     }

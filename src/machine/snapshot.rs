@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 
 use super::disk::DiskImage;
 use super::electron::{DiscRoms, Electron};
-use super::expansion::{ADFS_ROM_SLOT, DFS_ROM_SLOT, Plus1};
+use super::expansion::{ADFS_LOW_ROM_SLOT, ADFS_ROM_SLOT, DFS_ROM_SLOT, Plus1};
 use super::keyboard::Keyboard;
 use super::memory::RAM_SIZE;
 use super::ula::Ula;
@@ -34,6 +34,9 @@ struct Plus3State {
     /// Which disc ROMs it carried, so the same ones can be fitted again.
     adfs: bool,
     dfs: bool,
+    /// ADFS was fitted below the DFS (the machine starts in DFS).
+    #[serde(default)]
+    dfs_first: bool,
     /// The DFS ROM's workspace RAM (empty without the DFS ROM).
     #[serde(default)]
     dfs_workspace: Vec<u8>,
@@ -69,7 +72,8 @@ pub fn save(electron: &Electron) -> Result<Vec<u8>, String> {
         plus3: bus.plus3.as_ref().map(|p| Plus3State {
             drives: p.drives.clone(),
             control: p.control(),
-            adfs: bus.memory.has_rom(ADFS_ROM_SLOT),
+            adfs: bus.memory.has_rom(ADFS_ROM_SLOT) || bus.memory.has_rom(ADFS_LOW_ROM_SLOT),
+            dfs_first: bus.memory.has_rom(ADFS_LOW_ROM_SLOT),
             dfs: bus.memory.has_rom(DFS_ROM_SLOT),
             dfs_workspace: bus.memory.workspace_ram(DFS_ROM_SLOT).to_vec(),
         }),
@@ -135,6 +139,7 @@ pub fn load(electron: &mut Electron, bytes: &[u8], rom_dir: &Path) -> Result<(),
                 DiscRoms {
                     adfs: p3.adfs,
                     dfs: p3.dfs,
+                    dfs_first: p3.dfs_first,
                 },
             )
             .map_err(|e| e.to_string())?,

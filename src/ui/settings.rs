@@ -32,6 +32,8 @@ pub fn config_folder() -> Option<PathBuf> {
 pub struct Settings {
     pub plus1: bool,
     pub plus3: bool,
+    /// With the Plus 3: start in DFS instead of ADFS.
+    pub dfs_first: bool,
     pub volume: f32,
     pub muted: bool,
     /// Run at full speed while a tape is loading.
@@ -46,6 +48,7 @@ impl Default for Settings {
         Settings {
             plus1: true,
             plus3: false,
+            dfs_first: false,
             volume: 0.5,
             muted: false,
             fast_tape: true,
@@ -124,6 +127,7 @@ mod tests {
         let settings = Settings {
             plus1: false,
             plus3: true,
+            dfs_first: true,
             volume: 0.7,
             muted: true,
             fast_tape: false,

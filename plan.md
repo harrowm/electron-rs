@@ -652,8 +652,19 @@ Findings and decisions (several were found by disassembling the ROMs with `examp
    `Memory::set_workspace_ram(slot, offset)` makes the tail of a slot writable; `fit_plus3` does it for the
    DFS from `$AC00`, and save states carry the contents. `*CAT`, `*LOAD` and `*SAVE` work on a DFS disc
    (`tests/expansion.rs`). `DiskImage::add_file` now puts files in directory `$`, which DFS needs to find them
-   (they were in directory ` `). Whether a real Plus 3 gives this ROM RAM there is not known: it is what the
-   ROM needs, and the Plus 3's own filing system, ADFS, uses none.
+   (they were in directory ` `).
+
+   **Checked against Elkulator** (the `dmcoles/elkulator` fork, `src/mem.c`): it also loads `dfs.rom` into bank 3
+   and makes that whole 16K bank writable (`if (extrom && rombank==0x3 && plus3 && dfsena) dfs[addr&0x3FFF]=val;`),
+   so Elkulator agrees that this ROM needs RAM in its own slot; ours is narrower (only `$AC00` up, where the
+   image is zero). Its ADFS is in bank 15, as here. The Solid Elite README (ebenupton/solid-elite-acorn-electron)
+   runs on "a Plus 3 with the ACP 1770 DFS and sideways RAM" and says DFS in a slot below 12 has only been tried
+   in emulators. I found no source saying what a real Plus 3 does, so whether the hardware gives the DFS
+   ROM RAM there remains unknown.
+   **UI:** the Hardware menu has "Start the Plus 3 in DFS, not ADFS" (`--dfs` on the command line, remembered in
+   the settings). It puts ADFS in slot 2, below the DFS in slot 3, so DFS has priority (`DiscRoms::dfs_first`).
+   `*DISC` then switches to DFS from ADFS and `*ADFS` goes the other way, but ADFS refuses a DFS disc ("Bad FS
+   map"), as it should.
 6. Not done: the cartridge slots as a feature (any ROM can be loaded into a slot through
    `Memory::load_rom`, but there is no menu item yet), banked cartridges (Mega Games Cartridge), RS423, JIM
    paged RAM, ADFS formatting (needs `*FORM` and the write-track command: atom-rs's chip clears the track only),
@@ -698,7 +709,7 @@ Findings and decisions (several were found by disassembling the ROMs with `examp
 All nine milestones are done and committed, with the exceptions listed above. What has *not* been done and
 needs a human:
 
-1. **Create the GitHub repository and push** (there is no remote). CI and the release workflow are untried.
+1. ~~Create the GitHub repository and push~~ Done: <https://github.com/harrowm/electron-rs>; CI passes and v0.1.0 is released.
 2. **Listen to it and watch the window.** Sound and the egui window were measured and smoke-tested only.
 3. ~~The DFS ROM does not read discs~~ Fixed: see M7 finding 5.
 4. **Play real software.** There is no game archive for the Electron in the tests (the first piece of real

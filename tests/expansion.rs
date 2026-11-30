@@ -202,6 +202,7 @@ fn a_plus_3_with_only_the_dfs_rom_is_a_dfs_machine_that_reads_dfs_discs() {
         Some(DiscRoms {
             adfs: false,
             dfs: true,
+            dfs_first: false,
         }),
         300,
     ) else {
@@ -227,6 +228,7 @@ fn with_both_roms_adfs_is_the_default() {
     let both = DiscRoms {
         adfs: true,
         dfs: true,
+        dfs_first: false,
     };
     let Some(e) = common::booted_with(false, Some(both), 300) else {
         return;
@@ -241,6 +243,7 @@ fn the_dfs_can_save_a_file_and_read_it_back_and_a_save_state_keeps_its_workspace
         Some(DiscRoms {
             adfs: false,
             dfs: true,
+            dfs_first: false,
         }),
         300,
     ) else {
@@ -265,4 +268,41 @@ fn the_dfs_can_save_a_file_and_read_it_back_and_a_save_state_keeps_its_workspace
     for (i, b) in (0x2000usize..0x2100).enumerate() {
         assert_eq!(f.bus.memory.ram[b], (i * 5 + 1) as u8, "byte {i}");
     }
+}
+
+#[test]
+fn dfs_first_starts_in_dfs_and_reads_a_dfs_disc() {
+    let roms = DiscRoms {
+        dfs_first: true,
+        ..DiscRoms::default()
+    };
+    let Some(mut e) = common::booted_with(true, Some(roms), 300) else {
+        return;
+    };
+    assert!(screen(&e).contains("ACP 1770 DFS"), "{}", screen(&e));
+    assert!(!screen(&e).contains("Acorn ADFS"), "{}", screen(&e));
+    // A DFS disc reads.
+    let data: Vec<u8> = (0..300u32).map(|i| (i * 3 + 1) as u8).collect();
+    let mut disc = DiskImage::blank_80_track(1);
+    disc.add_file("HELLO", 0x1900, 0x1900, &data).unwrap();
+    e.insert_disk(0, disc).unwrap();
+    common::command(&mut e, "*CAT", 200);
+    assert!(screen(&e).contains("HELLO"), "{}", screen(&e));
+    common::command(&mut e, "*LOAD HELLO 2000", 300);
+    assert_eq!(&e.bus.memory.ram[0x2000..0x2000 + 300], &data[..]);
+}
+
+#[test]
+fn with_adfs_first_the_dfs_is_still_there_through_star_disc() {
+    let Some(mut e) = common::booted_with(true, Some(DiscRoms::default()), 300) else {
+        return;
+    };
+    assert!(screen(&e).contains("Acorn ADFS"), "{}", screen(&e));
+    let data: Vec<u8> = (0..300u32).map(|i| (i * 3 + 1) as u8).collect();
+    let mut disc = DiskImage::blank_80_track(1);
+    disc.add_file("HELLO", 0x1900, 0x1900, &data).unwrap();
+    e.insert_disk(0, disc).unwrap();
+    common::command(&mut e, "*DISC", 100);
+    common::command(&mut e, "*CAT", 200);
+    assert!(screen(&e).contains("HELLO"), "{}", screen(&e));
 }
