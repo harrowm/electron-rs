@@ -187,6 +187,7 @@ impl Bus for ElectronBus {
                     plus3.write(addr, value);
                 }
             }
+            Region::PagedRom(_) => self.memory.write_rom(region, addr, value),
             _ => {} // ROM, keyboard and unused expansion space ignore writes
         }
     }

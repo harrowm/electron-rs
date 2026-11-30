@@ -285,6 +285,7 @@ impl DiskImage {
 
         let mut padded = [b' '; CATALOGUE_ENTRY_SIZE];
         padded[..name.len()].copy_from_slice(name.as_bytes());
+        padded[7] = b'$'; // the directory: files made here are in DFS directory `$`
         names[8..16].copy_from_slice(&padded);
 
         let length = data.len() as u32;

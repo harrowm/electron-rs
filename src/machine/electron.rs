@@ -45,6 +45,10 @@ impl Default for Electron {
     }
 }
 
+/// The DFS ROM's code ends at `$ABFF`; from `$AC00` its slot is workspace RAM
+/// (its image is zero there, and it reads and writes `$B500-$BFFF`).
+const DFS_WORKSPACE_OFFSET: usize = 0x2C00;
+
 impl Electron {
     /// An Electron with no ROMs fitted.
     pub fn new() -> Self {
@@ -91,7 +95,12 @@ impl Electron {
             false => self.bus.memory.unload_rom(ADFS_ROM_SLOT),
         }
         match roms.dfs {
-            true => self.bus.memory.load_rom(DFS_ROM_SLOT, &read("dfs.rom")?)?,
+            true => {
+                self.bus.memory.load_rom(DFS_ROM_SLOT, &read("dfs.rom")?)?;
+                self.bus
+                    .memory
+                    .set_workspace_ram(DFS_ROM_SLOT, DFS_WORKSPACE_OFFSET);
+            }
             false => self.bus.memory.unload_rom(DFS_ROM_SLOT),
         }
         self.bus.plus3.get_or_insert_with(Plus3::new);

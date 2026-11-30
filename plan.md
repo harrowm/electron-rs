@@ -644,12 +644,16 @@ Findings and decisions (several were found by disassembling the ROMs with `examp
    axis inverted (`-pos`); the busy bit clears after 80 ticks. Plus 1 registers are exact addresses
    (`FC70-FC72`); the real chip's decoding may mirror them. The RS423 ports (`FC60-FC6F`) are not emulated
    (the ROM lists them).
-5. **KNOWN LIMITATION: the DFS ROM does not read discs.** It starts ("ACP 1770 DFS" banner), `*CAT` runs, but after
-   a probing seek to track 2 it issues no read command, so the catalogue is always empty and `SAVE` prints
-   `Syntax error`. Elkulator runs the same ROM, so a status bit or the unknown bits of the control register
-   (`FCC0`, DFS writes `29`) differ. The controller itself completes a single-density seek (unit-tested). The DFS option
-   exists in the API (`DiscRoms`) and has an `#[ignore]` test documenting the failure; the UI only fits ADFS.
-   ADFS is the Plus 3's own filing system and is complete for these purposes.
+5. **The DFS ROM needs workspace RAM in its own slot (fixed after M9).** It looked as if it saw the disc but
+   never read it: after a probing seek it issued no read command. The cause was not the controller. The DFS
+   image is 11K (`$8000-$ABFF`); from `$AC00` the file is all zero and the ROM reads and writes `$B500-$BFFF`
+   as its private workspace (found by tracing the PC and the OSWORD parameter block at `$B790`, which read
+   back as zero). With that area read-only the sector count was always 0, so nothing was ever read. Now
+   `Memory::set_workspace_ram(slot, offset)` makes the tail of a slot writable; `fit_plus3` does it for the
+   DFS from `$AC00`, and save states carry the contents. `*CAT`, `*LOAD` and `*SAVE` work on a DFS disc
+   (`tests/expansion.rs`). `DiskImage::add_file` now puts files in directory `$`, which DFS needs to find them
+   (they were in directory ` `). Whether a real Plus 3 gives this ROM RAM there is not known: it is what the
+   ROM needs, and the Plus 3's own filing system, ADFS, uses none.
 6. Not done: the cartridge slots as a feature (any ROM can be loaded into a slot through
    `Memory::load_rom`, but there is no menu item yet), banked cartridges (Mega Games Cartridge), RS423, JIM
    paged RAM, ADFS formatting (needs `*FORM` and the write-track command: atom-rs's chip clears the track only),
@@ -696,8 +700,7 @@ needs a human:
 
 1. **Create the GitHub repository and push** (there is no remote). CI and the release workflow are untried.
 2. **Listen to it and watch the window.** Sound and the egui window were measured and smoke-tested only.
-3. **The DFS ROM** (M7 finding 5) does not read discs; probably a status bit or the control register's unknown
-   bits. A trace against Elkulator would settle it.
+3. ~~The DFS ROM does not read discs~~ Fixed: see M7 finding 5.
 4. **Play real software.** There is no game archive for the Electron in the tests (the first piece of real
    software beyond the OS and BASIC is Acorn's Welcome disc, read but not run). Raster-effect games are the test of
    the video timing at sub-tick level.

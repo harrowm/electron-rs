@@ -192,12 +192,10 @@ fn without_the_plus_3_there_is_no_adfs() {
 
 // ---- Plus 3: DFS --------------------------------------------------------------------
 
-/// KNOWN LIMITATION (see plan.md, M7): the DFS ROM starts and `*CAT` runs, but
-/// it never reads the disc: after a probing seek to track 2 it issues no read
-/// command. Elkulator runs the same ROM, so something in the controller's
-/// status or the control register differs. Not fixed.
+/// The DFS ROM keeps its workspace in the unused top of its own 16K slot
+/// (`$AC00` up), so that part must be RAM (plan.md, M7 finding 5). Without it
+/// the ROM saw the disc but read nothing.
 #[test]
-#[ignore = "the DFS ROM does not read discs yet"]
 fn a_plus_3_with_only_the_dfs_rom_is_a_dfs_machine_that_reads_dfs_discs() {
     let Some(mut e) = common::booted_with(
         true,
@@ -234,4 +232,37 @@ fn with_both_roms_adfs_is_the_default() {
         return;
     };
     assert!(screen(&e).contains("Acorn ADFS"), "{}", screen(&e));
+}
+
+#[test]
+fn the_dfs_can_save_a_file_and_read_it_back_and_a_save_state_keeps_its_workspace() {
+    let Some(mut e) = common::booted_with(
+        true,
+        Some(DiscRoms {
+            adfs: false,
+            dfs: true,
+        }),
+        300,
+    ) else {
+        return;
+    };
+    e.insert_disk(0, DiskImage::blank_80_track(1)).unwrap();
+    for (i, byte) in (0x2000u16..0x2100).enumerate() {
+        e.bus.memory.ram[byte as usize] = (i * 5 + 1) as u8;
+    }
+    common::command(&mut e, "*SAVE DATA 2000 2100", 300);
+    common::command(&mut e, "*CAT", 200);
+    assert!(screen(&e).contains("DATA"), "{}", screen(&e));
+    // A save state must carry the DFS's workspace, or the restored ROM would
+    // lose its place.
+    let bytes = electron_rs::machine::snapshot::save(&e).unwrap();
+    let mut f = common::booted_with(true, None, 1).unwrap();
+    electron_rs::machine::snapshot::load(&mut f, &bytes, std::path::Path::new("roms")).unwrap();
+    for b in 0x2000usize..0x2100 {
+        f.bus.memory.ram[b] = 0;
+    }
+    common::command(&mut f, "*LOAD DATA 2000", 300);
+    for (i, b) in (0x2000usize..0x2100).enumerate() {
+        assert_eq!(f.bus.memory.ram[b], (i * 5 + 1) as u8, "byte {i}");
+    }
 }

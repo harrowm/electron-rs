@@ -110,6 +110,10 @@ pub struct Memory {
     pub ram: Box<[u8; RAM_SIZE]>,
     os: Box<[u8; ROM_SIZE]>,
     roms: [Option<Box<[u8; ROM_SIZE]>>; ROM_SLOTS],
+    /// Per slot: the offset in the slot from which it is RAM, not ROM (a ROM
+    /// that keeps its workspace in its own slot, as the DFS does). `ROM_SIZE`
+    /// means none.
+    workspace_from: [usize; ROM_SLOTS],
 }
 
 impl Default for Memory {
@@ -131,6 +135,7 @@ impl Memory {
             ram: Box::new([0; RAM_SIZE]),
             os: Box::new([0xFF; ROM_SIZE]),
             roms: Default::default(),
+            workspace_from: [ROM_SIZE; ROM_SLOTS],
         }
     }
 
@@ -160,9 +165,48 @@ impl Memory {
         self.load_rom(slot, &repeated)
     }
 
+    /// Make the part of a slot from `offset` (from the start of the slot)
+    /// writable. The DFS ROM's image stops short of the end of its 16K and
+    /// it keeps its workspace in the rest of the slot, so that part must hold
+    /// what is written to it. It starts out as it was loaded (zero).
+    pub fn set_workspace_ram(&mut self, slot: u8, offset: usize) {
+        assert!(offset <= ROM_SIZE);
+        self.workspace_from[slot as usize] = offset;
+    }
+
+    /// The slot's workspace RAM (empty if it has none or no ROM).
+    pub fn workspace_ram(&self, slot: u8) -> &[u8] {
+        let from = self.workspace_from[slot as usize];
+        self.roms[slot as usize]
+            .as_ref()
+            .map_or(&[][..], |rom| &rom[from..])
+    }
+
+    /// Put back workspace RAM saved earlier.
+    pub fn restore_workspace_ram(&mut self, slot: u8, bytes: &[u8]) {
+        let from = self.workspace_from[slot as usize];
+        if let Some(rom) = self.roms[slot as usize].as_mut() {
+            let n = bytes.len().min(ROM_SIZE - from);
+            rom[from..from + n].copy_from_slice(&bytes[..n]);
+        }
+    }
+
+    /// A write into a paged slot: it lands only in the slot's workspace RAM.
+    pub fn write_rom(&mut self, region: Region, addr: u16, value: u8) {
+        if let Region::PagedRom(n) = region {
+            let offset = addr as usize & (ROM_SIZE - 1);
+            if offset >= self.workspace_from[n as usize]
+                && let Some(rom) = self.roms[n as usize].as_mut()
+            {
+                rom[offset] = value;
+            }
+        }
+    }
+
     /// Take a ROM out of its slot.
     pub fn unload_rom(&mut self, slot: u8) {
         self.roms[slot as usize] = None;
+        self.workspace_from[slot as usize] = ROM_SIZE;
     }
 
     /// Load the OS and BASIC from `dir` (`os100.rom`, `basic2.rom`).
@@ -294,6 +338,31 @@ mod tests {
         m.load_os(&os).unwrap();
         assert_eq!(m.os_byte(0xC000), 0x11);
         assert_eq!(m.os_byte(0xFFFF), 0x22);
+    }
+
+    #[test]
+    fn a_slots_workspace_is_ram_and_the_rest_stays_rom() {
+        let mut m = Memory::new();
+        m.load_rom(3, &[0x11; ROM_SIZE]).unwrap();
+        let region = Region::PagedRom(3);
+        m.write_rom(region, 0x9000, 0x22);
+        assert_eq!(m.read_rom(region, 0x9000), Some(0x11), "no workspace yet");
+        m.set_workspace_ram(3, 0x2C00);
+        m.write_rom(region, 0xAB00, 0x33);
+        assert_eq!(m.read_rom(region, 0xAB00), Some(0x11), "below it: ROM");
+        m.write_rom(region, 0xAC00, 0x44);
+        m.write_rom(region, 0xBFFF, 0x55);
+        assert_eq!(m.read_rom(region, 0xAC00), Some(0x44));
+        assert_eq!(m.read_rom(region, 0xBFFF), Some(0x55));
+        let saved = m.workspace_ram(3).to_vec();
+        assert_eq!(saved.len(), 0x1400);
+        m.write_rom(region, 0xAC00, 0);
+        m.restore_workspace_ram(3, &saved);
+        assert_eq!(m.read_rom(region, 0xAC00), Some(0x44));
+        m.write_rom(Region::Os, 0xC000, 1); // not a slot: ignored
+        m.unload_rom(3);
+        assert!(m.workspace_ram(3).is_empty());
+        m.restore_workspace_ram(3, &saved); // no ROM: nothing to do
     }
 
     #[test]

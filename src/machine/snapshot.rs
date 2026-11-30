@@ -34,6 +34,9 @@ struct Plus3State {
     /// Which disc ROMs it carried, so the same ones can be fitted again.
     adfs: bool,
     dfs: bool,
+    /// The DFS ROM's workspace RAM (empty without the DFS ROM).
+    #[serde(default)]
+    dfs_workspace: Vec<u8>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -68,6 +71,7 @@ pub fn save(electron: &Electron) -> Result<Vec<u8>, String> {
             control: p.control(),
             adfs: bus.memory.has_rom(ADFS_ROM_SLOT),
             dfs: bus.memory.has_rom(DFS_ROM_SLOT),
+            dfs_workspace: bus.memory.workspace_ram(DFS_ROM_SLOT).to_vec(),
         }),
     };
     let json = serde_json::to_vec(&snapshot).map_err(|e| e.to_string())?;
@@ -147,6 +151,8 @@ pub fn load(electron: &mut Electron, bytes: &[u8], rom_dir: &Path) -> Result<(),
     bus.plus1 = snapshot.plus1;
     if let (Some(p3), Some(state)) = (bus.plus3.as_mut(), snapshot.plus3) {
         p3.drives = state.drives;
+        bus.memory
+            .restore_workspace_ram(DFS_ROM_SLOT, &state.dfs_workspace);
         p3.reset();
         p3.restore_control(state.control);
     }
