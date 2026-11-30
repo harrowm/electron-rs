@@ -219,16 +219,40 @@ impl Electron {
         /// Padding at the end of the OS ROM, where the rewritten text is put.
         const SCRATCH: u16 = 0xFB80;
         let pc = self.cpu.regs.pc;
+        // Waiting out the time a tape would take (see `TapeShim::stall`): the CPU
+        // spins on a `JMP` to itself, so interrupts run as usual, until it is over.
+        if let Some(stall) = self.bus.shim.as_ref().and_then(|s| s.stall) {
+            if self.bus.ticks >= stall.until {
+                self.cpu.regs.pc = stall.resume;
+                if let Some(shim) = self.bus.shim.as_mut() {
+                    shim.stall = None;
+                }
+            }
+            return;
+        }
         if !(matches!(pc, OSFILE | OSFIND | OSCLI) || OTHERS.contains(&pc))
             || self.bus.shim.is_none()
         {
             return;
         }
-        // Keep the disc filing system in charge: put its vectors back if the
-        // program has put the tape's in (as `*TAPE` would).
+        // Keep the disc filing system in charge: if a program has put the tape's
+        // vectors back (a routine in the OS ROM, as `*TAPE` would), put the disc's
+        // back. A vector that points into RAM is the program's own wrapper (a
+        // loader that decrypts what it loads, say) and is left alone.
         if let Some(vectors) = self.bus.shim.as_ref().and_then(|s| s.vectors) {
-            self.bus.memory.ram[0x212..0x220].copy_from_slice(&vectors);
+            for (i, pair) in vectors.chunks(2).enumerate() {
+                let at = 0x212 + 2 * i;
+                let now = [self.bus.memory.ram[at], self.bus.memory.ram[at + 1]];
+                let into_rom = now[1] >= 0xC0;
+                if into_rom && now != [pair[0], pair[1]] {
+                    self.bus.memory.ram[at] = pair[0];
+                    self.bus.memory.ram[at + 1] = pair[1];
+                }
+            }
         }
+        const STALL_AT: u16 = 0xFBF0;
+        let mut stall_started = false;
+        let mut run_at: Option<u16> = None;
         let a = self.cpu.regs.a;
         let pointer = u16::from_le_bytes([self.cpu.regs.x, self.cpu.regs.y]);
         let text_at = |bus: &super::bus::ElectronBus, at: u16| -> String {
@@ -261,14 +285,50 @@ impl Electron {
             }
             OSCLI => {
                 let command = text_at(&self.bus, pointer);
-                (
-                    self.bus.shim.as_mut().and_then(|s| s.command(&command)),
-                    None,
-                )
+                // A load into the stack page is done here (see `TapeShim::low_load`)
+                // and the command made to do nothing.
+                let done = self.bus.shim.as_mut().and_then(|s| {
+                    s.low_load(&command)
+                        .map(|(addr, bytes)| (addr, bytes, None))
+                        .or_else(|| s.hle_command(&command))
+                });
+                if let Some((addr, bytes, run)) = done {
+                    for (i, b) in bytes.iter().enumerate() {
+                        if let Some(cell) = self.bus.memory.ram.get_mut(addr as usize + i) {
+                            *cell = *b;
+                        }
+                    }
+                    run_at = run;
+                    (Some(String::new()), None)
+                } else {
+                    (
+                        self.bus.shim.as_mut().and_then(|s| s.command(&command)),
+                        None,
+                    )
+                }
             }
             _ => return,
         };
+        // A file load while the program has an event handler in RAM (an interval
+        // timer, say) takes as long as the tape would have, in machine time.
+        if let Some(len) = self.bus.shim.as_mut().and_then(|s| s.take_file_len())
+            && self.bus.memory.ram[0x221] < 0x80
+            && matches!(pc, OSFILE | OSCLI)
+            && let Some(shim) = self.bus.shim.as_mut()
+        {
+            shim.stall = Some(super::tapeshim::Stall {
+                resume: pc,
+                until: self.bus.ticks + super::tapeshim::TapeShim::tape_ticks(len),
+            });
+            self.bus
+                .memory
+                .write_os(STALL_AT, &[0x4C, STALL_AT as u8, (STALL_AT >> 8) as u8]);
+            stall_started = true;
+        }
         let Some(text) = replacement else {
+            if stall_started {
+                self.cpu.regs.pc = STALL_AT;
+            }
             return;
         };
         // The tape filing system sets the break/escape effects (OSBYTE &C8, kept at
@@ -290,6 +350,19 @@ impl Electron {
                 self.cpu.regs.y = (SCRATCH >> 8) as u8;
             }
         }
+        if stall_started {
+            self.cpu.regs.pc = STALL_AT;
+        } else if let Some(exec) = run_at {
+            // A run the shim did itself: go straight to the program (it returns
+            // to whoever called OSCLI, as the command would have).
+            self.cpu.regs.pc = exec;
+        }
+    }
+
+    /// Is the shim holding the CPU for the time a tape would have taken? (The
+    /// window runs flat out meanwhile, as it does for a real tape.)
+    pub fn shim_stalling(&self) -> bool {
+        self.bus.shim.as_ref().is_some_and(|s| s.stall.is_some())
     }
 
     pub fn step(&mut self) -> u64 {

@@ -44,7 +44,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,3",
@@ -197,7 +197,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/",
@@ -412,7 +412,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 84,
+      "disc_similarity": 94,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*RUN ARCAD2",
@@ -633,9 +633,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -924,7 +924,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/",
@@ -1479,7 +1479,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
       "disc_similarity": 0,
       "loader_calls": [
@@ -1488,8 +1488,8 @@
         "*RUN\"ELITEdata\"",
         "*/ELITEcode"
       ],
-      "notes": "",
-      "include": null
+      "notes": "The tape is a custom loader reading 76 one-block files by name; there is no filing-system request to answer. The disc version in `discs` is used instead.",
+      "include": false
     },
     {
       "id": "acornsoft/exile",
@@ -1685,7 +1685,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 95,
+      "disc_similarity": 92,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -1747,7 +1747,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 99,
       "loader_calls": [
@@ -1836,7 +1836,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 95,
+      "disc_similarity": 92,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3096,7 +3096,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,3",
@@ -3190,9 +3190,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3267,7 +3267,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 96,
+      "disc_similarity": 98,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -3866,10 +3866,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"GULPER\"\nWELCOME TOLoads in 2.35 mins.>CA.&C00\nBad program\n>"
+        "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,3",
@@ -4193,7 +4192,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "OSFILE load to the file's own address \"Peeko\"",
@@ -4352,7 +4351,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -4960,8 +4959,8 @@
         "*FX15,0",
         "*/MENU"
       ],
-      "notes": "",
-      "include": null
+      "notes": "Hand-checked: the disc reaches the game's own menu (Play Game, Land Scape, Blue Print, Film Strip, File Link). The comparison with the tape is 0% because the two were caught at different points.",
+      "include": true
     },
     {
       "id": "acornsoft/ricochet",
@@ -5870,7 +5869,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 99,
       "loader_calls": [
@@ -5939,7 +5938,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 100,
       "loader_calls": [
@@ -6005,7 +6004,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 95,
+      "disc_similarity": 92,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -6018,6 +6017,19 @@
         "*RUN"
       ],
       "notes": "",
+      "include": null
+    }
+  ],
+  "discs": [
+    {
+      "id": "acornsoft/elite",
+      "title": "Elite",
+      "year": "1984",
+      "publishers": [
+        "Acornsoft"
+      ],
+      "url": "https://elite.bbcelite.com/versions/elite/elite-electron-ib-acornsoft.ssd",
+      "notes": "Elite as a disc image from Mark Moxon's elite.bbcelite.com (built from Ian Bell's Acornsoft UEF): boots with Shift-Break (*DBOOT on the card). Saving and loading commanders still goes to cassette: the disc loads the cassette version.",
       "include": null
     }
   ]

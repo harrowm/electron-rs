@@ -175,6 +175,17 @@ impl ElectronBus {
                 let mut vectors = [0u8; 14];
                 vectors.copy_from_slice(&self.memory.ram[0x212..0x220]);
                 shim.vectors = Some(vectors);
+                let catalogue = image.catalogue();
+                shim.attach_data(|name| {
+                    let entry = catalogue
+                        .iter()
+                        .find(|f| f.name.eq_ignore_ascii_case(name))?;
+                    Some((
+                        image.read_file(name)?,
+                        entry.load_address as u16,
+                        entry.exec_address as u16,
+                    ))
+                });
                 self.shim = Some(shim);
             }
         }

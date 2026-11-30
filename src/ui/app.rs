@@ -412,7 +412,9 @@ impl ElectronApp {
     /// The speed we really run at: the slider, or flat out while a tape loads.
     fn effective_speed(&self) -> f32 {
         let tape = &self.electron.bus.tape;
-        let playing = tape.has_tape() && self.electron.bus.ula.motor && !tape.at_end();
+        // A tape playing, or the shim holding the CPU for the time a tape would take.
+        let playing = (tape.has_tape() && self.electron.bus.ula.motor && !tape.at_end())
+            || self.electron.shim_stalling();
         logic::effective_speed(self.speed, self.fast_tape, playing)
     }
 

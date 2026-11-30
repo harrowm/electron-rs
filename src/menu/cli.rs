@@ -169,13 +169,16 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
     match o.format {
         Format::Mmb => {
             let placed = build::layout_card(&items);
-            let card = build::build_mmb(&placed, &name)?;
+            let cache = source::cache_folder(o.cache.as_deref());
+            let extras =
+                super::archive::fetch_discs(catalogue, &cache, &|line| eprintln!("{line}"));
+            let card = build::build_mmb(&placed, &extras, &name)?;
             let path = o.out.join(format!("{stem}.mmb"));
             std::fs::write(&path, card.to_bytes())
                 .map_err(|e| format!("{}: {e}", path.display()))?;
             println!(
                 "{} titles on an SD card image, {} ({} left off: see the catalogue)",
-                placed.len(),
+                placed.len() + extras.len(),
                 path.display(),
                 skipped
             );

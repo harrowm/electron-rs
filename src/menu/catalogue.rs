@@ -87,10 +87,31 @@ impl Title {
     }
 }
 
+/// A game published as a disc image that boots itself, put on the card as it is
+/// (it is fetched once from `url`, not made from a tape).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DiscTitle {
+    pub id: String,
+    pub title: String,
+    pub year: String,
+    pub publishers: Vec<String>,
+    /// Where the `.ssd` comes from.
+    pub url: String,
+    /// What it is and why it is here (hand-written).
+    #[serde(default)]
+    pub notes: String,
+    /// `false` to leave it off the menu.
+    #[serde(default)]
+    pub include: Option<bool>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Catalogue {
     pub version: u32,
     pub titles: Vec<Title>,
+    /// Disc images to add as they are (kept when the catalogue is refreshed).
+    #[serde(default)]
+    pub discs: Vec<DiscTitle>,
 }
 
 impl Default for Catalogue {
@@ -98,6 +119,7 @@ impl Default for Catalogue {
         Catalogue {
             version: VERSION,
             titles: Vec::new(),
+            discs: Vec::new(),
         }
     }
 }
@@ -220,6 +242,7 @@ pub fn scan(
     Catalogue {
         version: VERSION,
         titles,
+        discs: previous.map(|p| p.discs.clone()).unwrap_or_default(),
     }
 }
 

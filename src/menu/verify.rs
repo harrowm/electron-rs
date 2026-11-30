@@ -688,6 +688,12 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
     rig.clear();
     rig.type_line(command);
     rig.frames(1500);
+    // A loader that is timing its tape holds the CPU for as long as the tape
+    // would have taken: let that pass.
+    while rig.e.shim_stalling() {
+        rig.frames(500);
+    }
+    rig.frames(500);
     Ok(judge(&mut rig))
 }
 
@@ -720,6 +726,10 @@ pub fn diagnose(rom_dir: &Path, conversion: &convert::Conversion) -> Result<Stri
     rig.clear();
     rig.type_line(&start);
     rig.frames(2500);
+    while rig.e.shim_stalling() {
+        rig.frames(500);
+    }
+    rig.frames(500);
     let mut out = String::new();
     out.push_str("files (tape name -> disc name, load, exec, length):\n");
     for (f, t) in conversion.files.iter().zip(&conversion.tape_names) {

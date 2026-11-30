@@ -6,7 +6,7 @@
 //! built once; after that it is the user's file, written in place by the
 //! emulator (saved games and all), so it is never rebuilt over their changes.
 
-use super::build::{self, Placed};
+use super::build::{self, ExtraDisc, Placed};
 use super::catalogue::{Catalogue, Title};
 use super::convert::{self, Conversion};
 use super::source::{self, Entry};
@@ -37,16 +37,42 @@ pub fn conversions<'a>(
     Ok(out)
 }
 
-/// An SD card image of the catalogue's menu titles.
+/// Fetch the catalogue's disc-image titles into `cache` (each once) and read
+/// them. One that cannot be fetched is reported through `say` and left out, so a
+/// dead link does not stop the rest of the card being built.
+pub fn fetch_discs(catalogue: &Catalogue, cache: &Path, say: &dyn Fn(&str)) -> Vec<ExtraDisc> {
+    let mut out = Vec::new();
+    for d in catalogue.discs.iter().filter(|d| d.include != Some(false)) {
+        let file = cache.join(format!("{}.ssd", super::tosec::slug(&d.id)));
+        if !file.exists() {
+            say(&format!("fetching {} from {}", d.title, d.url));
+        }
+        match source::download(&d.url, &file)
+            .and_then(|_| std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display())))
+        {
+            Ok(image) => out.push(ExtraDisc {
+                title: d.title.clone(),
+                year: d.year.clone(),
+                image,
+            }),
+            Err(e) => say(&format!("{} left out: {e}", d.title)),
+        }
+    }
+    out
+}
+
+/// An SD card image of the catalogue's menu titles and `extras`.
 pub fn build_card(
     catalogue: &Catalogue,
     entries: &[Entry],
+    extras: &[ExtraDisc],
     name: &str,
 ) -> Result<(Mmb, usize), String> {
     let converted = conversions(catalogue, entries)?;
     let items: Vec<_> = converted.iter().map(|(t, c)| (*t, c)).collect();
     let placed: Vec<Placed> = build::layout_card(&items);
-    Ok((build::build_mmb(&placed, name)?, placed.len()))
+    let count = placed.len() + extras.len();
+    Ok((build::build_mmb(&placed, extras, name)?, count))
 }
 
 /// Make sure the card exists in `cache`, downloading the archive and building it
@@ -72,7 +98,8 @@ pub fn prepare(cache: &Path, rebuild: bool, say: &dyn Fn(&str)) -> Result<PathBu
     let catalogue: Catalogue =
         serde_json::from_str(CATALOGUE).map_err(|e| format!("the built-in catalogue: {e}"))?;
     let entries = source::read_uefs(&zip)?;
-    let (mmb, count) = build_card(&catalogue, &entries, "ACORNSOFT")?;
+    let extras = fetch_discs(&catalogue, cache, say);
+    let (mmb, count) = build_card(&catalogue, &entries, &extras, "ACORNSOFT")?;
     let partial = card.with_extension("part");
     std::fs::write(&partial, mmb.to_bytes()).map_err(|e| format!("{}: {e}", partial.display()))?;
     std::fs::rename(&partial, &card).map_err(|e| format!("{}: {e}", card.display()))?;
@@ -109,9 +136,54 @@ mod tests {
     }
 
     #[test]
+    fn disc_images_are_read_from_the_cache_and_a_dead_link_is_only_reported() {
+        use super::super::catalogue::DiscTitle;
+        let dir = std::env::temp_dir().join(format!("electron-discs-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let disc = |id: &str, url: &str| DiscTitle {
+            id: id.into(),
+            title: id.to_uppercase(),
+            year: "1984".into(),
+            publishers: vec![],
+            url: url.into(),
+            notes: String::new(),
+            include: None,
+        };
+        // One is in the cache already (so is not fetched), one cannot be fetched.
+        std::fs::write(dir.join("acornsoftelite.ssd"), b"image bytes").unwrap();
+        let c = Catalogue {
+            discs: vec![
+                disc("acornsoft/elite", "http://invalid.invalid/elite.ssd"),
+                disc("x/gone", "http://invalid.invalid/gone.ssd"),
+                DiscTitle {
+                    include: Some(false),
+                    ..disc("x/off", "http://invalid.invalid/off.ssd")
+                },
+            ],
+            ..Catalogue::default()
+        };
+        let said = std::sync::Mutex::new(Vec::new());
+        let got = fetch_discs(&c, &dir, &|line| {
+            said.lock().unwrap().push(line.to_string())
+        });
+        assert_eq!(got.len(), 1, "only the cached one");
+        assert_eq!(got[0].title, "ACORNSOFT/ELITE");
+        assert_eq!(got[0].image, b"image bytes");
+        let said = said.into_inner().unwrap();
+        assert!(
+            said.iter().any(|l| l.contains("X/GONE left out")),
+            "{said:?}"
+        );
+        assert!(
+            !said.iter().any(|l| l.contains("X/OFF")),
+            "a title turned off is not even tried"
+        );
+    }
+
+    #[test]
     fn a_missing_title_in_the_archive_is_an_error() {
         let c: Catalogue = serde_json::from_str(CATALOGUE).unwrap();
-        let err = build_card(&c, &[], "X").unwrap_err();
+        let err = build_card(&c, &[], &[], "X").unwrap_err();
         assert!(err.contains("not in the archive"), "{err}");
     }
 }

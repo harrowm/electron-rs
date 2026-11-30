@@ -196,7 +196,7 @@ fn star_menu_starts_the_menu_from_the_card() {
     };
     let (a, b) = (title("FIRST GAME"), title("SECOND GAME"));
     let placed = layout_card(&[(&a, &conversion), (&b, &conversion)]);
-    let card = build_mmb(&placed, "TESTSOFT").unwrap();
+    let card = build_mmb(&placed, &[], "TESTSOFT").unwrap();
     let Some(mut rig) = machine(SdCard::from_bytes(card.to_bytes().to_vec())) else {
         return;
     };
@@ -274,7 +274,7 @@ fn start_title_from_the_menu(conversion: &electron_rs::menu::convert::Conversion
         include: None,
     };
     let placed = layout_card(&[(&title, conversion)]);
-    let card = build_mmb(&placed, "TESTSOFT").unwrap();
+    let card = build_mmb(&placed, &[], "TESTSOFT").unwrap();
     let mut rig = machine(SdCard::from_bytes(card.to_bytes().to_vec()))?;
     run(&mut rig, "*MENU", 900);
     rig.clear();
@@ -355,9 +355,114 @@ fn the_shim_puts_the_disc_filing_system_back_when_a_loader_selects_the_tape() {
         (rig.e.bus.memory.ram[0x212], rig.e.bus.memory.ram[0x213]),
         disc_filev
     );
+    // A vector pointing into RAM is the program's own wrapper (a loader that
+    // decrypts what it loads, say): it is left alone.
+    rig.e.bus.memory.ram[0x212] = 0x37;
+    rig.e.bus.memory.ram[0x213] = 0x0C;
+    rig.e.shim_hook();
+    assert_eq!(
+        (rig.e.bus.memory.ram[0x212], rig.e.bus.memory.ram[0x213]),
+        (0x37, 0x0C)
+    );
     // Selecting no title (the menu) leaves the vectors alone.
     rig.e.bus.select_title(0);
     rig.e.bus.memory.ram[0x212] = 0xD6;
     rig.e.shim_hook();
     assert_eq!(rig.e.bus.memory.ram[0x212], 0xD6);
+}
+
+#[test]
+fn a_load_takes_the_time_a_tape_would_while_a_program_has_an_event_handler() {
+    use electron_rs::menu::build::title_disc;
+    let conversion = nameless_title(&[0xD7, b'"', b'"']);
+    let disc = title_disc(&conversion, '$').unwrap();
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "T", &disc, READ_WRITE).unwrap();
+    let Some(mut rig) = machine(SdCard::from_bytes(mmb.to_bytes().to_vec())) else {
+        return;
+    };
+    run(&mut rig, "*DIN 0 1", 300);
+    rig.e.bus.select_title(1);
+    // The program has put an event handler (in RAM) at EVNTV: the load is timed.
+    rig.e.bus.memory.ram[0x220] = 0x37;
+    rig.e.bus.memory.ram[0x221] = 0x0C;
+    let name = b"PART2\r";
+    rig.e.bus.memory.ram[0x2000..0x2006].copy_from_slice(name);
+    rig.e.cpu.regs.pc = 0xFFF7; // OSCLI
+    rig.e.cpu.regs.x = 0x00;
+    rig.e.cpu.regs.y = 0x20;
+    let text = b"RUN PART2\r";
+    rig.e.bus.memory.ram[0x2000..0x2000 + text.len()].copy_from_slice(text);
+    let before = rig.e.bus.ticks;
+    rig.e.shim_hook();
+    let stall = rig
+        .e
+        .bus
+        .shim
+        .as_ref()
+        .unwrap()
+        .stall
+        .expect("the load is held");
+    assert_eq!(
+        rig.e.cpu.regs.pc, 0xFBF0,
+        "the CPU waits in a loop of its own"
+    );
+    assert_eq!(stall.resume, 0xFFF7);
+    assert!(
+        stall.until - before > 10_000_000,
+        "at least the tape's five seconds of leader"
+    );
+    assert!(rig.e.shim_stalling());
+    // While the time has not passed, the hook leaves the CPU where it is...
+    rig.e.shim_hook();
+    assert_eq!(rig.e.cpu.regs.pc, 0xFBF0);
+    // ...and when it has, the program goes on into OSCLI.
+    rig.e.bus.ticks = stall.until;
+    rig.e.shim_hook();
+    assert_eq!(rig.e.cpu.regs.pc, 0xFFF7);
+    assert!(!rig.e.shim_stalling());
+    // Without an event handler there is no wait.
+    rig.e.bus.memory.ram[0x221] = 0xFF;
+    rig.e.bus.select_title(1);
+    rig.e.cpu.regs.pc = 0xFFF7;
+    rig.e.cpu.regs.x = 0x00;
+    rig.e.cpu.regs.y = 0x20;
+    rig.e.bus.memory.ram[0x2000..0x2000 + text.len()].copy_from_slice(text);
+    rig.e.shim_hook();
+    assert!(!rig.e.shim_stalling());
+}
+
+#[test]
+fn a_disc_image_on_the_card_is_booted_by_the_menu_as_shift_break_would() {
+    use electron_rs::menu::build::{ExtraDisc, build_mmb};
+    // A disc that boots itself (option 3: *EXEC !BOOT) into a BASIC program.
+    let mut image = DiskImage::blank_80_track(1);
+    image.set_title("SELF BOOT");
+    image.add_file("MAIN", 0x1900, 0x8023, PROGRAM).unwrap();
+    image
+        .add_file("!BOOT", 0xFFFF_FFFF, 0xFFFF_FFFF, b"CHAIN \"MAIN\"\r")
+        .unwrap();
+    image.set_boot_option(3);
+    // Only the part up to the last file, as published images often are.
+    let used = image.to_bytes()[..30 * 256].to_vec();
+    let extras = [ExtraDisc {
+        title: "A DISC GAME".into(),
+        year: "1984".into(),
+        image: used,
+    }];
+    let card = build_mmb(&[], &extras, "TESTSOFT").unwrap();
+    assert_eq!(card.name(1), "A DISC GAME");
+    let Some(mut rig) = machine(SdCard::from_bytes(card.to_bytes().to_vec())) else {
+        return;
+    };
+    let screen = run(&mut rig, "*MENU", 900);
+    assert!(screen.contains(">A DISC GAME"), "{screen}");
+    rig.clear();
+    rig.tap("RETURN", false);
+    rig.frames(1200);
+    assert!(
+        rig.printed.contains("FROM THE CARD"),
+        "the disc booted itself:\n{:?}",
+        rig.printed
+    );
 }
