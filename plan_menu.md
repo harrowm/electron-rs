@@ -350,3 +350,9 @@ memory left as a tape machine leaves it). They are listed in the catalogue with 
   `STARscr` that is not on the tape, after `*SHADOW 1`). It is not the language-ROM change (it fails the same with that
   switched off). A random sample of 60 passing titles was re-checked after the latest changes: 59 still pass, Star Wars is
   the one that does not. Look at it first next time.
+
+**Star Wars regression: found and fixed.** `join_pieces` (added for Backgammon) joined any
+BASIC file to a following file at the same addresses, so STARW swallowed STARscr (the
+screen data) and the loader's `*L.STARscr` found nothing. Pieces are now joined only
+when their tape names match (ignoring a leading `*`, as in Backgammon's BCKG, *BCKG,
+BCKG). Star Wars runs again (93% like the tape).

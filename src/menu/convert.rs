@@ -106,7 +106,8 @@ fn join_pieces<'a>(files: impl Iterator<Item = &'a TapeFileData>) -> Vec<TapeFil
     for f in files {
         match out.last_mut() {
             Some(last)
-                if last.load_address == f.load_address
+                if last.name.trim_start_matches('*') == f.name.trim_start_matches('*')
+                    && last.load_address == f.load_address
                     && last.exec_address == f.exec_address
                     && is_basic(&last.data)
                     && !last.data.ends_with(&[0x0D, 0xFF])

@@ -30105,10 +30105,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"STARW\"\n   DOMARK PRESENT\nNot found at line 190\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 93,
       "loader_calls": [],
       "notes": "",
       "include": null
