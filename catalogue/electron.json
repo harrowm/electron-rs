@@ -35358,9 +35358,10 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "stopped",
+        "detail": "USE/EXAMINE - RETURN\nMOVE POINTER - CURSOR DOWN\nLOSE A LIFE - ESCAPE\nSOUND TOGGLE - T\n at line 170\n>"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 21,
       "loader_calls": [],
       "notes": "",
       "include": null

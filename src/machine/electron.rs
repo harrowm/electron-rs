@@ -287,12 +287,13 @@ impl Electron {
                 return;
             }
         }
-        // `OSBYTE &8B` is `*OPT`: options 0, 2 and 3 are the tape's (messages, error
-        // handling, the gap between blocks) and MMFS refuses them with "Bad option".
+        // `OSBYTE &8B` is `*OPT`: options 2 and 3 are the tape's (error handling, the gap
+        // between blocks) and MMFS refuses them with "Bad option". (Option 0, messages,
+        // is the card's too: Quest for Freedom needs it to get through.)
         // A title with its tape shim on means nothing by them on a disc: do nothing.
         if pc == 0xFFF4
             && self.cpu.regs.a == 0x8B
-            && matches!(self.cpu.regs.x, 0 | 2 | 3)
+            && matches!(self.cpu.regs.x, 2 | 3)
             && self.bus.shim.is_some()
         {
             self.cpu.regs.pc = 0xE39E; // an RTS in the OS ROM

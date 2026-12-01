@@ -165,7 +165,7 @@ impl Rig {
         let (a, block) = (regs.a, u16::from_le_bytes([regs.x, regs.y]));
         let word = |at: u16| u16::from_le_bytes([self.e.bus.peek(at), self.e.bus.peek(at + 1)]);
         let line = match entry {
-            OSBYTE if matches!(a, 0x8C | 0x8D | 0xC8 | 0xFD) || self.every_osbyte => {
+            OSBYTE if matches!(a, 0x8B | 0x8C | 0x8D | 0xC8 | 0xFD) || self.every_osbyte => {
                 format!("OSBYTE &{a:02X} X={:02X} Y={:02X}", regs.x, regs.y)
             }
             OSBYTE => return,

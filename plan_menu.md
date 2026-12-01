@@ -383,3 +383,14 @@ BCKG). Star Wars runs again (93% like the tape).
 * Where it stands: 532 tapes run from the card (the three that end blank but look like the tape, 74% to 100%, are
   counted). Not running: The Last Ninja and Last Ninja 2 (blank after the load screen). Millionaire and Bomber Baron
   fail on the tape itself.
+
+**Quest for Freedom: `*OPT 0` is the card's.** The shim made `OSBYTE &8B` with X = 0, 2 or 3 do nothing; but option 0
+(messages) is valid on the card, and Quest for Freedom's loader (`*OPT` then OSBYTE &8B X=0) went wrong without it. Only 2 and 3
+(the tape's error handling and block gap) are skipped now. Quest runs again (99% like the tape).
+
+**Warning: the catalogue's stored results are not all current.** `verify` only runs titles it has no result for, so a title
+that passed once keeps its result however much the shim changes later. Re-checking after these changes found two stale
+passes: Quest for Freedom (fixed above) and **Warehouse**, which fails from the card at the current code (it ends with an error at
+line 170 after a key is pressed: BASIC calls `&5A8`, where nothing is, after an interrupt returns into BASIC's ROM; it passed
+when OSBYTE &8B was handled, commit `ee652c2`). Not yet bisected. A full re-verify (about 2 hours) would show how many other
+titles are stale.
