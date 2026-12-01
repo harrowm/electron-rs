@@ -737,6 +737,14 @@ fn settle(rig: &mut Rig) {
         }
     }
     rig.frames(500);
+    // A game may sit on a blank screen between loading stages (decompressing, say): give
+    // it a while longer to show something.
+    for _ in 0..24 {
+        if !rig.picture_is_blank() {
+            break;
+        }
+        rig.frames(500);
+    }
 }
 
 /// Start title number `position` (from 0, in the menu's title order) from the menu on
