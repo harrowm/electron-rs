@@ -132,7 +132,7 @@ impl Rig {
             if self.trace_calls && matches!(pc, OSFILE | OSFIND | OSCLI | OSBYTE) {
                 self.os_call(pc);
             }
-            if self.e.bus.shim.is_some() {
+            if self.e.bus.shim.is_some() || self.e.bus.mmc.is_some() {
                 self.e.shim_hook();
             }
             self.e.cpu.step(&mut self.e.bus);
@@ -876,6 +876,48 @@ pub fn diagnose(rom_dir: &Path, conversion: &convert::Conversion) -> Result<Stri
         tail(&rig.printed, 300),
         rig.e.cpu.regs.pc,
         rig.e.bus.shim.as_ref().map(|s| s.cursor()),
+        rig.e.screen_string()
+    ));
+    Ok(out)
+}
+
+/// Boot a disc image from the card as `run_disc_image` does and describe what happened:
+/// the files on it, every filing-system call, what was printed and what is on the screen.
+pub fn diagnose_disc_image(rom_dir: &Path, image: &[u8]) -> Result<String, String> {
+    let mut bytes = image.to_vec();
+    bytes.resize(mmb::DISC_BYTES.max(bytes.len()), 0);
+    let disc = DiskImage::from_bytes(bytes, 1)?;
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "DISC", &disc, mmb::READ_WRITE)?;
+    let mut e = Electron::new();
+    e.bus
+        .memory
+        .load_standard_roms(rom_dir)
+        .map_err(|e| e.to_string())?;
+    e.fit_card(rom_dir, SdCard::from_bytes(mmb.to_bytes().to_vec()))
+        .map_err(|e| e.to_string())?;
+    e.power_on();
+    let mut rig = Rig::new(e);
+    rig.frames(600);
+    rig.trace_calls = true;
+    rig.clear();
+    rig.type_line("*DBOOT 1");
+    rig.frames(2500);
+    let mut out = String::from("files on the disc:\n");
+    for f in disc.catalogue() {
+        out.push_str(&format!(
+            "  {}.{}  &{:X} &{:X} {}\n",
+            f.directory, f.name, f.load_address, f.exec_address, f.length
+        ));
+    }
+    out.push_str("\ncalls:\n");
+    for c in &rig.calls {
+        out.push_str(&format!("  {c}\n"));
+    }
+    out.push_str(&format!(
+        "\nprinted (end): {:?}\n\npc &{:04X}\n\nscreen:\n{}\n",
+        tail(&rig.printed, 400),
+        rig.e.cpu.regs.pc,
         rig.e.screen_string()
     ));
     Ok(out)

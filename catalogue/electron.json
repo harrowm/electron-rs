@@ -40676,7 +40676,7 @@
       "entry": "Brian Jacks Superstar Challenge (1985)(Martech)/Brian Jacks Superstar Challenge (1985)(Martech).ssd",
       "disc_result": {
         "result": "stopped",
-        "detail": "*DBOOT 1\n>*B.\nBASIC\n>CH.\"BRIAN\"\nBad command at line 250\n>"
+        "detail": "Bad program\n>\nBad program\n>\nBad program\n>"
       },
       "notes": "",
       "include": null
@@ -41371,8 +41371,7 @@
       "url": "",
       "entry": "Mineshaft (1984)(Durell Software)/Mineshaft (1984)(Durell Software).ssd",
       "disc_result": {
-        "result": "stopped",
-        "detail": ">*DBOOT 1\n>*B.\nBASIC\n>CH.\"MINE\"\nBad command at line 1\n>_"
+        "result": "running"
       },
       "notes": "",
       "include": null

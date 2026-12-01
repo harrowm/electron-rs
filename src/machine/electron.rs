@@ -230,6 +230,25 @@ impl Electron {
             }
             return;
         }
+        // Watford DFS's `*MRUN` and `*MLOAD` (load high, then move down, so that a
+        // program can load over the disc filing system's workspace): the card's MMFS
+        // keeps its workspace in its own sideways RAM, so a plain `*RUN` or `*LOAD`
+        // does the same job. Disc images made for the Watford DFS use them.
+        if pc == OSCLI && self.bus.mmc.is_some() {
+            let pointer = u16::from_le_bytes([self.cpu.regs.x, self.cpu.regs.y]);
+            let text: String = (0..120u16)
+                .map(|i| self.bus.peek(pointer.wrapping_add(i)))
+                .take_while(|&b| b != 0x0D && b != 0)
+                .map(|b| b as char)
+                .collect();
+            if let Some(new) = watford_to_plain(&text) {
+                let mut bytes = new.into_bytes();
+                bytes.push(0x0D);
+                self.bus.memory.write_os(SCRATCH, &bytes);
+                self.cpu.regs.x = SCRATCH as u8;
+                self.cpu.regs.y = (SCRATCH >> 8) as u8;
+            }
+        }
         if !(matches!(pc, OSFILE | OSFIND | OSCLI) || OTHERS.contains(&pc))
             || self.bus.shim.is_none()
         {
@@ -385,7 +404,7 @@ impl Electron {
             };
             self.bus.debug.record(entry);
         }
-        if self.bus.shim.is_some() {
+        if self.bus.shim.is_some() || self.bus.mmc.is_some() {
             self.shim_hook();
         }
         let cycles = self.cpu.step(&mut self.bus);
@@ -438,7 +457,7 @@ impl Electron {
     /// short, so it can end a few ticks over).
     pub fn run_until(&mut self, ticks: u64) {
         while self.bus.ticks < ticks {
-            if self.bus.shim.is_some() {
+            if self.bus.shim.is_some() || self.bus.mmc.is_some() {
                 self.shim_hook();
             }
             self.cpu.step(&mut self.bus);
@@ -448,5 +467,46 @@ impl Electron {
     /// Run for 20 ms of emulated time.
     pub fn run_frame(&mut self) {
         self.run_until(self.bus.ticks + TICKS_PER_FRAME);
+    }
+}
+
+/// `*MRUN name` or `*MLOAD name addr` (and their abbreviations `MR.`, `ML.`) as the
+/// `*RUN` or `*LOAD` that does the same on the card; `None` for any other command.
+fn watford_to_plain(command: &str) -> Option<String> {
+    let text = command.trim_start_matches(['*', ' ']);
+    let letters = text.chars().take_while(|c| c.is_ascii_alphabetic()).count();
+    let (word, after) = text.split_at(letters);
+    let upper = word.to_ascii_uppercase();
+    let dotted = after.starts_with('.');
+    let verb = if upper == "MRUN" || (upper == "MR" && dotted) {
+        "RUN"
+    } else if upper == "MLOAD" || (upper == "ML" && dotted) {
+        "LOAD"
+    } else {
+        return None;
+    };
+    let rest = after.strip_prefix('.').unwrap_or(after).trim_start();
+    Some(format!("{verb} {rest}"))
+}
+
+#[cfg(test)]
+mod watford_tests {
+    use super::watford_to_plain;
+
+    #[test]
+    fn mrun_and_mload_become_run_and_load() {
+        assert_eq!(watford_to_plain("MRUN SHAFT").as_deref(), Some("RUN SHAFT"));
+        assert_eq!(
+            watford_to_plain("*MR.  JACKS ").as_deref(),
+            Some("RUN JACKS ")
+        );
+        assert_eq!(
+            watford_to_plain("mload FILE 3000").as_deref(),
+            Some("LOAD FILE 3000")
+        );
+        assert_eq!(watford_to_plain("ML.X").as_deref(), Some("LOAD X"));
+        assert_eq!(watford_to_plain("RUN X"), None);
+        assert_eq!(watford_to_plain("MR X"), None, "MR needs its dot");
+        assert_eq!(watford_to_plain("MODE 1"), None);
     }
 }

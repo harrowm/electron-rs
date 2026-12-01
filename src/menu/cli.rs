@@ -354,6 +354,22 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), String> {
         "why" => {
             let c = Catalogue::load(&o.catalogue_path())?;
             let wanted = o.title.clone().unwrap_or_default().to_ascii_lowercase();
+            // `disc:NAME` is the TOSEC disc image of that name rather than its tape.
+            if let Some(name) = wanted.strip_prefix("disc:") {
+                let disc = c
+                    .discs
+                    .iter()
+                    .find(|d| d.entry.is_some() && d.title.to_ascii_lowercase().contains(name))
+                    .ok_or(format!("no disc image matches {name:?}"))?;
+                let ssds = source::read_ssds(&o.ssd_path()?)?;
+                let entry = ssds
+                    .iter()
+                    .find(|e| Some(&e.path) == disc.entry.as_ref())
+                    .ok_or("the disc image is not in the collection")?;
+                println!("== {} ({}) disc image", disc.title, disc.year);
+                print!("{}", verify::diagnose_disc_image(&o.roms, &entry.bytes)?);
+                return Ok(());
+            }
             let title = c
                 .titles
                 .iter()

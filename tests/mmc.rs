@@ -510,3 +510,16 @@ fn a_missing_mmfs_rom_is_an_error_that_says_how_to_get_it() {
         .unwrap_err();
     assert!(err.to_string().contains("fetch_mmfs.sh"), "{err}");
 }
+
+#[test]
+fn watfords_mload_is_answered_as_a_plain_load_on_the_card() {
+    // 10 *ML.PART2 3000   (a Watford DFS command; ESWMMFS has no MLOAD)
+    let Some(rig) = start_title_from_the_menu(&nameless_title(b"*ML.PART2 3000")) else {
+        return;
+    };
+    assert!(!rig.printed.contains("Bad command"), "{:?}", rig.printed);
+    assert_eq!(
+        &rig.e.bus.memory.ram[0x3000..0x3000 + PROGRAM.len()],
+        PROGRAM
+    );
+}
