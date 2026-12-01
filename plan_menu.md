@@ -414,3 +414,10 @@ verifier's own frame loop (`Rig::frame`) steps the CPU directly and so did not s
 Re-verified: both Ninjas run (97% and 99% like the tape), Warehouse now waits at its menu, and 40 random passing titles plus Mikie,
 Beach-Head, Quest for Freedom, Star Wars, Night World, Astroplumber, Staff of Law, Hobgoblin and Ket Trilogy all still run. Ransack
 still jams (separate cause).
+
+**Ransack now runs from the card.** The language-ROM paging also rewrote the OS's copy of the ROM number (`&F4`) while a game's interrupt
+handler in RAM ran inside MMFS; the `RTI` fix put the ROM back but not `&F4`, so the next OS keyboard call made from MMFS paged BASIC in
+and MMFS's `RTS` landed in the middle of a BASIC instruction. The paging is now skipped while an interrupt is being handled, and `&F4`
+is restored at the `RTI`. Re-verified: 40 random passes and the earlier troubled titles still run. **New stale result found: Psycastria**
+fails from the card (its BASIC loader is overwritten by `THE-GAME` loading at `&900` and BASIC resumes in the wreck: "at line 120"); it
+fails the same at the previous commit, so it is not from this change. Spaceman Sid and Tarzan Boy fail on the tape itself.

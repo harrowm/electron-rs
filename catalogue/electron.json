@@ -833,7 +833,7 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 99,
       "loader_calls": [],
@@ -3079,9 +3079,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 96,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -10965,9 +10965,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 83,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -13968,7 +13968,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 92,
+      "disc_similarity": 94,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -19595,7 +19595,7 @@
         "detail": ">CHAIN \"\"\nSearching\nLoading\nFREE       06 06FF\nBad program\n>"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -21366,7 +21366,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 91,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -24295,7 +24295,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 79,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -24340,7 +24340,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 90,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -24553,7 +24553,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 88,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -24904,7 +24904,8 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "stopped",
+        "detail": "CHAIN \"LOADER\"\nPsycastriais now loading\n1-4 = No. of players0 = Demonstrationcurs down = Pausecurs up = Restart\nZ = LeftX = Right* = Up? = DownRETURN = BlastPause + S = Sound\nSTR$rUNTILUNTILVrTRACEUNTILV~]OSCLI_ at line 120\n>"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -25471,7 +25472,7 @@
         "detail": "Acorn Electron ?\nBASIC\n>CHAIN \"\"\nSearching\nLocked\n>_"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -29251,9 +29252,10 @@
         "detail": "Not LOCAL at line 150\n>PA.=&1900\n>OLD\n>RUN\nFirst Byte joystick interface\nJoystick or Keyboard (J/K) "
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "stopped",
+        "detail": "Not LOCAL at line 150\n>PA.=&1900\n>OLD\n>RUN\nFirst Byte joystick interface\nJoystick or Keyboard (J/K) "
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -30173,7 +30175,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 34,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -32299,9 +32301,9 @@
         "result": "blank"
       },
       "disc_result": {
-        "result": "running"
+        "result": "blank"
       },
-      "disc_similarity": 78,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -35358,9 +35360,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 20,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null

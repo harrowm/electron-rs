@@ -234,7 +234,7 @@ impl Electron {
         // (BASIC) stays paged in, and a program may call into it (a protection scheme
         // does). MMFS's `*RUN` jumps to the program with MMFS's own slot still selected.
         // When a program is running from RAM, page the language ROM back in.
-        if pc < 0x8000 && self.bus.shim.is_some() {
+        if pc < 0x8000 && self.bus.shim.as_ref().is_some_and(|s| s.irq.is_none()) {
             let language = self.bus.memory.ram[0x28C];
             if language < 16 && self.bus.ula.rom_page.number() != language {
                 self.bus.ula.rom_page.write(language);
@@ -249,8 +249,12 @@ impl Electron {
         if let Some((_, rom, at)) = self.bus.shim.as_ref().and_then(|s| s.irq)
             && (self.bus.peek(pc) == 0x40 || self.bus.ticks > at + 100_000)
         {
-            if self.bus.peek(pc) == 0x40 && self.bus.ula.rom_page.number() != rom {
-                self.bus.ula.rom_page.write(rom);
+            if self.bus.peek(pc) == 0x40 {
+                if self.bus.ula.rom_page.number() != rom {
+                    self.bus.ula.rom_page.write(rom);
+                }
+                // (and the OS's copy of the ROM number, which the paging below may have set)
+                self.bus.memory.ram[0xF4] = rom;
             }
             if let Some(shim) = self.bus.shim.as_mut() {
                 shim.irq = None;
