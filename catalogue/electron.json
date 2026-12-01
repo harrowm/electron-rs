@@ -5129,7 +5129,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 41,
+      "disc_similarity": 32,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -12777,7 +12777,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -19517,9 +19517,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -22208,7 +22208,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 89,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -23992,7 +23992,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*/|M",
@@ -27855,7 +27855,7 @@
         "detail": "Acorn Electron ?\nBASIC\n>CHAIN \"\"\nSearching\nLocked\n>_"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -31389,7 +31389,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 91,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -33557,9 +33557,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 97,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -34755,7 +34755,7 @@
         "detail": "Acorn Electron ?\nBASIC\n>CHAIN \"\"\nSearching\nLocked\n>_"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -35286,7 +35286,7 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -35358,10 +35358,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "USE/EXAMINE - RETURN\nMOVE POINTER - CURSOR DOWN\nLOSE A LIFE - ESCAPE\nSOUND TOGGLE - T\n at line 170\n>"
+        "result": "waiting"
       },
-      "disc_similarity": 21,
+      "disc_similarity": 20,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -36233,7 +36232,7 @@
       "disc_result": {
         "result": "waiting"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -37079,7 +37078,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 72,
       "loader_calls": [],
       "notes": "",
       "include": null

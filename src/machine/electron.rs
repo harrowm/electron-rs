@@ -241,6 +241,21 @@ impl Electron {
                 self.bus.memory.ram[0xF4] = language;
             }
         }
+        // An interrupt taken in the middle of a sideways ROM's code: the OS clears the
+        // interrupt with a write to `FE05` that pages ROM 0 in unless the keyboard scan
+        // that follows pages the ROM back (a game that turns the keyboard off with
+        // `OSBYTE &B2` never gets it), and the `RTI` then lands in the wrong ROM. Put the
+        // ROM that was paged in when the interrupt came back at that `RTI`.
+        if let Some((_, rom, at)) = self.bus.shim.as_ref().and_then(|s| s.irq)
+            && (self.bus.peek(pc) == 0x40 || self.bus.ticks > at + 100_000)
+        {
+            if self.bus.peek(pc) == 0x40 && self.bus.ula.rom_page.number() != rom {
+                self.bus.ula.rom_page.write(rom);
+            }
+            if let Some(shim) = self.bus.shim.as_mut() {
+                shim.irq = None;
+            }
+        }
         // The Plus 1 ROM's variables (`&D68` to `&D6F`) lie in a page a tape program may
         // fill with data. While the Plus 1 ROM answers a service call, give it its own
         // state; when it returns, keep that and give the program its own bytes again.
@@ -515,6 +530,7 @@ impl Electron {
         }
         let cycles = self.cpu.step(&mut self.bus);
         let interrupted = self.cpu.took_interrupt();
+        self.note_interrupt(interrupted);
         if recording && interrupted {
             self.bus.debug.mark_last_as_interrupt();
         }
@@ -567,6 +583,24 @@ impl Electron {
                 self.shim_hook();
             }
             self.cpu.step(&mut self.bus);
+            let interrupted = self.cpu.took_interrupt();
+            self.note_interrupt(interrupted);
+        }
+    }
+
+    /// With a tape shim on: remember the stack pointer, ROM and time of an interrupt just
+    /// taken (see the `RTI` handling in the shim hook).
+    pub fn note_interrupt(&mut self, interrupted: bool) {
+        if !interrupted {
+            return;
+        }
+        let (sp, rom, at) = (
+            self.cpu.regs.sp,
+            self.bus.ula.rom_page.number(),
+            self.bus.ticks,
+        );
+        if let Some(shim) = self.bus.shim.as_mut().filter(|s| s.irq.is_none()) {
+            shim.irq = Some((sp, rom, at));
         }
     }
 

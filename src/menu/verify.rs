@@ -139,6 +139,8 @@ impl Rig {
                 self.e.shim_hook();
             }
             self.e.cpu.step(&mut self.e.bus);
+            let interrupted = self.e.cpu.took_interrupt();
+            self.e.note_interrupt(interrupted);
         }
     }
 

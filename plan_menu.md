@@ -404,3 +404,13 @@ signs (a return into the wrong ROM after an interrupt). Putting the ROM back at 
 worked as intended (traced) but changed none of the four results, so it is not the whole story and was not kept. Not yet found: what
 sends the CPU into `&8Fxx` after that. Next step: step the real run (not through `Rig::frames`, whose results differ from a plain
 `step` loop in these traces) and find the first `RTI`/`RTS` that lands outside the interrupted routine.
+
+**The Last Ninja and Last Ninja 2 run (and Warehouse stops erroring): the ROM an interrupt pages out is put back.** The OS clears an
+interrupt with a write of `&10` to `FE05`, which pages ROM 0 (empty) in when a slot from 12 to 15 is selected, and puts the ROM back only in the
+keyboard scan. The Last Ninja turns the keyboard off (`*FX178,0`), so an interrupt that landed inside MMFS (ROM 14), say during the
+10 KB `*LOAD` of the loading screen, left ROM 0 paged in and the CPU ran off through the empty ROM. With the shim on, the emulator now notes
+the ROM selected when an interrupt is taken and pages it back at the first `RTI`. (An earlier try of the same fix showed no effect because the
+verifier's own frame loop (`Rig::frame`) steps the CPU directly and so did not see interrupts: it calls `note_interrupt` now.)
+Re-verified: both Ninjas run (97% and 99% like the tape), Warehouse now waits at its menu, and 40 random passing titles plus Mikie,
+Beach-Head, Quest for Freedom, Star Wars, Night World, Astroplumber, Staff of Law, Hobgoblin and Ket Trilogy all still run. Ransack
+still jams (separate cause).

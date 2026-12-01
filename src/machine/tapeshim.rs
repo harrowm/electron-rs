@@ -78,6 +78,9 @@ pub struct TapeShim {
     /// for that file (`*LOAD` calls OSFILE) must not be taken for a second request
     /// (with several tape files of one name, the next one would be given).
     pending: Option<String>,
+    /// An interrupt being handled: the stack pointer when it was taken, the ROM that was
+    /// selected and the time.
+    pub irq: Option<(u8, u8, u64)>,
     /// The file the last request was about (taken by [`take_file`](Self::take_file)).
     last_file: Option<usize>,
     /// Waiting out the time a tape would have taken to load a file (see
@@ -172,6 +175,7 @@ impl TapeShim {
             plus1_state: None,
             plus1_swap: None,
             pending: None,
+            irq: None,
             last_file: None,
             stall: None,
             hle: false,
