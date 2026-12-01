@@ -32092,22 +32092,14 @@
         "kind": "chain",
         "file": "BCKG"
       },
-      "problems": [
-        "file \"BCKG\" is cut short on the tape",
-        "file \"*BCKG\" is cut short on the tape",
-        "tape name \"*BCKG\" had to become BCKG1 on the disc",
-        "BCKG1 loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "tape name \"BCKG\" had to become BCKG2 on the disc",
-        "BCKG2 loads at &0E00, below where DFS leaves memory free (&1D00)"
-      ],
+      "problems": [],
       "tape_result": {
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"BCKG\"\nBad program\n>_"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 96,
       "loader_calls": [],
       "notes": "",
       "include": null

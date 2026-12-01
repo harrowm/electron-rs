@@ -94,15 +94,41 @@ fn disc_name(tape_name: &str, index: usize, taken: &[String]) -> String {
     name
 }
 
+/// A BASIC program that a tape holds as several files (the last-block flag set partway
+/// through, as a protection or by a saving utility): a piece that does not end the
+/// program (no `0D FF`) followed by one that does not start a line (no leading `0D`)
+/// with the same addresses is the same program, so the pieces are joined.
+fn join_pieces<'a>(files: impl Iterator<Item = &'a TapeFileData>) -> Vec<TapeFileData> {
+    let mut out: Vec<TapeFileData> = Vec::new();
+    for f in files {
+        match out.last_mut() {
+            Some(last)
+                if last.load_address == f.load_address
+                    && last.exec_address == f.exec_address
+                    && is_basic(&last.data)
+                    && !last.data.ends_with(&[0x0D, 0xFF])
+                    && f.data.first().is_some_and(|&b| b != 0x0D) =>
+            {
+                last.data.extend_from_slice(&f.data);
+                last.blocks += f.blocks;
+                last.complete = f.complete;
+            }
+            _ => out.push(f.clone()),
+        }
+    }
+    out
+}
+
 /// Convert the files read off a tape.
 pub fn convert(files: &[TapeFileData]) -> Conversion {
     let mut problems = Vec::new();
     // Files with no data and no real addresses (version markers some tapes
     // end with) are not programs.
-    let real: Vec<&TapeFileData> = files
-        .iter()
-        .filter(|f| !(f.data.is_empty() && f.load_address == 0xFFFF_FFFF))
-        .collect();
+    let real: Vec<TapeFileData> = join_pieces(
+        files
+            .iter()
+            .filter(|f| !(f.data.is_empty() && f.load_address == 0xFFFF_FFFF)),
+    );
     if real.is_empty() {
         return Conversion {
             files: Vec::new(),
@@ -181,6 +207,32 @@ mod tests {
     }
 
     const BASIC: &[u8] = &[0x0D, 0x00, 0x0A, 0x05, 0xF4, 0x0D, 0xFF];
+
+    #[test]
+    fn a_basic_program_split_across_tape_files_is_joined() {
+        let basic = |name: &str, data: &[u8]| {
+            let mut f = file(name, 0xFFFF_0E00, data, true);
+            f.exec_address = 0xFFFF_801F;
+            f
+        };
+        let tape = [
+            basic("BCKG", &[0x0D, 0x00, 0x0A, 0x05, b'A', 0x0D, 0x05]),
+            basic("*BCKG", b"B=1:"),
+            basic("BCKG", b"C=2\r\xFF"),
+            file("OTHER", 0x2000, &[1, 2, 3], true),
+        ];
+        let c = convert(&tape);
+        assert_eq!(c.files.len(), 2, "three pieces and another file");
+        assert_eq!(c.files[0].data.len(), 7 + 4 + 5);
+        assert!(c.files[0].data.ends_with(&[0x0D, 0xFF]));
+        assert_eq!(c.tape_names, ["BCKG", "OTHER"]);
+        // Whole programs that follow one another are not joined.
+        let two = [
+            basic("A", &[0x0D, 0x00, 0x0A, 0x04, b'A', 0x0D, 0xFF]),
+            basic("B", &[0x0D, 0x00, 0x0A, 0x04, b'B', 0x0D, 0xFF]),
+        ];
+        assert_eq!(convert(&two).files.len(), 2);
+    }
 
     #[test]
     fn basic_programs_are_recognised_by_their_shape() {
