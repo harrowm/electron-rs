@@ -74,6 +74,10 @@ pub struct TapeShim {
     /// While the Plus 1 ROM runs with its state swapped in: the stack pointer at the
     /// call and the program's own bytes, put back on return.
     pub plus1_swap: Option<(u8, [u8; PLUS1_STATE_BYTES])>,
+    /// The disc name a command was just rewritten to: the filing system's own call
+    /// for that file (`*LOAD` calls OSFILE) must not be taken for a second request
+    /// (with several tape files of one name, the next one would be given).
+    pending: Option<String>,
     /// The file the last request was about (taken by [`take_file`](Self::take_file)).
     last_file: Option<usize>,
     /// Waiting out the time a tape would have taken to load a file (see
@@ -167,6 +171,7 @@ impl TapeShim {
             ext_vectors: None,
             plus1_state: None,
             plus1_swap: None,
+            pending: None,
             last_file: None,
             stall: None,
             hle: false,
@@ -218,6 +223,13 @@ impl TapeShim {
     pub fn last_tape_name(&self) -> Option<&str> {
         let e = self.files.get(self.last_file?)?;
         Some(e.padded.as_deref().unwrap_or(&e.tape))
+    }
+
+    /// The load and execution addresses (low 16 bits) of the file the last request was
+    /// about, as the tape OS keeps them in its header buffer, if the shim knows them.
+    pub fn last_addresses(&self) -> Option<(u16, u16)> {
+        let e = self.files.get(self.last_file?)?;
+        (!e.data.is_empty()).then_some((e.load, e.exec))
     }
 
     /// Give the shim each file's contents, load address and execution address, from
@@ -364,6 +376,11 @@ impl TapeShim {
     /// the file named.
     pub fn file_name(&mut self, requested: &str) -> Option<String> {
         let requested = requested.trim().trim_matches('"');
+        if let Some(done) = self.pending.take()
+            && done.eq_ignore_ascii_case(requested)
+        {
+            return None;
+        }
         if requested.is_empty() {
             let next = self.cursor.map_or(0, |c| c + 1);
             let entry = self.files.get(next)?;
@@ -422,7 +439,15 @@ impl TapeShim {
         };
         let (name, tail) = Self::split_name(rest);
         let tail = tail.trim();
-        let new = self.file_name(name)?;
+        self.pending = None;
+        self.last_file = None;
+        let new = self.file_name(name);
+        if self.last_file.is_some() {
+            // The filing system will ask for this file itself in a moment.
+            let asked = name.trim().trim_matches('"');
+            self.pending = Some(new.clone().unwrap_or_else(|| asked.to_string()));
+        }
+        let new = new?;
         Some(if tail.is_empty() {
             format!("{verb} {new}")
         } else {

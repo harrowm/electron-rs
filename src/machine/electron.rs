@@ -416,6 +416,14 @@ impl Electron {
         if let Some(spare) = self.bus.shim.as_ref().and_then(|s| s.last_spare()) {
             self.bus.memory.ram[0x3CB..0x3CF].copy_from_slice(&spare);
         }
+        // The tape OS keeps the header of the block it read last at `&3BE`: load address
+        // (4 bytes), then execution address (4). A loader may jump through it:
+        // `JMP (&3C2)` starts the program it has just loaded (Hobgoblin).
+        if let Some((load, exec)) = self.bus.shim.as_ref().and_then(|s| s.last_addresses()) {
+            let ram = &mut self.bus.memory.ram;
+            ram[0x3BE..0x3C2].copy_from_slice(&[load as u8, (load >> 8) as u8, 0, 0]);
+            ram[0x3C2..0x3C6].copy_from_slice(&[exec as u8, (exec >> 8) as u8, 0, 0]);
+        }
         // The tape OS leaves the name of the file it read at `&3B2`, ended with a zero. A
         // program can jump through it (Astroplumber's `JMP (&3B7)` lands on the two
         // spaces its tape name ends with, which is where its code is).

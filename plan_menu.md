@@ -371,3 +371,15 @@ BCKG). Star Wars runs again (93% like the tape).
   for its service calls (Night World runs, 99% like the tape).
 * Both run from the card now (98% and 99% like the tape). Still failing: Druids Circle, Hobgoblin,
   Ket Trilogy Part 1, The Last Ninja, Last Ninja 2, Pinball Arcade (and Bomber Baron, Millionaire not yet diagnosed).
+
+**Hobgoblin and Ket Trilogy Part 1 fixed; Druids Circle and Pinball Arcade pass after the Plus 1 fixes.**
+* The tape OS keeps the header of the block it read last at `&3BE` (load, then exec, four bytes each). Hobgoblin's loader
+  ends with `JMP (&3C2)` to start the program it has just loaded. The shim writes the last file's load and exec there.
+* `*LOAD NAME` on the card makes MMFS call OSFILE for the same file, which the shim took for a second request: with
+  three tape files all called `PAGEBC` the second call gave the second one (Ket Trilogy). A command the shim has just
+  answered now remembers the disc name, and the OSFILE for that name is let through without moving on.
+* The 74 titles with a repeated tape name were re-verified after that change: all still run except Bomber Baron (its
+  tape fails too) and Ransack (never on the menu: its tape stops at "Locked", it needs `*RUN` and not `CHAIN ""`).
+* Where it stands: 532 tapes run from the card (the three that end blank but look like the tape, 74% to 100%, are
+  counted). Not running: The Last Ninja and Last Ninja 2 (blank after the load screen). Millionaire and Bomber Baron
+  fail on the tape itself.

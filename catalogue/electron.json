@@ -2100,7 +2100,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 77,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -2225,7 +2225,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 78,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -2356,7 +2356,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 77,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -5806,9 +5806,9 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "From OPTYX Software\nFrom OPTYX Software\n at line 280\n>O.\n>RU.\nPRESS SPACE"
+        "detail": "BOMBER  BARON\nBOMBER  BARON\nFrom OPTYX Software\nFrom OPTYX Software\nOSCLILINEORLENMOD REMOSCLIORine 230\n>"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -9310,9 +9310,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -10794,10 +10794,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": " Thoughts of how you got here quickly\n turn to thoughts of how you get back.\n This is where I am afraid I must leave\n you.GOOD LUCK.\nNo such variable at line 377\n>_"
+        "result": "running"
       },
-      "disc_similarity": 92,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -11634,7 +11633,7 @@
       "disc_result": {
         "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 29,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200 2",
@@ -11698,7 +11697,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 77,
+      "disc_similarity": 78,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -12581,7 +12580,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 92,
+      "disc_similarity": 93,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -13014,7 +13013,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -13834,7 +13833,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 98,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -15956,9 +15955,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 82,
+      "disc_similarity": 97,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -16076,10 +16075,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"HOBGOBL\"\nKEYS: Z - LEFTX - RIGHTSHIFT - JUMPSPACE - FIREP - PAUSE ON/OFFS - SOUND ONQ - SOUND OFF\n 4SGN9RESTOREOSCLIOSCLI@.at line 3872\nBad program\n>"
+        "result": "running"
       },
-      "disc_similarity": 75,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -18843,10 +18841,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "?                                      ?\n?                                      ?\n?                                      ?\n?                                      ?\n?                                      ?\n????????????????????????????????????????"
+        "result": "running"
       },
-      "disc_similarity": 95,
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -18976,7 +18973,7 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 100,
       "loader_calls": [
@@ -23658,7 +23655,7 @@
       "disc_result": {
         "result": "waiting"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 86,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -24093,9 +24090,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -25088,7 +25085,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 22,
+      "disc_similarity": 19,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -25474,9 +25471,9 @@
         "detail": "Acorn Electron ?\nBASIC\n>CHAIN \"\"\nSearching\nLocked\n>_"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "blank"
       },
-      "disc_similarity": 25,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -25692,7 +25689,7 @@
       "disc_result": {
         "result": "waiting"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -27085,7 +27082,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 97,
+      "disc_similarity": 98,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200,2",
@@ -27415,7 +27412,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 87,
+      "disc_similarity": 95,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -37002,7 +36999,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 85,
       "loader_calls": [],
       "notes": "",
       "include": null
