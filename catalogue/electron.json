@@ -35372,10 +35372,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "MOVE POINTER - CURSOR DOWN\nLOSE A LIFE - ESCAPE\nSOUND TOGGLE - T\nBad option at line 40\nBad program\n>"
+        "result": "running"
       },
-      "disc_similarity": 74,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null

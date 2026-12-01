@@ -251,6 +251,17 @@ impl Electron {
                 return;
             }
         }
+        // `OSBYTE &8B` is `*OPT`: options 0, 2 and 3 are the tape's (messages, error
+        // handling, the gap between blocks) and MMFS refuses them with "Bad option".
+        // A title with its tape shim on means nothing by them on a disc: do nothing.
+        if pc == 0xFFF4
+            && self.cpu.regs.a == 0x8B
+            && matches!(self.cpu.regs.x, 0 | 2 | 3)
+            && self.bus.shim.is_some()
+        {
+            self.cpu.regs.pc = 0xE39E; // an RTS in the OS ROM
+            return;
+        }
         // Watford DFS's `*MRUN` and `*MLOAD` (load high, then move down, so that a
         // program can load over the disc filing system's workspace): the card's MMFS
         // keeps its workspace in its own sideways RAM, so a plain `*RUN` or `*LOAD`

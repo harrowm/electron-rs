@@ -547,3 +547,22 @@ fn a_program_that_loads_over_the_extended_vector_table_can_still_use_the_card() 
         rig.printed
     );
 }
+
+#[test]
+fn a_tape_option_set_by_osbyte_is_ignored_instead_of_refused_by_the_card() {
+    // 10 A%=&8B:X%=2:Y%=0:CALL&FFF4:PRINT"FROM THE CARD"   (OSBYTE &8B is *OPT 2,0:
+    // the tape's error handling, which MMFS refuses with "Bad option")
+    let mut line: Vec<u8> = b"A%=&8B:X%=2:Y%=0:".to_vec();
+    line.extend_from_slice(&[0xD6]);
+    line.extend_from_slice(b"&FFF4:");
+    line.push(0xF1);
+    line.extend_from_slice(b"\"FROM THE CARD\"");
+    let Some(rig) = start_title_from_the_menu(&nameless_title(&line)) else {
+        return;
+    };
+    assert!(
+        rig.printed.contains("FROM THE CARD") && !rig.printed.contains("Bad option"),
+        "{:?}",
+        rig.printed
+    );
+}
