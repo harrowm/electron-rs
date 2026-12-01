@@ -287,3 +287,26 @@ Puzzle, Peeko-Computer and Repton Infinity (not yet understood).
   Atom or BBC). All run; Chuckie Egg was included by hand (its tape and disc show the game's demo mode on different
   levels).
 * **Result: 60 titles on the card** (44 from tapes, 16 from discs, including Elite).
+
+### 7.5 Every publisher in the collection
+
+* The menu is now a data-driven program (`card_menu_program`): `TITLES` (80-byte records), `BYPUB` and `BYYEAR`
+  (record numbers in the other orders) are files on the menu disc and the program reads a page at a time with
+  `OSGBPB`, so the number of titles is not limited by BASIC's memory. **C** changes the column (publisher, year, size,
+  tape or disc), **S** the order (title, publisher, year), the arrow keys move and turn pages, RETURN starts a title.
+* **Tape titles are packed several to a disc**, each in a directory of its own (`A`..`Z`), biggest first, because an MMB
+  holds only 510 discs. The menu writes the directory letter (`&FC9E`) and a 16-bit disc number (`&FC9D`/`&FC9F`) to the
+  emulator, which finds that title's `SEQ` in that directory (see `Bus::select_title`). Disc images stay one per disc.
+* `electron-menu scan --all` takes every publisher in the TOSEC tape and disc collections. A title is filed under the
+  **first** publisher named (a joint release is on the menu once; `-` is "Unknown").
+* A title goes on the menu when it **runs from the card** (or is blank exactly as its tape was, 70% alike). How much it
+  looks like the tape is only a hint: games with random demos, and tapes our emulator cannot judge, differ from their own
+  tape without being wrong.
+* Disc names use only characters the keyboard can type (the verifier types `CHAIN "NAME"`).
+* **Result:** 616 tapes and 109 disc images in the collection; 561 tapes run from the card, 101 of 109 disc images;
+  about 560 titles on the card (a disc replaces its tape).
+* **What is left (55 tapes, 8 discs)** is mostly individual loaders: a copy-protected tape whose headers hold junk
+  (Beach-Head), loaders that need a file at an address the filing system uses, `*KEY` macros (Ransack), games that
+  ask for a code from the box (A Question of Sport waits, so is on the menu), and "Bad program" after a machine-code
+  loader overwrites the BASIC that called it (Felix, Robico, Potter Programs). Each is looked at with
+  `electron-menu why TITLE`.

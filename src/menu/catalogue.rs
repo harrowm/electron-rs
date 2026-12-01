@@ -82,8 +82,13 @@ impl Title {
     /// is only a hint for a human: a game with a random demo mode or a tape that our
     /// emulator cannot judge differs from its own tape without being wrong.
     pub fn on_menu(&self) -> bool {
-        self.include
-            .unwrap_or_else(|| self.disc_result.as_ref().is_some_and(|r| r.is_ok()))
+        self.include.unwrap_or_else(|| match &self.disc_result {
+            Some(r) if r.is_ok() => true,
+            // A blank picture that is the tape's own blank picture (a game that turns
+            // the screen off while it loads, say) is the tape's behaviour.
+            Some(Outcome::Blank) => self.disc_similarity.is_some_and(|s| s >= 70),
+            _ => false,
+        })
     }
 }
 
@@ -457,6 +462,11 @@ mod tests {
         t.disc_result = Some(Outcome::Running);
         assert!(t.on_menu());
         t.disc_result = Some(Outcome::Blank);
+        t.disc_similarity = None;
+        assert!(!t.on_menu());
+        t.disc_similarity = Some(90);
+        assert!(t.on_menu(), "blank exactly as the tape was");
+        t.disc_similarity = Some(30);
         assert!(!t.on_menu());
         t.include = Some(true);
         assert!(t.on_menu(), "a hand override wins");
