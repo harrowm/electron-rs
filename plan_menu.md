@@ -394,3 +394,13 @@ passes: Quest for Freedom (fixed above) and **Warehouse**, which fails from the 
 line 170 after a key is pressed: BASIC calls `&5A8`, where nothing is, after an interrupt returns into BASIC's ROM; it passed
 when OSBYTE &8B was handled, commit `ee652c2`). Not yet bisected. A full re-verify (about 2 hours) would show how many other
 titles are stale.
+
+**The Last Ninja and Last Ninja 2: what is known.** Both load their loading screen (`*LOAD` of `LOADSCR`, 10240 bytes at `&5800`) and then the
+CPU runs in ROM slot 0, which is empty (it reads `&8F`: the CPU executes `SAX` over and over in `&8F00`-`&9000`), with `&F4` still saying
+slot 14. The game turns the keyboard off (`*FX178,0`). The OS interrupt routine clears the interrupt with a write of `&10` to `FE05`,
+which pages ROM 0 in when a slot from 12 to 15 is selected, and puts the ROM back only in the keyboard scan, which the game has
+switched off. An interrupt that lands inside MMFS (ROM 14) therefore leaves ROM 0 paged in. Ransack and Warehouse show the same
+signs (a return into the wrong ROM after an interrupt). Putting the ROM back at the `RTI` of any interrupt taken with the shim on
+worked as intended (traced) but changed none of the four results, so it is not the whole story and was not kept. Not yet found: what
+sends the CPU into `&8Fxx` after that. Next step: step the real run (not through `Rig::frames`, whose results differ from a plain
+`step` loop in these traces) and find the first `RTI`/`RTS` that lands outside the interrupted routine.
