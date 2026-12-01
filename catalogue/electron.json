@@ -2651,7 +2651,7 @@
           "length": 3210
         },
         {
-          "name": "\u008e\u008b\u0090",
+          "name": "",
           "load": "2E00",
           "exec": "2E00",
           "length": 160
@@ -3158,7 +3158,7 @@
           "length": 10357
         },
         {
-          "name": "Q\u00f0",
+          "name": "Qð",
           "load": "E00",
           "exec": "7A32",
           "length": 839
@@ -3259,7 +3259,7 @@
         "file": "QUIZ"
       },
       "problems": [
-        "tape name \"Q\u00f0\" had to become Q on the disc",
+        "tape name \"Qð\" had to become Q on the disc",
         "Q loads at &0E00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
@@ -3300,7 +3300,7 @@
           "length": 10483
         },
         {
-          "name": "Q\u00f0",
+          "name": "Qð",
           "load": "E00",
           "exec": "7A32",
           "length": 1088
@@ -3468,7 +3468,7 @@
       },
       "problems": [
         "29 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
-        "tape name \"Q\u00f0\" had to become Q on the disc",
+        "tape name \"Qð\" had to become Q on the disc",
         "Q loads at &0E00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
@@ -3733,13 +3733,13 @@
           "length": 39
         },
         {
-          "name": "INST\u008b",
+          "name": "INST",
           "load": "DE0",
           "exec": "DE0",
           "length": 2553
         },
         {
-          "name": "M/C\u0098\u0080\u008a?",
+          "name": "M/C?",
           "load": "900",
           "exec": "BBA",
           "length": 1280
@@ -4753,9 +4753,13 @@
         "file": "INTRO"
       },
       "problems": [],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -4793,7 +4797,7 @@
           "length": 160
         },
         {
-          "name": "Fruit3\u00c3",
+          "name": "Fruit3Ã",
           "load": "FFFFFFFF",
           "exec": "FFFFFFFF",
           "length": 5376
@@ -4806,7 +4810,7 @@
       "problems": [
         "FRUIT1 loads at &0C00, below where DFS leaves memory free (&1D00)",
         "FRUIT2 loads at &0700, below where DFS leaves memory free (&1D00)",
-        "tape name \"Fruit3\u00c3\" had to become FRUIT3 on the disc"
+        "tape name \"Fruit3Ã\" had to become FRUIT3 on the disc"
       ],
       "tape_result": {
         "result": "running"
@@ -4864,7 +4868,7 @@
           "length": 513
         },
         {
-          "name": "BRUN\u00a0\u00a0\u00a0\u0081\u007f",
+          "name": "BRUN   ",
           "load": "0",
           "exec": "0",
           "length": 4066
@@ -6243,7 +6247,7 @@
           "length": 1773
         },
         {
-          "name": "BRIDGE-A\u008f",
+          "name": "BRIDGE-A",
           "load": "FFFF0E00",
           "exec": "FFFF801F",
           "length": 6443
@@ -6787,9 +6791,13 @@
       "problems": [
         "BEE loads at &0900, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -7486,9 +7494,13 @@
         "file": "CHESS"
       },
       "problems": [],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -7844,7 +7856,7 @@
           "length": 1295
         },
         {
-          "name": "SNAPMAN1\u0082\u0084",
+          "name": "SNAPMAN1",
           "load": "1200",
           "exec": "14B6",
           "length": 697
@@ -7862,7 +7874,7 @@
           "length": 1295
         },
         {
-          "name": "INTRUDER1\u0083",
+          "name": "INTRUDER1",
           "load": "1000",
           "exec": "122A",
           "length": 559
@@ -7880,7 +7892,7 @@
           "length": 1295
         },
         {
-          "name": "PANZER1\u0082\u0081\u0083",
+          "name": "PANZER1",
           "load": "E00",
           "exec": "F83",
           "length": 7871
@@ -7892,7 +7904,7 @@
           "length": 1295
         },
         {
-          "name": "MAYDAY1\u0081\u0083\u0082",
+          "name": "MAYDAY1",
           "load": "D00",
           "exec": "19FA",
           "length": 3327
@@ -8914,7 +8926,7 @@
           "length": 769
         },
         {
-          "name": "Game\u0084\u007f",
+          "name": "Game",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 19787
@@ -9243,7 +9255,7 @@
           "length": 280
         },
         {
-          "name": "CRYSTL2\u007f\u007f\u007f",
+          "name": "CRYSTL2",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 512
@@ -9346,9 +9358,13 @@
         "tape name \"CYBERTRON\" had to become CYBERT1 on the disc",
         "CYBERT1 loads at &1900, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 96,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -9908,9 +9924,13 @@
         "DEATH1 loads at &0578, below where DFS leaves memory free (&1D00)",
         "DEATH2 loads at &1100, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 89,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -11060,9 +11080,13 @@
         "file": "INVADER"
       },
       "problems": [],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -12027,7 +12051,7 @@
           "length": 769
         },
         {
-          "name": "Game\u0084\u007f",
+          "name": "Game",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 18952
@@ -12039,7 +12063,7 @@
           "length": 769
         },
         {
-          "name": "Game2\u0085\u007f",
+          "name": "Game2",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 26793
@@ -12384,9 +12408,13 @@
         "file": "FELIX"
       },
       "problems": [],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -13347,9 +13375,13 @@
       "problems": [
         "FRENZY1 loads at &1200, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -13504,13 +13536,13 @@
           "length": 2157
         },
         {
-          "name": "FRUIT2\u007f",
+          "name": "FRUIT2",
           "load": "FFFF1C00",
           "exec": "FFFF801F",
           "length": 4429
         },
         {
-          "name": "FRUIT3\u007f",
+          "name": "FRUIT3",
           "load": "D00",
           "exec": "D00",
           "length": 3668
@@ -13849,7 +13881,7 @@
           "length": 769
         },
         {
-          "name": "GAME\u0081\u007f",
+          "name": "GAME",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 12544
@@ -13916,13 +13948,13 @@
           "length": 769
         },
         {
-          "name": "Game\u0083\u007f",
+          "name": "Game",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 1024
         },
         {
-          "name": "Game2\u0084\u007f",
+          "name": "Game2",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 19840
@@ -14110,9 +14142,13 @@
         "tape name \"GAUNTLET1\" had to become GAUNTL2 on the disc",
         "GAUNTL2 loads at &1100, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -15727,7 +15763,7 @@
           "length": 604
         },
         {
-          "name": "\u00ff",
+          "name": "ÿ",
           "load": "E02",
           "exec": "1FA2",
           "length": 7584
@@ -15739,7 +15775,7 @@
       },
       "problems": [
         "tape name \"HEATHROW\" had to become HEATHRO on the disc",
-        "tape name \"\u00ff\" had to become PART2 on the disc",
+        "tape name \"ÿ\" had to become PART2 on the disc",
         "PART2 loads at &0E02, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
@@ -16099,9 +16135,13 @@
       "problems": [
         "CODE loads at &1400, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -17170,13 +17210,13 @@
           "length": 769
         },
         {
-          "name": "GAME\u0081\u007f",
+          "name": "GAME",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 18944
         },
         {
-          "name": "GAME2\u0082\u007f",
+          "name": "GAME2",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 2304
@@ -17897,9 +17937,13 @@
         "file": "JET"
       },
       "problems": [],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -19810,25 +19854,25 @@
           "length": 3326
         },
         {
-          "name": "\u0080\u0081\u0081\u0083\u0084",
+          "name": "",
           "load": "4200",
           "exec": "4200",
           "length": 3840
         },
         {
-          "name": "\u0080\u0081\u0085\u0081",
+          "name": "",
           "load": "3000",
           "exec": "3000",
           "length": 2048
         },
         {
-          "name": "\u0080\u0081\u0081\u0083\u00842",
+          "name": "2",
           "load": "3800",
           "exec": "3800",
           "length": 1792
         },
         {
-          "name": "\u0080\u0081\u0085\u00812",
+          "name": "2",
           "load": "FFFF0E00",
           "exec": "FFFF8023",
           "length": 5644
@@ -19952,7 +19996,7 @@
           "length": 160
         },
         {
-          "name": "Lunar3\u00c3",
+          "name": "Lunar3Ã",
           "load": "FFFFFFFF",
           "exec": "FFFFFFFF",
           "length": 9984
@@ -19964,7 +20008,7 @@
       },
       "problems": [
         "LUNAR2 loads at &0700, below where DFS leaves memory free (&1D00)",
-        "tape name \"Lunar3\u00c3\" had to become LUNAR3 on the disc"
+        "tape name \"Lunar3Ã\" had to become LUNAR3 on the disc"
       ],
       "tape_result": {
         "result": "running"
@@ -21011,7 +21055,7 @@
           "length": 280
         },
         {
-          "name": "MIKIE3\u007f\u007f\u007f",
+          "name": "MIKIE3",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 2423
@@ -21062,19 +21106,19 @@
           "length": 2304
         },
         {
-          "name": "\u0084",
+          "name": "",
           "load": "8DF4",
           "exec": "2094",
           "length": 255
         },
         {
-          "name": "\u0085\u0085",
+          "name": "",
           "load": "200",
           "exec": "EC00",
           "length": 255
         },
         {
-          "name": "\u0086\u0086\u0086",
+          "name": "",
           "load": "6B0",
           "exec": "2094",
           "length": 79
@@ -23447,7 +23491,7 @@
           "length": 32
         },
         {
-          "name": "\u0094",
+          "name": "",
           "load": "900",
           "exec": "900",
           "length": 9984
@@ -23494,7 +23538,7 @@
           "length": 1744
         },
         {
-          "name": "PENGI \u007f",
+          "name": "PENGI ",
           "load": "800",
           "exec": "E51",
           "length": 11344
@@ -27709,9 +27753,13 @@
       "problems": [
         "RUBBLE3 loads at &0A00, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 3,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -30615,9 +30663,13 @@
       "problems": [
         "CAR loads at &0D00, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "waiting"
+      },
+      "disc_result": {
+        "result": "waiting"
+      },
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -31796,9 +31848,14 @@
         "tape name \"$WAG2\" had to become WAG2 on the disc",
         "tape name \"$WAG\" had to become WAG3 on the disc"
       ],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "stopped",
+        "detail": "W\nE\nR\nBy Dave Herbert\nNot found at line 50\n>"
+      },
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -32255,7 +32312,7 @@
           "length": 1536
         },
         {
-          "name": "\u0081\u0084TARBOY\u0083\u0082",
+          "name": "TARBOY",
           "load": "1900",
           "exec": "4332",
           "length": 10897
@@ -33366,9 +33423,13 @@
         "file": "TRADER"
       },
       "problems": [],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -33555,7 +33616,7 @@
           "length": 5410
         },
         {
-          "name": "\u0081SWORD1\u0088",
+          "name": "SWORD1",
           "load": "1000",
           "exec": "3900",
           "length": 10580
@@ -35651,9 +35712,13 @@
         "file": "WHERE"
       },
       "problems": [],
-      "tape_result": null,
-      "disc_result": null,
-      "disc_similarity": null,
+      "tape_result": {
+        "result": "running"
+      },
+      "disc_result": {
+        "result": "running"
+      },
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -36865,7 +36930,7 @@
           "length": 769
         },
         {
-          "name": "GAME\u007f\u0082",
+          "name": "GAME",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 18944
@@ -36943,7 +37008,7 @@
           "length": 280
         },
         {
-          "name": "YIE3\u007f\u007f\u007f",
+          "name": "YIE3",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 1203
@@ -37011,7 +37076,7 @@
           "length": 1025
         },
         {
-          "name": "GAME\u0082\u007f",
+          "name": "GAME",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 256
@@ -37644,7 +37709,9 @@
       ],
       "url": "",
       "entry": "Cybertron (1983)(Micropower - Program Power)/Cybertron (1983)(Micropower - Program Power).ssd",
-      "disc_result": null,
+      "disc_result": {
+        "result": "running"
+      },
       "notes": "",
       "include": null
     },
@@ -37733,7 +37800,9 @@
       ],
       "url": "",
       "entry": "Electron Invaders (19xx)(Micropower)/Electron Invaders (19xx)(Micropower).ssd",
-      "disc_result": null,
+      "disc_result": {
+        "result": "running"
+      },
       "notes": "",
       "include": null
     },
@@ -38394,7 +38463,9 @@
       ],
       "url": "",
       "entry": "Rubble Trouble (1984)(Micropower)/Rubble Trouble (1984)(Micropower).ssd",
-      "disc_result": null,
+      "disc_result": {
+        "result": "running"
+      },
       "notes": "",
       "include": null
     },
@@ -38636,7 +38707,9 @@
       ],
       "url": "",
       "entry": "Swag! (19xx)(Micropower)/Swag! (19xx)(Micropower).ssd",
-      "disc_result": null,
+      "disc_result": {
+        "result": "running"
+      },
       "notes": "",
       "include": null
     },
