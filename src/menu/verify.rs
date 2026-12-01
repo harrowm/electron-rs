@@ -293,13 +293,24 @@ pub fn type_line(e: &mut Electron, line: &str) {
 /// Words that mean the machine is complaining. They are looked for only in the
 /// last thing printed, because a game's own text (instructions that mention
 /// "Escape", say) is full of ordinary words.
-const ERROR_WORDS: [&str; 12] = [
-    "bad ",
+const ERROR_ANYWHERE: [&str; 11] = [
+    "bad program",
+    "bad command",
+    "bad name",
+    "bad option",
+    "bad string",
+    "bad key",
     "no room",
     "disc fault",
     "not found",
     "syntax error",
     " at line",
+];
+
+/// Error messages that only count at the start of a line (as the machine prints them): a
+/// story that says "Bad Bertha" or "any major mistakes" is not complaining.
+const ERROR_LINE_STARTS: [&str; 7] = [
+    "bad ",
     "data?",
     "block?",
     "can't match",
@@ -307,6 +318,17 @@ const ERROR_WORDS: [&str; 12] = [
     "no such",
     "type mismatch",
 ];
+
+/// Does the end of what was printed hold an error message?
+fn has_error(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    ERROR_ANYWHERE.iter().any(|w| lower.contains(w))
+        || lower.lines().any(|line| {
+            ERROR_LINE_STARTS
+                .iter()
+                .any(|w| line.trim_start().starts_with(w))
+        })
+}
 
 /// The last `n` characters of the printed text.
 fn tail(text: &str, n: usize) -> &str {
@@ -346,7 +368,7 @@ fn judge_outcome(rig: &mut Rig) -> Outcome {
     let mut moving = rig.is_moving();
     let seen = format!("{}\n{}", rig.printed, rig.e.screen_string());
     let lower = tail(&seen, 120).to_ascii_lowercase();
-    if ERROR_WORDS.iter().any(|w| lower.contains(w)) {
+    if has_error(&lower) {
         return Outcome::Stopped(last_lines(&seen, 6));
     }
     // Back at the BASIC prompt: the last thing printed is `>`.
@@ -372,7 +394,7 @@ fn judge_outcome(rig: &mut Rig) -> Outcome {
         moving = rig.is_moving() || (rig.picture_hash() != before && !rig.printed.ends_with(">"));
     }
     let after = tail(&rig.printed, 120).to_ascii_lowercase();
-    if ERROR_WORDS.iter().any(|w| after.contains(w)) {
+    if has_error(&after) {
         return Outcome::Stopped(last_lines(&rig.printed, 6));
     }
     if moving {
@@ -941,6 +963,20 @@ mod tests {
     fn roms() -> Option<&'static Path> {
         let p = Path::new("roms");
         p.join("os100.rom").exists().then_some(p)
+    }
+
+    #[test]
+    fn error_messages_count_but_a_story_that_uses_the_words_does_not() {
+        assert!(has_error("\nBad program\n>"));
+        assert!(has_error("Mistake at line 20"));
+        assert!(has_error("... Syntax error"));
+        assert!(has_error("\nMistake\n"));
+        assert!(has_error("No such variable"));
+        assert!(has_error("Bad drive"));
+        assert!(!has_error("by collecting Bad Bertha's magic\nobjects"));
+        assert!(!has_error("without making any major mistakes"));
+        assert!(!has_error("there was no such thing as a free lunch"));
+        assert!(!has_error("PRESS SPACE"));
     }
 
     #[test]

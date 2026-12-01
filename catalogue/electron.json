@@ -13740,12 +13740,10 @@
         "COM1 loads at &0900, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
-        "result": "stopped",
-        "detail": "     level but to pass you must\n     start at level one and go all\n     the way through without making\n     any major mistakes\n     ( like being killed ).\n     PRESS <SPACE-BAR> TO CONTINUE"
+        "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "     level but to pass you must\n     start at level one and go all\n     the way through without making\n     any major mistakes\n     ( like being killed ).\n     PRESS <SPACE-BAR> TO CONTINUE"
+        "result": "running"
       },
       "disc_similarity": 100,
       "loader_calls": [],
@@ -33617,14 +33615,12 @@
         "?SWORD2 loads at &0000, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
-        "result": "stopped",
-        "detail": " You have to find Prince Fred then\n help him to rescue Princess Poppy\n by collecting Bad Bertha's magic\n objects to stop her casting any\n more nasty spells.\n  PRESS SPACE"
+        "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": " You have to find Prince Fred then\n help him to rescue Princess Poppy\n by collecting Bad Bertha's magic\n objects to stop her casting any\n more nasty spells.\n  PRESS SPACE"
+        "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 96,
       "loader_calls": [],
       "notes": "",
       "include": null
