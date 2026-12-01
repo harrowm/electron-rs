@@ -13443,9 +13443,9 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "Bad name at line 80\n>\n     ????? ???? ???????? ???????\n      ?????? ???? ? ???? ?? ??????\n         Bad name at line 80\n         >_"
+        "detail": "Bad program\n>MO.2\n>RUN\nMistake at line 80\nBad prrogram\n>"
       },
-      "disc_similarity": 3,
+      "disc_similarity": 1,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -15782,8 +15782,7 @@
         "detail": ">CHAIN \"\"\nSearching\nLoading\nHEATHROW   02 025C\nBad program\n>_"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "*RUN HEATHRO\nHEATHROWAir Traffic ControlCopyrightM.Male 1984Acorn Electron Hewson  Consultantspresents\nBad name\n>"
+        "result": "running"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -16087,9 +16086,9 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "CHAIN \"HOBGOBL\"\nKEYS: Z - LEFTX - RIGHTSHIFT - JUMPSPACE - FIREP - PAUSE ON/OFFS - SOUND ONQ - SOUND OFF\nBad command at line 130\n>"
+        "detail": "CHAIN \"HOBGOBL\"\nKEYS: Z - LEFTX - RIGHTSHIFT - JUMPSPACE - FIREP - PAUSE ON/OFFS - SOUND ONQ - SOUND OFF\n 4SGN9RESTOREOSCLIOSCLI@.at line 3872\nBad program\n>"
       },
-      "disc_similarity": 44,
+      "disc_similarity": 75,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -25101,9 +25100,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 20,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -25490,9 +25489,9 @@
         "detail": "Acorn Electron ?\nBASIC\n>CHAIN \"\"\nSearching\nLocked\n>_"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 25,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -31852,9 +31851,9 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "W\nE\nR\nBy Dave Herbert\nNot found at line 50\n>"
+        "detail": " PRESS I FOR THE\n  INSTRUCTIONS\n   PRESS K TO\n CHANGE THE KEYS\n at line 80\n>"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 1,
       "loader_calls": [],
       "notes": "",
       "include": null

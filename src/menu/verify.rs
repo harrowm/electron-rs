@@ -80,6 +80,8 @@ pub struct Rig {
     pub trace_calls: bool,
     /// The calls recorded, in order, as text.
     pub calls: Vec<String>,
+    /// Record every `OSBYTE` (as `why` does), not just the few that choose a filing system.
+    pub every_osbyte: bool,
     /// Parameter bytes still to come for a VDU control code.
     vdu_parameters: u8,
 }
@@ -102,6 +104,7 @@ impl Rig {
             after_oswrch: false,
             trace_calls: false,
             calls: Vec::new(),
+            every_osbyte: false,
             vdu_parameters: 0,
         }
     }
@@ -162,7 +165,7 @@ impl Rig {
         let (a, block) = (regs.a, u16::from_le_bytes([regs.x, regs.y]));
         let word = |at: u16| u16::from_le_bytes([self.e.bus.peek(at), self.e.bus.peek(at + 1)]);
         let line = match entry {
-            OSBYTE if matches!(a, 0x8C | 0x8D | 0xC8 | 0xFD) => {
+            OSBYTE if matches!(a, 0x8C | 0x8D | 0xC8 | 0xFD) || self.every_osbyte => {
                 format!("OSBYTE &{a:02X} X={:02X} Y={:02X}", regs.x, regs.y)
             }
             OSBYTE => return,
@@ -848,6 +851,7 @@ pub fn diagnose(rom_dir: &Path, conversion: &convert::Conversion) -> Result<Stri
     rig.frames(300);
     rig.e.bus.select_title(1, '$');
     rig.trace_calls = true;
+    rig.every_osbyte = true;
     rig.clear();
     rig.type_line(&start);
     rig.frames(2500);

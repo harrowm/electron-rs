@@ -132,13 +132,30 @@ impl TapeShim {
         }
     }
 
+    /// Split `NAME rest` into the name and the rest. A quoted name ends at its closing
+    /// quote, even with no space after it (`"NAME"1200`, `""0C00`): a loader may
+    /// write the address straight after the name.
+    fn split_name(text: &str) -> (&str, &str) {
+        let text = text.trim_start();
+        if let Some(quoted) = text.strip_prefix('"') {
+            return match quoted.find('"') {
+                Some(end) => (&quoted[..end], quoted[end + 1..].trim_start()),
+                None => (quoted, ""),
+            };
+        }
+        match text.split_once(' ') {
+            Some((name, rest)) => (name, rest.trim_start()),
+            None => (text, ""),
+        }
+    }
+
     /// Split a `*LOAD NAME ADDR`, `*RUN NAME` or `*/NAME` into the verb, the name and
     /// the address if there is one.
     fn load_or_run(command: &str) -> Option<(&'static str, String, Option<u16>)> {
         let text = command.trim_start_matches(['*', ' ']);
         if let Some(rest) = text.strip_prefix('/') {
-            let name = rest.split_whitespace().next()?;
-            return Some(("RUN", name.trim_matches('"').to_string(), None));
+            let (name, _) = Self::split_name(rest);
+            return Some(("RUN", name.to_string(), None));
         }
         let letters = text.chars().take_while(|c| c.is_ascii_alphabetic()).count();
         let (word, after) = text.split_at(letters);
@@ -152,12 +169,15 @@ impl TapeShim {
         } else {
             return None;
         };
-        let mut args = after.trim_start_matches('.').split_whitespace();
-        let name = args.next()?.trim_matches('"').to_string();
-        let addr = args
+        let (name, rest) = Self::split_name(after.trim_start_matches('.'));
+        if name.is_empty() && rest.is_empty() && !after.contains('"') {
+            return None;
+        }
+        let addr = rest
+            .split_whitespace()
             .next()
             .and_then(|a| u16::from_str_radix(a.trim_start_matches(['&', '$']), 16).ok());
-        Some((verb, name, addr))
+        Some((verb, name.to_string(), addr))
     }
 
     /// A `*LOAD NAME ADDR` that loads into the stack page or zero page (below
@@ -302,11 +322,8 @@ impl TapeShim {
             };
             (verb, rest)
         };
-        let rest = rest.trim_start();
-        let (name, tail) = match rest.split_once(' ') {
-            Some((name, tail)) => (name, tail.trim()),
-            None => (rest, ""),
-        };
+        let (name, tail) = Self::split_name(rest);
+        let tail = tail.trim();
         let new = self.file_name(name)?;
         Some(if tail.is_empty() {
             format!("{verb} {new}")
@@ -421,6 +438,35 @@ mod tests {
             s.file_name("|M"),
             Some("PART2".into()),
             "a CR-named file as a command spells it"
+        );
+    }
+
+    #[test]
+    fn a_quoted_name_needs_no_space_before_the_address() {
+        let mut s = TapeShim::parse(&TapeShim::seq_text([
+            ("ONE", "ONE", 1),
+            ("FROOT2", "FROOT/2", 10),
+            ("WAG2", "$WAG2", 10),
+        ]));
+        s.cursor = Some(0);
+        assert_eq!(
+            s.command("*L. \"\"0C00").as_deref(),
+            Some("LOAD FROOT2 0C00")
+        );
+        assert_eq!(
+            s.command("*LO.\"$WAG2\"1200").as_deref(),
+            Some("LOAD WAG2 1200")
+        );
+        assert_eq!(s.command("*LOAD \"$WAG2\"").as_deref(), Some("LOAD WAG2"));
+        assert_eq!(
+            s.command("*RUN \"FROOT/2\" 1").as_deref(),
+            Some("RUN FROOT2 1")
+        );
+        // A bare *LOAD with no name is not a load of a named file.
+        assert!(TapeShim::load_or_run("*LOAD").is_none());
+        assert_eq!(
+            TapeShim::load_or_run("*LOAD \"UNCLOSED").unwrap().1,
+            "UNCLOSED"
         );
     }
 

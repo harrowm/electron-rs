@@ -249,7 +249,12 @@ impl Electron {
                 self.cpu.regs.y = (SCRATCH >> 8) as u8;
             }
         }
-        if !(matches!(pc, OSFILE | OSFIND | OSCLI) || OTHERS.contains(&pc))
+        // A program that calls the filing-system vector (FSCV, `&21E`) itself to run a
+        // file (`A=4`, X and Y pointing at the name) skips `OSCLI`; the name is
+        // answered the same way, so it is treated as an `OSFIND` of that name.
+        let fscv = u16::from_le_bytes([self.bus.memory.ram[0x21E], self.bus.memory.ram[0x21F]]);
+        let fsc_run = pc == fscv && pc >= 0x8000 && self.cpu.regs.a == 4;
+        if !(matches!(pc, OSFILE | OSFIND | OSCLI) || fsc_run || OTHERS.contains(&pc))
             || self.bus.shim.is_none()
         {
             return;
@@ -296,6 +301,13 @@ impl Electron {
                 (
                     self.bus.shim.as_mut().and_then(|s| s.file_name(&name)),
                     Some(pointer),
+                )
+            }
+            _ if fsc_run => {
+                let name = text_at(&self.bus, pointer);
+                (
+                    self.bus.shim.as_mut().and_then(|s| s.file_name(&name)),
+                    None,
                 )
             }
             OSFIND if a != 0 => {
