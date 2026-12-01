@@ -39,6 +39,11 @@ struct Entry {
 /// Bytes of the OS's extended vector table that are copied (see [`TapeShim::ext_vectors`]).
 pub const EXT_VECTOR_BYTES: usize = 0x60;
 
+/// Bytes of the Plus 1 ROM's own state in page `&D` (`&D68` up; see [`TapeShim::plus1_state`]).
+pub const PLUS1_STATE_BYTES: usize = 8;
+/// Where that state starts.
+pub const PLUS1_STATE_AT: usize = 0xD68;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TapeShim {
     files: Vec<Entry>,
@@ -60,14 +65,15 @@ pub struct TapeShim {
     /// data over that page (it is free on a tape machine), so the emulator keeps this
     /// copy, taken when the title was chosen, and does the lookup from it.
     pub ext_vectors: Option<[u8; EXT_VECTOR_BYTES]>,
-    /// The Plus 1 ROM keeps a pointer to its workspace in `&D6C` and `&D6D`, in the same
-    /// page a tape program may fill with data (Staff of Law puts its story there). This
-    /// is the pointer as it was when the title was chosen; it is swapped in while the
-    /// Plus 1 ROM answers a service call (see [`plus1_swap`](Self::plus1_swap)).
-    pub plus1_pointer: Option<[u8; 2]>,
-    /// While the Plus 1 ROM runs with its pointer swapped in: the stack pointer at the
-    /// call and the program's own two bytes, put back on return.
-    pub plus1_swap: Option<(u8, [u8; 2])>,
+    /// The Plus 1 ROM keeps its variables and a pointer to its workspace at `&D68` to
+    /// `&D6F`, in the same page a tape program may fill with data (Staff of Law puts its
+    /// story there, Night World keeps a program there). This is that state, as it was
+    /// when the title was chosen and as the ROM has left it since: it is swapped in
+    /// while the Plus 1 ROM answers a service call.
+    pub plus1_state: Option<[u8; PLUS1_STATE_BYTES]>,
+    /// While the Plus 1 ROM runs with its state swapped in: the stack pointer at the
+    /// call and the program's own bytes, put back on return.
+    pub plus1_swap: Option<(u8, [u8; PLUS1_STATE_BYTES])>,
     /// The file the last request was about (taken by [`take_file`](Self::take_file)).
     last_file: Option<usize>,
     /// Waiting out the time a tape would have taken to load a file (see
@@ -159,7 +165,7 @@ impl TapeShim {
             vectors: None,
             rom_table: None,
             ext_vectors: None,
-            plus1_pointer: None,
+            plus1_state: None,
             plus1_swap: None,
             last_file: None,
             stall: None,

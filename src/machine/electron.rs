@@ -241,24 +241,28 @@ impl Electron {
                 self.bus.memory.ram[0xF4] = language;
             }
         }
-        // The Plus 1 ROM's workspace pointer (`&D6C`) lies in a page a tape program may
-        // fill with data. While the Plus 1 ROM answers a service call, put the pointer
-        // back; when it returns, give the program its own two bytes again.
+        // The Plus 1 ROM's variables (`&D68` to `&D6F`) lie in a page a tape program may
+        // fill with data. While the Plus 1 ROM answers a service call, give it its own
+        // state; when it returns, keep that and give the program its own bytes again.
         if let Some(shim) = self.bus.shim.as_mut() {
+            use super::tapeshim::{PLUS1_STATE_AT as AT, PLUS1_STATE_BYTES as N};
             let sp = self.cpu.regs.sp;
+            let ram = &mut self.bus.memory.ram;
             if let Some((entry, own)) = shim.plus1_swap {
                 if sp > entry {
-                    self.bus.memory.ram[0xD6C] = own[0];
-                    self.bus.memory.ram[0xD6D] = own[1];
+                    let mut theirs = [0u8; N];
+                    theirs.copy_from_slice(&ram[AT..AT + N]);
+                    shim.plus1_state = Some(theirs);
+                    ram[AT..AT + N].copy_from_slice(&own);
                     shim.plus1_swap = None;
                 }
             } else if pc == 0x8003
                 && self.bus.ula.rom_page.number() == 12
-                && let Some(pointer) = shim.plus1_pointer
+                && let Some(state) = shim.plus1_state
             {
-                let own = [self.bus.memory.ram[0xD6C], self.bus.memory.ram[0xD6D]];
-                self.bus.memory.ram[0xD6C] = pointer[0];
-                self.bus.memory.ram[0xD6D] = pointer[1];
+                let mut own = [0u8; N];
+                own.copy_from_slice(&ram[AT..AT + N]);
+                ram[AT..AT + N].copy_from_slice(&state);
                 shim.plus1_swap = Some((sp, own));
             }
         }

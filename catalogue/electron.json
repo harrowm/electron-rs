@@ -3706,7 +3706,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -22432,10 +22432,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "NIGHT  WORLD  ALLIGATA  CREATED BY     D.M.    GAME SYSTEMS\nNIGHT  WORLD  ALLIGATA  CREATED BY     D.M.    GAME SYSTEMS\n(C)ALLIGATA SOFTWARE\n(C)ALLIGATA SOFTWARE\nNo such variable at line 5\n>"
+        "result": "running"
       },
-      "disc_similarity": 72,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null

@@ -188,7 +188,11 @@ impl ElectronBus {
                 let bytes = ext.len();
                 ext.copy_from_slice(&self.memory.ram[0xD9D..0xD9D + bytes]);
                 shim.ext_vectors = Some(ext);
-                shim.plus1_pointer = Some([self.memory.ram[0xD6C], self.memory.ram[0xD6D]]);
+                let mut state = [0u8; super::tapeshim::PLUS1_STATE_BYTES];
+                let at = super::tapeshim::PLUS1_STATE_AT;
+                let n = state.len();
+                state.copy_from_slice(&self.memory.ram[at..at + n]);
+                shim.plus1_state = Some(state);
                 let catalogue = image.catalogue();
                 shim.attach_data(|name| {
                     let entry = catalogue
