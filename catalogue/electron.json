@@ -4889,10 +4889,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"BEACH\"\nWait a mo....\nCHR$GETNELELSEGETROR at line 5\n>"
+        "result": "running"
       },
-      "disc_similarity": 56,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -21067,10 +21066,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"MIKIE\"\nELECTRON conversion by PETER JOHNSON\nCHR$GETNELELSEGETROR at line 1310\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null

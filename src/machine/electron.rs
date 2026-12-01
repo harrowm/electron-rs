@@ -230,6 +230,17 @@ impl Electron {
             }
             return;
         }
+        // A tape machine has no disc ROM selected while a program runs: the language ROM
+        // (BASIC) stays paged in, and a program may call into it (a protection scheme
+        // does). MMFS's `*RUN` jumps to the program with MMFS's own slot still selected.
+        // When a program is running from RAM, page the language ROM back in.
+        if pc < 0x8000 && self.bus.shim.is_some() {
+            let language = self.bus.memory.ram[0x28C];
+            if language < 16 && self.bus.ula.rom_page.number() != language {
+                self.bus.ula.rom_page.write(language);
+                self.bus.memory.ram[0xF4] = language;
+            }
+        }
         // The OS's extended-vector dispatcher (`&FF51`) looks up the ROM and address behind
         // a filing-system vector in a table in main RAM at `&D9D`, which a tape program
         // may have loaded over. At the lookup (`&FF67`, after the frame is built) do it
