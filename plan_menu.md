@@ -356,3 +356,14 @@ BASIC file to a following file at the same addresses, so STARW swallowed STARscr
 screen data) and the loader's `*L.STARscr` found nothing. Pieces are now joined only
 when their tape names match (ignoring a leading `*`, as in Backgammon's BCKG, *BCKG,
 BCKG). Star Wars runs again (93% like the tape).
+
+**Staff of Law and Astroplumber fixed (two more causes).**
+* The Plus 1 ROM keeps a pointer to its workspace at `&D6C`/`&D6D`, in the page a tape program may fill with data
+  (Staff of Law loads its story text there). The Plus 1's service call (`&15`) then wrote through the garbage pointer
+  into the program, which BASIC reported as "Bad program". The shim keeps the pointer from when the title was chosen
+  and swaps it in while the Plus 1 ROM answers a service call, giving the program its own bytes back on return.
+* The tape OS leaves the name of the file it last read at `&3B2` (padding included). Astroplumber's loader ends with
+  `JMP (&3B7)`, which lands on the two spaces of its tape name `ASTRO  ` (`&2020`), where its code is. The SEQ file
+  trims names, so a `#padded` line carries the name as the tape had it, and the shim writes it at `&3B2`.
+* Both run from the card now (98% and 99% like the tape). Still failing: Night World, Druids Circle, Hobgoblin,
+  Ket Trilogy Part 1, The Last Ninja, Last Ninja 2, Pinball Arcade (and Bomber Baron, Millionaire not yet diagnosed).

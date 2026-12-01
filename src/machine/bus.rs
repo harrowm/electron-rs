@@ -188,6 +188,7 @@ impl ElectronBus {
                 let bytes = ext.len();
                 ext.copy_from_slice(&self.memory.ram[0xD9D..0xD9D + bytes]);
                 shim.ext_vectors = Some(ext);
+                shim.plus1_pointer = Some([self.memory.ram[0xD6C], self.memory.ram[0xD6D]]);
                 let catalogue = image.catalogue();
                 shim.attach_data(|name| {
                     let entry = catalogue

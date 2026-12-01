@@ -3704,10 +3704,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "ASTRO PLUMBER\nfor  the\n  Acorn Electron \n Copyright 1985\nBad program\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -34065,10 +34064,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "PRESENT\nTHE STAFF\nOF LAW\nYour           POTTER PROGRAM        is loading\nBad program\n>"
+        "result": "running"
       },
-      "disc_similarity": 75,
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null

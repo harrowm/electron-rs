@@ -22,6 +22,8 @@
 struct Entry {
     disc: String,
     tape: String,
+    /// The tape name with the spaces at its ends, if it had any.
+    padded: Option<String>,
     /// The file's length in bytes (0 if the SEQ file does not say).
     len: usize,
     /// The file's contents, for the loads the shim does itself (see
@@ -58,6 +60,14 @@ pub struct TapeShim {
     /// data over that page (it is free on a tape machine), so the emulator keeps this
     /// copy, taken when the title was chosen, and does the lookup from it.
     pub ext_vectors: Option<[u8; EXT_VECTOR_BYTES]>,
+    /// The Plus 1 ROM keeps a pointer to its workspace in `&D6C` and `&D6D`, in the same
+    /// page a tape program may fill with data (Staff of Law puts its story there). This
+    /// is the pointer as it was when the title was chosen; it is swapped in while the
+    /// Plus 1 ROM answers a service call (see [`plus1_swap`](Self::plus1_swap)).
+    pub plus1_pointer: Option<[u8; 2]>,
+    /// While the Plus 1 ROM runs with its pointer swapped in: the stack pointer at the
+    /// call and the program's own two bytes, put back on return.
+    pub plus1_swap: Option<(u8, [u8; 2])>,
     /// The file the last request was about (taken by [`take_file`](Self::take_file)).
     last_file: Option<usize>,
     /// Waiting out the time a tape would have taken to load a file (see
@@ -107,6 +117,7 @@ impl TapeShim {
                 Some(Entry {
                     disc: disc.to_string(),
                     tape: tape.to_string(),
+                    padded: None,
                     len,
                     data: Vec::new(),
                     load: 0,
@@ -127,12 +138,29 @@ impl TapeShim {
                 }
             }
         }
+        // `#padded<TAB>DISCNAME<TAB>hex`: a tape name with spaces at an end, as the tape
+        // had it (the name column is trimmed).
+        for line in seq.lines().filter(|l| l.starts_with("#padded\t")) {
+            let mut columns = line.trim_end_matches('\r').split('\t').skip(1);
+            if let (Some(name), Some(hex)) = (columns.next(), columns.next())
+                && let Some(entry) = files.iter_mut().find(|e| e.disc == name)
+            {
+                entry.padded = Some(
+                    (0..hex.len() / 2)
+                        .filter_map(|i| u8::from_str_radix(hex.get(2 * i..2 * i + 2)?, 16).ok())
+                        .map(|b| b as char)
+                        .collect(),
+                );
+            }
+        }
         TapeShim {
             files,
             cursor: None,
             vectors: None,
             rom_table: None,
             ext_vectors: None,
+            plus1_pointer: None,
+            plus1_swap: None,
             last_file: None,
             stall: None,
             hle: false,
@@ -155,6 +183,12 @@ impl TapeShim {
     ) -> String {
         let files: Vec<_> = files.into_iter().collect();
         let mut text = Self::seq_text(files.iter().copied());
+        for (disc, tape, _) in &files {
+            if tape.trim_matches(' ') != *tape && tape.chars().all(|c| (c as u32) < 256) {
+                let hex: String = tape.chars().map(|c| format!("{:02X}", c as u32)).collect();
+                text.push_str(&format!("#padded\t{disc}\t{hex}\n"));
+            }
+        }
         for ((disc, _, _), spare) in files.iter().zip(spares) {
             if *spare != [0; 4] {
                 text.push_str(&format!(
@@ -171,6 +205,13 @@ impl TapeShim {
     pub fn last_spare(&self) -> Option<[u8; 4]> {
         let e = self.files.get(self.last_file?)?;
         (e.spare != [0; 4]).then_some(e.spare)
+    }
+
+    /// The tape name of the file the last request was about. The tape OS keeps the name
+    /// of the file it last read at `&3B2` (padding included), and a program may use it.
+    pub fn last_tape_name(&self) -> Option<&str> {
+        let e = self.files.get(self.last_file?)?;
+        Some(e.padded.as_deref().unwrap_or(&e.tape))
     }
 
     /// Give the shim each file's contents, load address and execution address, from
@@ -508,6 +549,25 @@ mod tests {
         assert_eq!(s.last_spare(), Some(*b"Dyna"));
         assert!(s.take_file_len().is_some());
         assert_eq!(s.last_spare(), None, "forgotten with the file");
+    }
+
+    #[test]
+    fn a_tape_name_keeps_the_spaces_it_ended_with_for_the_name_the_os_leaves_in_memory() {
+        let text = TapeShim::seq_text_with_spares([("ASTRO", "ASTRO  ", 9), ("B", "B", 1)], &[]);
+        assert!(
+            text.contains(
+                "#padded\tASTRO\t4153545220\n"
+                    .replace("5220", "524F2020")
+                    .as_str()
+            )
+        );
+        assert!(!text.contains("#padded\tB"));
+        let mut s = TapeShim::parse(&text);
+        assert_eq!(s.last_tape_name(), None);
+        s.file_name("ASTRO");
+        assert_eq!(s.last_tape_name(), Some("ASTRO  "));
+        s.file_name("B");
+        assert_eq!(s.last_tape_name(), Some("B"));
     }
 
     #[test]

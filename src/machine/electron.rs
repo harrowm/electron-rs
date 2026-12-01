@@ -241,6 +241,27 @@ impl Electron {
                 self.bus.memory.ram[0xF4] = language;
             }
         }
+        // The Plus 1 ROM's workspace pointer (`&D6C`) lies in a page a tape program may
+        // fill with data. While the Plus 1 ROM answers a service call, put the pointer
+        // back; when it returns, give the program its own two bytes again.
+        if let Some(shim) = self.bus.shim.as_mut() {
+            let sp = self.cpu.regs.sp;
+            if let Some((entry, own)) = shim.plus1_swap {
+                if sp > entry {
+                    self.bus.memory.ram[0xD6C] = own[0];
+                    self.bus.memory.ram[0xD6D] = own[1];
+                    shim.plus1_swap = None;
+                }
+            } else if pc == 0x8003
+                && self.bus.ula.rom_page.number() == 12
+                && let Some(pointer) = shim.plus1_pointer
+            {
+                let own = [self.bus.memory.ram[0xD6C], self.bus.memory.ram[0xD6D]];
+                self.bus.memory.ram[0xD6C] = pointer[0];
+                self.bus.memory.ram[0xD6D] = pointer[1];
+                shim.plus1_swap = Some((sp, own));
+            }
+        }
         // The OS's extended-vector dispatcher (`&FF51`) looks up the ROM and address behind
         // a filing-system vector in a table in main RAM at `&D9D`, which a tape program
         // may have loaded over. At the lookup (`&FF67`, after the frame is built) do it
@@ -390,6 +411,15 @@ impl Electron {
         // the OS at `&3CB`, as a mark that it came from its own tape.
         if let Some(spare) = self.bus.shim.as_ref().and_then(|s| s.last_spare()) {
             self.bus.memory.ram[0x3CB..0x3CF].copy_from_slice(&spare);
+        }
+        // The tape OS leaves the name of the file it read at `&3B2`, ended with a zero. A
+        // program can jump through it (Astroplumber's `JMP (&3B7)` lands on the two
+        // spaces its tape name ends with, which is where its code is).
+        if let Some(name) = self.bus.shim.as_ref().and_then(|s| s.last_tape_name()) {
+            let name: Vec<u8> = name.bytes().take(10).collect();
+            let ram = &mut self.bus.memory.ram;
+            ram[0x3B2..0x3B2 + name.len()].copy_from_slice(&name);
+            ram[0x3B2 + name.len()] = 0;
         }
         // A file load while the program has an event handler in RAM (an interval
         // timer, say) takes as long as the tape would have, in machine time.
