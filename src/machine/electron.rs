@@ -230,6 +230,27 @@ impl Electron {
             }
             return;
         }
+        // The OS's extended-vector dispatcher (`&FF51`) looks up the ROM and address behind
+        // a filing-system vector in a table in main RAM at `&D9D`, which a tape program
+        // may have loaded over. At the lookup (`&FF67`, after the frame is built) do it
+        // from the copy taken when the title was chosen: the same four stores and the
+        // load the OS code makes, then go on at the ROM-select call (`&FF7E`).
+        if pc == 0xFF67
+            && let Some(table) = self.bus.shim.as_ref().and_then(|s| s.ext_vectors)
+        {
+            let sp = self.cpu.regs.x as usize;
+            let ram = &mut self.bus.memory.ram;
+            let y = ram[0x10A + sp] as usize;
+            if y + 2 < table.len() {
+                ram[0x105 + sp] = table[y];
+                ram[0x106 + sp] = table[y + 1];
+                ram[0x109 + sp] = ram[0xF4];
+                self.cpu.regs.a = table[y + 2];
+                self.cpu.regs.y = y as u8;
+                self.cpu.regs.pc = 0xFF7E;
+                return;
+            }
+        }
         // Watford DFS's `*MRUN` and `*MLOAD` (load high, then move down, so that a
         // program can load over the disc filing system's workspace): the card's MMFS
         // keeps its workspace in its own sideways RAM, so a plain `*RUN` or `*LOAD`

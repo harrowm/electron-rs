@@ -184,6 +184,10 @@ impl ElectronBus {
                 let mut table = [0u8; 16];
                 table.copy_from_slice(&self.memory.ram[0x2A1..0x2B1]);
                 shim.rom_table = Some(table);
+                let mut ext = [0u8; super::tapeshim::EXT_VECTOR_BYTES];
+                let bytes = ext.len();
+                ext.copy_from_slice(&self.memory.ram[0xD9D..0xD9D + bytes]);
+                shim.ext_vectors = Some(ext);
                 let catalogue = image.catalogue();
                 shim.attach_data(|name| {
                     let entry = catalogue

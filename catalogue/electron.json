@@ -6969,10 +6969,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "  Acorn Electron \n Copyright 1985\nSyntax error\n>RUN\n at line 20\n>"
+        "result": "running"
       },
-      "disc_similarity": 3,
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -8702,10 +8701,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "                                                 For the                                                      ELECTRON                                                  \n  Converted to the Electron by P.Martin \n        Copyright D.FORTUNE 1983\nPublished by   \n at line 3\n>"
+        "result": "running"
       },
-      "disc_similarity": 87,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -10122,10 +10120,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": " --------------- KEYS -----------------\n         Z - LEFT : X - RIGHT\n           * - UP : ? - DOWN\n --------------------------------------\n at line 250\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 96,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -10800,7 +10797,7 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": " Thoughts of how you got here quickly\n turn to thoughts of how you get back.\n This is where I am afraid I must leave\n you.GOOD LUCK.\nNo such variable at line 377\n>"
+        "detail": " Thoughts of how you got here quickly\n turn to thoughts of how you get back.\n This is where I am afraid I must leave\n you.GOOD LUCK.\nNo such variable at line 377\n>_"
       },
       "disc_similarity": 92,
       "loader_calls": [],
@@ -13442,10 +13439,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "Bad program\n>MO.2\n>RUN\nMistake at line 80\nBad prrogram\n>"
+        "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 96,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -13749,9 +13745,9 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "CHAIN \"COMMAND\"\nPROGRAMPOWERGALACTICCOMMANDER       A    Left     D    Right   Return Thrust\n at line 4800\n>"
+        "detail": "     level but to pass you must\n     start at level one and go all\n     the way through without making\n     any major mistakes\n     ( like being killed ).\n     PRESS <SPACE-BAR> TO CONTINUE"
       },
-      "disc_similarity": 20,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -14446,10 +14442,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "4SGNARW at line 84\n> "
+        "result": "waiting"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -17732,10 +17727,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": ">PAGE=&1A00\n>OLD\n>?&E00=&27:?&E01=&4A:!14=&1E6390A1\n>RUN\n at line 6\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -19700,7 +19694,8 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "stopped",
+        "detail": "BASIC\n>\nAcorn Electron\nElectron MMFS SWRAM EPP\nBASIC\n>_"
       },
       "disc_similarity": 0,
       "loader_calls": [],
@@ -21706,10 +21701,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"RADER\"\nPROGRAMPOWER  MOON RAIDER   S    Up  X    Down  <    Left  >    Right  M    Laser  A    Drop BombEscape Pause  \n at line 60\n>"
+        "result": "running"
       },
-      "disc_similarity": 3,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -22445,9 +22439,9 @@
       },
       "disc_result": {
         "result": "stopped",
-        "detail": "NIGHT  WORLD  ALLIGATA  CREATED BY     D.M.    GAME SYSTEMS\nNIGHT  WORLD  ALLIGATA  CREATED BY     D.M.    GAME SYSTEMS\n(C)ALLIGATA SOFTWARE\n(C)ALLIGATA SOFTWARE\n at line 30\n>"
+        "detail": "NIGHT  WORLD  ALLIGATA  CREATED BY     D.M.    GAME SYSTEMS\nNIGHT  WORLD  ALLIGATA  CREATED BY     D.M.    GAME SYSTEMS\n(C)ALLIGATA SOFTWARE\n(C)ALLIGATA SOFTWARE\nNo such variable at line 5\n>"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 72,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -22498,10 +22492,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": " at line 2\n>O.\n>RUN\n at line 2\n>O.\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -25176,10 +25169,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"FREEDOM\"\n at line 18536\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -26808,10 +26800,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"LOADER\"\n Robico Software Presents \n  RICK HANSON (Electron)  \n    Copyright (c) 1985    \nBad program\n>"
+        "result": "running"
       },
-      "disc_similarity": 5,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -31369,10 +31360,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "*                                      *\n*                                      *\n*                                      *\n****************************************\n at line 10\n>_"
+        "result": "running"
       },
-      "disc_similarity": 90,
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -31850,10 +31840,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": " PRESS I FOR THE\n  INSTRUCTIONS\n   PRESS K TO\n CHANGE THE KEYS\n at line 80\n>"
+        "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -32853,9 +32842,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "blank"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -34186,10 +34175,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"SURVIVO\"\nATLANTISpreesents\n at line 2573\nBad program\n>"
+        "result": "waiting"
       },
-      "disc_similarity": 95,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null

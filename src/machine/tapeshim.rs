@@ -32,7 +32,10 @@ struct Entry {
     exec: u16,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// Bytes of the OS's extended vector table that are copied (see [`TapeShim::ext_vectors`]).
+pub const EXT_VECTOR_BYTES: usize = 0x60;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TapeShim {
     files: Vec<Entry>,
     /// The file last read (`None` before the first).
@@ -48,6 +51,11 @@ pub struct TapeShim {
     /// of its tape loading; the OS then finds no commands in the disc filing system,
     /// so the emulator puts it back before the next call.
     pub rom_table: Option<[u8; 16]>,
+    /// The OS's extended vector table (`&D9D` up): where the OS finds the sideways ROM
+    /// and address behind each filing-system vector. A tape program may load code or
+    /// data over that page (it is free on a tape machine), so the emulator keeps this
+    /// copy, taken when the title was chosen, and does the lookup from it.
+    pub ext_vectors: Option<[u8; EXT_VECTOR_BYTES]>,
     /// The file the last request was about (taken by [`take_file`](Self::take_file)).
     last_file: Option<usize>,
     /// Waiting out the time a tape would have taken to load a file (see
@@ -108,6 +116,7 @@ impl TapeShim {
             cursor: None,
             vectors: None,
             rom_table: None,
+            ext_vectors: None,
             last_file: None,
             stall: None,
             hle: false,

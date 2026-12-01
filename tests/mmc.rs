@@ -523,3 +523,27 @@ fn watfords_mload_is_answered_as_a_plain_load_on_the_card() {
         PROGRAM
     );
 }
+
+#[test]
+fn a_program_that_loads_over_the_extended_vector_table_can_still_use_the_card() {
+    // 10 FOR I%=&D9D TO &DFF:?I%=0:NEXT   (the free page on a tape machine; the OS's
+    //    table of where the filing system's ROM is lives there)
+    // 20 CHAIN ""   (the next file, through the card, after the table is gone)
+    let mut line = vec![
+        0xE3, b' ', b'I', b'%', b'=', b'&', b'D', b'9', b'D', b' ', 0xB8,
+    ];
+    line.clear();
+    // FOR I%=&D9D TO &DFF:?I%=0:NEXT  (tokens: FOR=E3, TO=B8, NEXT=ED)
+    line.extend_from_slice(&[
+        0xE3, b'I', b'%', b'=', b'&', b'D', b'9', b'D', 0xB8, b'&', b'D', b'F', b'F', b':', b'?',
+        b'I', b'%', b'=', b'0', b':', 0xED, b':', 0xD7, b'"', b'"',
+    ]);
+    let Some(rig) = start_title_from_the_menu(&nameless_title(&line)) else {
+        return;
+    };
+    assert!(
+        rig.printed.contains("FROM THE CARD"),
+        "the card still answered after the table was wiped:\n{:?}",
+        rig.printed
+    );
+}
