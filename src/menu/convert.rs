@@ -123,6 +123,19 @@ fn join_pieces<'a>(files: impl Iterator<Item = &'a TapeFileData>) -> Vec<TapeFil
     out
 }
 
+/// A load or execution address as a disc can keep it. The tape OS uses the low 16 bits
+/// of an address on a machine with no second processor, so a copy-protected tape may
+/// put junk in the high bits (`&19850580`); a disc catalogue keeps 18 bits, and MMFS
+/// takes anything above `&FFFF` but `&FFFFxxxx` for a second processor's address.
+/// So: below `&10000` as it is, anything else as `&FFFF` and the low 16 bits.
+fn disc_address(address: u32) -> u32 {
+    if address < 0x1_0000 {
+        address
+    } else {
+        0xFFFF_0000 | (address & 0xFFFF)
+    }
+}
+
 /// Convert the files read off a tape.
 pub fn convert(files: &[TapeFileData]) -> Conversion {
     let mut problems = Vec::new();
@@ -169,8 +182,8 @@ pub fn convert(files: &[TapeFileData]) -> Conversion {
         }
         out.push(DiscFile {
             name,
-            load_address: f.load_address,
-            exec_address: f.exec_address,
+            load_address: disc_address(f.load_address),
+            exec_address: disc_address(f.exec_address),
             data: f.data.clone(),
         });
     }
@@ -215,6 +228,21 @@ mod tests {
     }
 
     const BASIC: &[u8] = &[0x0D, 0x00, 0x0A, 0x05, 0xF4, 0x0D, 0xFF];
+
+    #[test]
+    fn junk_in_the_high_bits_of_an_address_is_made_one_a_disc_can_keep() {
+        assert_eq!(disc_address(0x0E00), 0x0E00);
+        assert_eq!(disc_address(0xFFFF_0E00), 0xFFFF_0E00);
+        assert_eq!(disc_address(0x1985_0580), 0xFFFF_0580);
+        assert_eq!(disc_address(0xFEDC_BA98), 0xFFFF_BA98);
+        let mut f = file("BEA2", 0x1985_0580, &[1, 2, 3], true);
+        f.exec_address = 0xBBC3_BBC4;
+        let c = convert(&[f]);
+        assert_eq!(
+            (c.files[0].load_address, c.files[0].exec_address),
+            (0xFFFF_0580, 0xFFFF_BBC4)
+        );
+    }
 
     #[test]
     fn a_basic_program_split_across_tape_files_is_joined() {
