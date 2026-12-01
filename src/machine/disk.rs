@@ -406,6 +406,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn bad_sides_and_oversize_images_are_refused_and_free_space_is_counted() {
+        assert!(DiskImage::from_bytes(vec![0; 4096], 0).is_err());
+        assert!(DiskImage::from_bytes(vec![0; 4096], 3).is_err());
+        assert!(
+            DiskImage::from_adfs_bytes(vec![0; 4096 * 520]).is_err(),
+            "260 tracks a side"
+        );
+        let mut disk = DiskImage::blank_80_track(1);
+        let empty = disk.free_sectors();
+        assert_eq!(empty, 80 * 10 - 2);
+        disk.add_file("X", 0, 0, &[1; 1000]).unwrap();
+        assert_eq!(disk.free_sectors(), empty - 4);
+    }
+
+    #[test]
     fn a_file_can_be_read_back_whatever_its_length() {
         let mut disk = DiskImage::blank_80_track(1);
         let big: Vec<u8> = (0..700u32).map(|i| (i * 7) as u8).collect();

@@ -468,3 +468,45 @@ fn a_disc_image_on_the_card_is_booted_by_the_menu_as_shift_break_would() {
         rig.printed
     );
 }
+
+#[test]
+fn a_loader_that_opens_the_next_file_by_no_name_is_answered_from_the_title() {
+    // 10 H=OPENIN"":IF H>0 THEN PRINT "OPENED"
+    let line = [
+        b'H', b'=', 0x8E, b'"', b'"', b':', 0xE7, b'H', b'>', b'0', 0x8C, 0xF1, b'"', b'O', b'P',
+        b'E', b'N', b'E', b'D', b'"',
+    ];
+    let Some(rig) = start_title_from_the_menu(&nameless_title(&line)) else {
+        return;
+    };
+    assert!(
+        rig.printed.contains("OPENED"),
+        "OSFIND with no name opened the first file:\n{:?}",
+        rig.printed
+    );
+}
+
+#[test]
+fn a_load_into_the_stack_page_is_done_by_the_shim_itself() {
+    // 10 *LOAD PART2 100   (the disc filing system's own stack is in that page)
+    let Some(rig) = start_title_from_the_menu(&nameless_title(b"*LOAD PART2 100")) else {
+        return;
+    };
+    assert_eq!(
+        &rig.e.bus.memory.ram[0x100..0x100 + PROGRAM.len()],
+        PROGRAM,
+        "the bytes are where the program asked for them"
+    );
+}
+
+#[test]
+fn a_missing_mmfs_rom_is_an_error_that_says_how_to_get_it() {
+    use electron_rs::machine::Electron;
+    let mut e = Electron::default();
+    let empty = std::env::temp_dir().join(format!("no-mmfs-{}", std::process::id()));
+    std::fs::create_dir_all(&empty).unwrap();
+    let err = e
+        .fit_card(&empty, SdCard::from_bytes(vec![0; 512]))
+        .unwrap_err();
+    assert!(err.to_string().contains("fetch_mmfs.sh"), "{err}");
+}

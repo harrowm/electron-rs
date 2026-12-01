@@ -102,6 +102,13 @@ mod tests {
     }
 
     #[test]
+    fn the_card_can_be_rebuilt() {
+        let o = parse_str(&["--archive", "--rebuild-card"]).unwrap();
+        assert!(o.rebuild_card);
+        assert!(!parse_str(&["--archive"]).unwrap().rebuild_card);
+    }
+
+    #[test]
     fn no_arguments_means_the_defaults() {
         assert_eq!(parse_str(&[]).unwrap(), Options::default());
     }
