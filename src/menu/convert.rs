@@ -51,6 +51,9 @@ pub struct Conversion {
     pub files: Vec<DiscFile>,
     /// The files' names on the tape, in the same order as `files`.
     pub tape_names: Vec<String>,
+    /// The spare header bytes of each file's last tape block (see
+    /// [`TapeFileData::spare`]), in the same order as `files`; empty when not known.
+    pub spares: Vec<[u8; 4]>,
     pub start: Option<Start>,
     /// Anything that makes it unlikely to work from a disc, in words.
     pub problems: Vec<String>,
@@ -111,6 +114,7 @@ fn join_pieces<'a>(files: impl Iterator<Item = &'a TapeFileData>) -> Vec<TapeFil
             {
                 last.data.extend_from_slice(&f.data);
                 last.blocks += f.blocks;
+                last.spare = f.spare;
                 last.complete = f.complete;
             }
             _ => out.push(f.clone()),
@@ -133,6 +137,7 @@ pub fn convert(files: &[TapeFileData]) -> Conversion {
         return Conversion {
             files: Vec::new(),
             tape_names: Vec::new(),
+            spares: Vec::new(),
             start: None,
             problems: vec!["no standard files on the tape (a custom loader?)".into()],
         };
@@ -183,9 +188,11 @@ pub fn convert(files: &[TapeFileData]) -> Conversion {
         .take(MAX_FILES)
         .map(|f| f.name.clone())
         .collect();
+    let spares = real.iter().take(MAX_FILES).map(|f| f.spare).collect();
     Conversion {
         files: out,
         tape_names,
+        spares,
         start: Some(start),
         problems,
     }
@@ -202,6 +209,7 @@ mod tests {
             exec_address: load,
             data: data.to_vec(),
             blocks: 1,
+            spare: [0; 4],
             complete,
         }
     }
@@ -300,6 +308,7 @@ mod tests {
             exec_address: 0xFFFF_FFFF,
             data: vec![],
             blocks: 1,
+            spare: [0; 4],
             complete: true,
         };
         let c = convert(&[marker]);

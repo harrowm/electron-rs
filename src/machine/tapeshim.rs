@@ -30,6 +30,8 @@ struct Entry {
     /// Where the file loads and runs (from the disc's catalogue).
     load: u16,
     exec: u16,
+    /// The spare bytes of the tape header's last block (see [`TapeShim::last_spare`]).
+    spare: [u8; 4],
 }
 
 /// Bytes of the OS's extended vector table that are copied (see [`TapeShim::ext_vectors`]).
@@ -95,8 +97,9 @@ pub fn render_tape_name(name: &str) -> String {
 impl TapeShim {
     /// Read a `SEQ` file: `DISCNAME<TAB>TAPENAME` per line.
     pub fn parse(seq: &str) -> TapeShim {
-        let files = seq
+        let mut files: Vec<Entry> = seq
             .lines()
+            .filter(|line| !line.starts_with('#'))
             .filter_map(|line| {
                 let mut columns = line.trim_end_matches('\r').split('\t');
                 let (disc, tape) = (columns.next()?, columns.next()?);
@@ -108,9 +111,22 @@ impl TapeShim {
                     data: Vec::new(),
                     load: 0,
                     exec: 0,
+                    spare: [0; 4],
                 })
             })
             .collect();
+        // `#spare<TAB>DISCNAME<TAB>8 hex digits`: the tape header's spare bytes of a file.
+        for line in seq.lines().filter(|l| l.starts_with("#spare\t")) {
+            let mut columns = line.trim_end_matches('\r').split('\t').skip(1);
+            if let (Some(name), Some(hex)) = (columns.next(), columns.next())
+                && hex.len() == 8
+                && let Some(entry) = files.iter_mut().find(|e| e.disc == name)
+            {
+                for (i, byte) in entry.spare.iter_mut().enumerate() {
+                    *byte = u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap_or(0);
+                }
+            }
+        }
         TapeShim {
             files,
             cursor: None,
@@ -129,6 +145,32 @@ impl TapeShim {
             .into_iter()
             .map(|(disc, tape, len)| format!("{disc}\t{}\t{len}\n", render_tape_name(tape)))
             .collect()
+    }
+
+    /// As [`seq_text`](Self::seq_text), with a `#spare` line for each file whose tape header
+    /// had spare bytes (`spares[i]` belongs to the i-th file).
+    pub fn seq_text_with_spares<'a>(
+        files: impl IntoIterator<Item = (&'a str, &'a str, usize)>,
+        spares: &[[u8; 4]],
+    ) -> String {
+        let files: Vec<_> = files.into_iter().collect();
+        let mut text = Self::seq_text(files.iter().copied());
+        for ((disc, _, _), spare) in files.iter().zip(spares) {
+            if *spare != [0; 4] {
+                text.push_str(&format!(
+                    "#spare\t{disc}\t{:02X}{:02X}{:02X}{:02X}\n",
+                    spare[0], spare[1], spare[2], spare[3]
+                ));
+            }
+        }
+        text
+    }
+
+    /// The spare header bytes of the file the last request was about, if it had any.
+    /// (Call before [`take_file_len`](Self::take_file_len), which forgets the file.)
+    pub fn last_spare(&self) -> Option<[u8; 4]> {
+        let e = self.files.get(self.last_file?)?;
+        (e.spare != [0; 4]).then_some(e.spare)
     }
 
     /// Give the shim each file's contents, load address and execution address, from
@@ -448,6 +490,24 @@ mod tests {
             Some("PART2".into()),
             "a CR-named file as a command spells it"
         );
+    }
+
+    #[test]
+    fn spare_header_bytes_travel_in_the_seq_file_and_are_given_back_for_the_last_file() {
+        let text = TapeShim::seq_text_with_spares(
+            [("LOADER", "LOADER", 5), ("GAME", "GAME", 9)],
+            &[[0; 4], *b"Dyna"],
+        );
+        assert!(text.contains("#spare\tGAME\t44796E61\n") && !text.contains("#spare\tLOADER"));
+        let mut s = TapeShim::parse(&text);
+        assert_eq!(s.len(), 2, "the spare line is not a file");
+        assert_eq!(s.last_spare(), None, "nothing asked for yet");
+        s.file_name("LOADER");
+        assert_eq!(s.last_spare(), None, "no spare bytes on the first");
+        s.file_name("GAME");
+        assert_eq!(s.last_spare(), Some(*b"Dyna"));
+        assert!(s.take_file_len().is_some());
+        assert_eq!(s.last_spare(), None, "forgotten with the file");
     }
 
     #[test]

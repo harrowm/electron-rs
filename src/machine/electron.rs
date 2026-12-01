@@ -375,6 +375,11 @@ impl Electron {
             }
             _ => return,
         };
+        // A program may read back the spare bytes of the tape header's last block, kept by
+        // the OS at `&3CB`, as a mark that it came from its own tape.
+        if let Some(spare) = self.bus.shim.as_ref().and_then(|s| s.last_spare()) {
+            self.bus.memory.ram[0x3CB..0x3CF].copy_from_slice(&spare);
+        }
         // A file load while the program has an event handler in RAM (an interval
         // timer, say) takes as long as the tape would have, in machine time.
         if let Some(len) = self.bus.shim.as_mut().and_then(|s| s.take_file_len())

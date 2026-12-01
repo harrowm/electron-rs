@@ -35,7 +35,8 @@ pub fn add_seq(
     if pairs.is_empty() {
         return Ok(());
     }
-    disc.add_file_in(directory, "SEQ", 0, 0, TapeShim::seq_text(pairs).as_bytes())
+    let text = TapeShim::seq_text_with_spares(pairs, &conversion.spares);
+    disc.add_file_in(directory, "SEQ", 0, 0, text.as_bytes())
 }
 
 /// Make a disc with a title's files in directory `directory`.
@@ -594,6 +595,7 @@ mod tests {
     fn conversion(files: usize, bytes: usize, kind: StartKind) -> Conversion {
         Conversion {
             tape_names: vec![],
+            spares: vec![],
             files: (0..files)
                 .map(|i| DiscFile {
                     name: format!("F{i}"),

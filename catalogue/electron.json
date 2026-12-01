@@ -19694,10 +19694,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "BASIC\n>\nAcorn Electron\nElectron MMFS SWRAM EPP\nBASIC\n>_"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 98,
       "loader_calls": [],
       "notes": "",
       "include": null

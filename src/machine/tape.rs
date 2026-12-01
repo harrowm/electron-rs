@@ -70,6 +70,10 @@ pub struct TapeFileData {
     pub exec_address: u32,
     pub data: Vec<u8>,
     pub blocks: usize,
+    /// The four spare bytes of the last block's header. A program can read them back
+    /// from the OS's header buffer (`&3CB`), and a few use them as a mark that it was
+    /// loaded from its own tape.
+    pub spare: [u8; 4],
     /// Was the last block (the one with the "last block" flag) there?
     pub complete: bool,
 }
@@ -205,6 +209,7 @@ impl TapeImage {
             };
             let (load, exec) = (word(0, 4), word(4, 4));
             let (block, length, flags) = (word(8, 2), word(10, 2) as usize, header[12]);
+            let spare = [header[13], header[14], header[15], header[16]];
             let data_start = h + HEADER_SIZE;
             let end = data_start + length + if length > 0 { 2 } else { 0 };
             let data = bytes.get(data_start..data_start + length).unwrap_or(&[]);
@@ -212,6 +217,7 @@ impl TapeImage {
                 Some(f) if f.name == name && block > 0 && !f.complete => {
                     f.data.extend_from_slice(data);
                     f.blocks += 1;
+                    f.spare = spare;
                     f.complete = flags & 0x80 != 0;
                 }
                 _ => files.push(TapeFileData {
@@ -220,6 +226,7 @@ impl TapeImage {
                     exec_address: exec,
                     data: data.to_vec(),
                     blocks: 1,
+                    spare,
                     complete: flags & 0x80 != 0,
                 }),
             }

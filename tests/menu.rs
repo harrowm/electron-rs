@@ -43,6 +43,7 @@ fn title(name: &str) -> Title {
 fn conversion(program: &[u8], padding: usize) -> Conversion {
     Conversion {
         tape_names: vec![],
+        spares: vec![],
         files: vec![
             DiscFile {
                 name: "MAIN".into(),
