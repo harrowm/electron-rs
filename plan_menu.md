@@ -314,3 +314,31 @@ Puzzle, Peeko-Computer and Repton Infinity (not yet understood).
   or incomplete copies. 38 tapes and 4 disc images went; a game with a good copy elsewhere (a disc) is unaffected.
 * **Spooksville's disc image is turned off by hand**: after its title screen it asks for a tape (`Press PLAY`); its tape
   version is used instead. `include: false` on a disc title does this.
+
+### 7.6 The tape loaders, one by one (what was wrong and what fixed it)
+
+Of 578 tapes (bad dumps left out), 564 run from the card; 14 do not. Found with `electron-menu why TITLE` (the calls a title
+makes, what it printed, where the CPU is) and by watching memory and the CPU from a small test program:
+
+* **The OS's ROM table zeroed** (`?&2A1..&2B0=0`, to keep disc ROMs out of a tape load): the OS then finds no command in
+  MMFS. The shim keeps a copy and puts it back (F-14 Tomcat, US Drag Racing).
+* **The OS's extended vector table overwritten**: the OS finds the ROM behind a filing-system vector in a table at
+  `&D9D` in main RAM, which a tape program may load over (`&D00` is free on a tape machine). The shim keeps a copy and
+  the dispatcher (`&FF67`) reads that (fourteen titles).
+* **A BASIC program saved as several tape files**: pieces that do not end with `0D FF` are joined (Backgammon).
+* **Quoted names with no space before the address** (`*L. ""0C00`) and **`*RUN` through the filing-system vector** (`FSCV`,
+  `A=4`) rather than `OSCLI` (Heathrow ATC, Quest, Ransack, Swag!, Froot Raid).
+* **`OSBYTE &8B` (`*OPT`) for the tape's options**: MMFS says "Bad option"; the shim ignores options 0, 2 and 3
+  (Warehouse). It is the standard call for filing-system options, not copy protection.
+* **Watford DFS `*MRUN`/`*MLOAD`** (disc images made for that DFS): answered as `*RUN`/`*LOAD` (Mineshaft).
+* **A check of the tape header's four spare bytes** (`&3CB`, "Dyna"): they are carried in the `SEQ` file and written back
+  when the file is asked for (Lemming Syndrome).
+* **Slow loads**: a game that loads 100 KB through the bit-banged port takes minutes of machine time; the verifier waits
+  while the card is being read (Trek II).
+* **The verifier's own mistakes**: it called a game's story text an error ("Bad Bertha", "major mistakes"), and could not
+  type `_` in a name.
+
+Still not running (14): Astroplumber, Beach-Head, Bomber Baron, Cylon Invasion, Druids Circle, Hobgoblin, The Ket
+Trilogy Part 1, The Last Ninja, Last Ninja 2, Mikie, Millionaire, Night World, Pinball Arcade, The Staff of Law. Several
+end with a blank screen after a long load, or an error with no message (a bad line from a BASIC program that expects
+memory left as a tape machine leaves it). They are listed in the catalogue with what each did.
