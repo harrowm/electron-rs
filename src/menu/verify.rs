@@ -696,14 +696,25 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
     rig.e.bus.select_title(1, '$');
     rig.clear();
     rig.type_line(command);
+    settle(&mut rig);
+    Ok(judge(&mut rig))
+}
+
+/// Let a title that has been started load: at least 1500 frames, then for as long as it
+/// is still reading the card (a game that loads a hundred kilobytes a few bytes at a time
+/// over a bit-banged port takes minutes of machine time) or a tape-timing loader is
+/// holding the CPU, and a little longer, but not for ever.
+fn settle(rig: &mut Rig) {
     rig.frames(1500);
-    // A loader that is timing its tape holds the CPU for as long as the tape
-    // would have taken: let that pass.
-    while rig.e.shim_stalling() {
-        rig.frames(500);
+    for _ in 0..120 {
+        let before = rig.e.bus.mmc.as_ref().map_or(0, |m| m.card.blocks_read);
+        rig.frames(250);
+        let after = rig.e.bus.mmc.as_ref().map_or(0, |m| m.card.blocks_read);
+        if after == before && !rig.e.shim_stalling() {
+            break;
+        }
     }
     rig.frames(500);
-    Ok(judge(&mut rig))
 }
 
 /// Start title number `position` (from 0, in the menu's title order) from the menu on
@@ -732,11 +743,7 @@ pub fn run_from_menu(rom_dir: &Path, card: &[u8], position: usize) -> Result<Run
     }
     rig.clear();
     rig.tap("RETURN", false);
-    rig.frames(1500);
-    while rig.e.shim_stalling() {
-        rig.frames(500);
-    }
-    rig.frames(500);
+    settle(&mut rig);
     Ok(judge(&mut rig))
 }
 

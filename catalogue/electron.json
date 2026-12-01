@@ -34570,10 +34570,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "LOADING\nPLEASE\nWAIT\nNo such variable at line 950\n>OLD\n>RUN"
+        "result": "running"
       },
-      "disc_similarity": 79,
+      "disc_similarity": 90,
       "loader_calls": [],
       "notes": "",
       "include": null
