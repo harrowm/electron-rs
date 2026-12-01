@@ -310,3 +310,7 @@ Puzzle, Peeko-Computer and Repton Infinity (not yet understood).
   ask for a code from the box (A Question of Sport waits, so is on the menu), and "Bad program" after a machine-code
   loader overwrites the BASIC that called it (Felix, Robico, Potter Programs). Each is looked at with
   `electron-menu why TITLE`.
+* **Bad dumps (`[b]`) are left out of the process altogether** (scan, verify, menu), tapes and discs: they are damaged
+  or incomplete copies. 38 tapes and 4 disc images went; a game with a good copy elsewhere (a disc) is unaffected.
+* **Spooksville's disc image is turned off by hand**: after its title screen it asks for a tape (`Press PLAY`); its tape
+  version is used instead. `include: false` on a disc title does this.

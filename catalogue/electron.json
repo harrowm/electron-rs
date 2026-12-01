@@ -2106,92 +2106,6 @@
       "include": null
     },
     {
-      "id": "adamsscott/adventure15buckaroobanzai",
-      "title": "Adventure #15 - Buckaroo Banzai",
-      "year": "1984",
-      "publishers": [
-        "Adams, Scott",
-        "Adventure International"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Adventure #15 - Buckaroo Banzai (1984)(Adams, Scott - Adventure International)[b]/Adventure #15 - Buckaroo Banzai (1984)(Adams, Scott - Adventure International)[b].uef",
-        "hash": "e9b893d6d4be34d4",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "BUCK",
-          "load": "1900",
-          "exec": "1902",
-          "length": 14080
-        }
-      ],
-      "start": {
-        "kind": "run",
-        "file": "BUCK"
-      },
-      "problems": [
-        "BUCK loads at &1900, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": "BASIC\n>CHAIN \"\"\nSearching\nLoading\nBUCK       36 3700\n>"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 4,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "adamsscott/adventure2pirateadventures",
-      "title": "Adventure #2 - Pirate Adventures",
-      "year": "1984",
-      "publishers": [
-        "Adams, Scott",
-        "Adventure International"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Adventure #2 - Pirate Adventures (1984)(Adams, Scott - Adventure International)[b]/Adventure #2 - Pirate Adventures (1984)(Adams, Scott - Adventure International)[b].uef",
-        "hash": "68f9daf4202d5cfc",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "ADV2",
-          "load": "1900",
-          "exec": "1902",
-          "length": 16128
-        }
-      ],
-      "start": {
-        "kind": "run",
-        "file": "ADV2"
-      },
-      "problems": [
-        "ADV2 loads at &1900, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": "BASIC\n>CHAIN \"\"\nSearching\nLoading\nADV2       3E 3F00\n>_"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 4,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "larsoft/adventure3wychwood",
       "title": "Adventure #3 - Wychwood",
       "year": "198x",
@@ -2737,7 +2651,7 @@
           "length": 3210
         },
         {
-          "name": "",
+          "name": "\u008e\u008b\u0090",
           "load": "2E00",
           "exec": "2E00",
           "length": 160
@@ -3244,7 +3158,7 @@
           "length": 10357
         },
         {
-          "name": "Qð",
+          "name": "Q\u00f0",
           "load": "E00",
           "exec": "7A32",
           "length": 839
@@ -3345,7 +3259,7 @@
         "file": "QUIZ"
       },
       "problems": [
-        "tape name \"Qð\" had to become Q on the disc",
+        "tape name \"Q\u00f0\" had to become Q on the disc",
         "Q loads at &0E00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
@@ -3386,7 +3300,7 @@
           "length": 10483
         },
         {
-          "name": "Qð",
+          "name": "Q\u00f0",
           "load": "E00",
           "exec": "7A32",
           "length": 1088
@@ -3554,7 +3468,7 @@
       },
       "problems": [
         "29 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
-        "tape name \"Qð\" had to become Q on the disc",
+        "tape name \"Q\u00f0\" had to become Q on the disc",
         "Q loads at &0E00, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
@@ -3819,13 +3733,13 @@
           "length": 39
         },
         {
-          "name": "INST",
+          "name": "INST\u008b",
           "load": "DE0",
           "exec": "DE0",
           "length": 2553
         },
         {
-          "name": "M/C?",
+          "name": "M/C\u0098\u0080\u008a?",
           "load": "900",
           "exec": "BBA",
           "length": 1280
@@ -4839,13 +4753,9 @@
         "file": "INTRO"
       },
       "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 100,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -4883,7 +4793,7 @@
           "length": 160
         },
         {
-          "name": "Fruit3Ã",
+          "name": "Fruit3\u00c3",
           "load": "FFFFFFFF",
           "exec": "FFFFFFFF",
           "length": 5376
@@ -4896,7 +4806,7 @@
       "problems": [
         "FRUIT1 loads at &0C00, below where DFS leaves memory free (&1D00)",
         "FRUIT2 loads at &0700, below where DFS leaves memory free (&1D00)",
-        "tape name \"Fruit3Ã\" had to become FRUIT3 on the disc"
+        "tape name \"Fruit3\u00c3\" had to become FRUIT3 on the disc"
       ],
       "tape_result": {
         "result": "running"
@@ -4954,7 +4864,7 @@
           "length": 513
         },
         {
-          "name": "BRUN   ",
+          "name": "BRUN\u00a0\u00a0\u00a0\u0081\u007f",
           "load": "0",
           "exec": "0",
           "length": 4066
@@ -5132,61 +5042,6 @@
         "result": "running"
       },
       "disc_similarity": 84,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "keynej/birdsofprey",
-      "title": "Birds of Prey",
-      "year": "1983",
-      "publishers": [
-        "Keyne, J."
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Birds of Prey (1983)(Keyne, J.)[b]/Birds of Prey (1983)(Keyne, J.)[b].uef",
-        "hash": "df08b0ab5e3dffc5",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "INSTR",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 1609
-        },
-        {
-          "name": "Q\"",
-          "load": "900",
-          "exec": "1A3D",
-          "length": 4457
-        },
-        {
-          "name": "DATA",
-          "load": "404",
-          "exec": "404",
-          "length": 80
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "INSTR"
-      },
-      "problems": [
-        "tape name \"\\u{80}\\u{9b}\\u{8a}\\u{8d}Q\\\"\" had to become Q on the disc",
-        "Q loads at &0900, below where DFS leaves memory free (&1D00)",
-        "DATA loads at &0404, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -6045,66 +5900,6 @@
       "include": null
     },
     {
-      "id": "firststep/boulderdash",
-      "title": "Boulderdash",
-      "year": "198x",
-      "publishers": [
-        "First Step"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Boulderdash (198x)(First Step)[b]/Boulderdash (198x)(First Step)[b].uef",
-        "hash": "c374d6aa928435c1",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "Boulder",
-          "load": "FFFF1900",
-          "exec": "FFFF8023",
-          "length": 470
-        },
-        {
-          "name": "Screen",
-          "load": "FFFF5800",
-          "exec": "FFFF5800",
-          "length": 9280
-        },
-        {
-          "name": "Code",
-          "load": "FFFF0A00",
-          "exec": "FFFF0A00",
-          "length": 512
-        },
-        {
-          "name": "___1___",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 17664
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "BOULDER"
-      },
-      "problems": [
-        "CODE loads at &0A00, below where DFS leaves memory free (&1D00)",
-        "tape name \"___1___\" had to become 1 on the disc"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 97,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "acornsoft/boxer",
       "title": "Boxer",
       "year": "1984",
@@ -6448,7 +6243,7 @@
           "length": 1773
         },
         {
-          "name": "BRIDGE-A",
+          "name": "BRIDGE-A\u008f",
           "load": "FFFF0E00",
           "exec": "FFFF801F",
           "length": 6443
@@ -6992,13 +6787,9 @@
       "problems": [
         "BEE loads at &0900, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -7695,13 +7486,9 @@
         "file": "CHESS"
       },
       "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 100,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -8057,7 +7844,7 @@
           "length": 1295
         },
         {
-          "name": "SNAPMAN1",
+          "name": "SNAPMAN1\u0082\u0084",
           "load": "1200",
           "exec": "14B6",
           "length": 697
@@ -8075,7 +7862,7 @@
           "length": 1295
         },
         {
-          "name": "INTRUDER1",
+          "name": "INTRUDER1\u0083",
           "load": "1000",
           "exec": "122A",
           "length": 559
@@ -8093,7 +7880,7 @@
           "length": 1295
         },
         {
-          "name": "PANZER1",
+          "name": "PANZER1\u0082\u0081\u0083",
           "load": "E00",
           "exec": "F83",
           "length": 7871
@@ -8105,7 +7892,7 @@
           "length": 1295
         },
         {
-          "name": "MAYDAY1",
+          "name": "MAYDAY1\u0081\u0083\u0082",
           "load": "D00",
           "exec": "19FA",
           "length": 3327
@@ -8383,53 +8170,6 @@
         "result": "running"
       },
       "disc_similarity": 94,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "cds/colossus40bridge",
-      "title": "Colossus 4.0 - Bridge",
-      "year": "1986",
-      "publishers": [
-        "CDS"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Colossus 4.0 - Bridge (1986)(CDS)[b]/Colossus 4.0 - Bridge (1986)(CDS)[b].uef",
-        "hash": "92e66bc39f1a7ef9",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "CHESS",
-          "load": "FFFF1900",
-          "exec": "FFFF8023",
-          "length": 979
-        },
-        {
-          "name": "C32",
-          "load": "1100",
-          "exec": "1100",
-          "length": 20288
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "CHESS"
-      },
-      "problems": [
-        "C32 loads at &1100, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -8831,68 +8571,6 @@
       "include": null
     },
     {
-      "id": "incentive/confuzion",
-      "title": "Confuzion",
-      "year": "198x",
-      "publishers": [
-        "Incentive"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Confuzion (198x)(Incentive)[b]/Confuzion (198x)(Incentive)[b].uef",
-        "hash": "8db7be7d4515cc78",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "CONLOAD",
-          "load": "E00",
-          "exec": "E00",
-          "length": 2048
-        },
-        {
-          "name": "CONFUZION",
-          "load": "D50",
-          "exec": "D50",
-          "length": 8880
-        },
-        {
-          "name": "OBJ",
-          "load": "400",
-          "exec": "D01",
-          "length": 2560
-        },
-        {
-          "name": "E.SPRITES",
-          "load": "21FA",
-          "exec": "21FA",
-          "length": 378
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "CONLOAD"
-      },
-      "problems": [
-        "tape name \"CONFUZION\" had to become CONFUZI on the disc",
-        "CONFUZI loads at &0D50, below where DFS leaves memory free (&1D00)",
-        "OBJ loads at &0400, below where DFS leaves memory free (&1D00)",
-        "tape name \"E.SPRITES\" had to become ESPRITE on the disc"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "aligata/contractbridge",
       "title": "Contract Bridge",
       "year": "1984",
@@ -9236,7 +8914,7 @@
           "length": 769
         },
         {
-          "name": "Game",
+          "name": "Game\u0084\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 19787
@@ -9565,7 +9243,7 @@
           "length": 280
         },
         {
-          "name": "CRYSTL2",
+          "name": "CRYSTL2\u007f\u007f\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 512
@@ -9668,13 +9346,9 @@
         "tape name \"CYBERTRON\" had to become CYBERT1 on the disc",
         "CYBERT1 loads at &1900, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 96,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -10234,13 +9908,9 @@
         "DEATH1 loads at &0578, below where DFS leaves memory free (&1D00)",
         "DEATH2 loads at &1100, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 89,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -10318,89 +9988,6 @@
       "include": null
     },
     {
-      "id": "unknown/denisthroughthedrinkingglass",
-      "title": "Denis Through the Drinking Glass",
-      "year": "198x",
-      "publishers": [
-        "-"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Denis Through the Drinking Glass (198x)(-)[b]/Denis Through the Drinking Glass (198x)(-)[b].uef",
-        "hash": "5501e407e8673032",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "DENIS",
-          "load": "FFFF1900",
-          "exec": "FFFF8023",
-          "length": 10
-        },
-        {
-          "name": "DENIS",
-          "load": "E00",
-          "exec": "E00",
-          "length": 3327
-        },
-        {
-          "name": "DENIS1",
-          "load": "19",
-          "exec": "21",
-          "length": 118
-        },
-        {
-          "name": "DENIS2",
-          "load": "900",
-          "exec": "3BA2",
-          "length": 13091
-        },
-        {
-          "name": "DENIS3",
-          "load": "400",
-          "exec": "7E2",
-          "length": 1009
-        },
-        {
-          "name": "DENIS4",
-          "load": "7FA5",
-          "exec": "7FA5",
-          "length": 67
-        },
-        {
-          "name": "DENIS5",
-          "load": "3BA2",
-          "exec": "900",
-          "length": 9310
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "DENIS"
-      },
-      "problems": [
-        "tape name \"DENIS\" had to become DENIS1 on the disc",
-        "DENIS1 loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "tape name \"DENIS1\" had to become DENIS11 on the disc",
-        "DENIS11 loads at &0019, below where DFS leaves memory free (&1D00)",
-        "DENIS2 loads at &0900, below where DFS leaves memory free (&1D00)",
-        "DENIS3 loads at &0400, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"DENIS\"\nBad program\n>\nBad program\n>"
-      },
-      "disc_similarity": 3,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "audiogenic/despatchrider",
       "title": "Despatch Rider",
       "year": "1987",
@@ -10461,67 +10048,6 @@
         "result": "running"
       },
       "disc_similarity": 99,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "blueribbon/diamondmine",
-      "title": "Diamond Mine",
-      "year": "1985",
-      "publishers": [
-        "Blue Ribbon"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Diamond Mine (1985)(Blue Ribbon)[b]/Diamond Mine (1985)(Blue Ribbon)[b].uef",
-        "hash": "2c3a31d02324ff5a",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "O.K.",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 1932
-        },
-        {
-          "name": "DIAMOND",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 21
-        },
-        {
-          "name": "MINE",
-          "load": "900",
-          "exec": "900",
-          "length": 3328
-        },
-        {
-          "name": "END",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 3118
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "OK"
-      },
-      "problems": [
-        "tape name \"O.K.\" had to become OK on the disc",
-        "MINE loads at &0900, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": " DIAMOND MINE\nfor  the\n  Acorn Electron \n Copyright 1985\n at line 20\n>"
-      },
-      "disc_similarity": 1,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -11262,217 +10788,6 @@
       "include": null
     },
     {
-      "id": "bugbyte/dunjunz",
-      "title": "Dunjunz",
-      "year": "1987",
-      "publishers": [
-        "Bug Byte"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Dunjunz (1987)(Bug Byte)[b]/Dunjunz (1987)(Bug Byte)[b].uef",
-        "hash": "87e8c03e89011104",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "DUNK",
-          "load": "2000",
-          "exec": "E00",
-          "length": 8
-        },
-        {
-          "name": "LOADER",
-          "load": "400",
-          "exec": "740",
-          "length": 1023
-        },
-        {
-          "name": "TITLE",
-          "load": "2000",
-          "exec": "2000",
-          "length": 3392
-        },
-        {
-          "name": "Dunjunz",
-          "load": "8C0",
-          "exec": "8C0",
-          "length": 19862
-        },
-        {
-          "name": "Level1",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level2",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level3",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level4",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level5",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level6",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level7",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level8",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level9",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level10",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level11",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level12",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level13",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level14",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level15",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level16",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level17",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level18",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level19",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level20",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level21",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level22",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level23",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level24",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        },
-        {
-          "name": "Level25",
-          "load": "6B00",
-          "exec": "6B00",
-          "length": 688
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "DUNK"
-      },
-      "problems": [
-        "29 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
-        "LOADER loads at &0400, below where DFS leaves memory free (&1D00)",
-        "DUNJUNZ loads at &08C0, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 89,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "fourthdimension/etype",
       "title": "E Type",
       "year": "1990",
@@ -11745,13 +11060,9 @@
         "file": "INVADER"
       },
       "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 98,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -12716,7 +12027,7 @@
           "length": 769
         },
         {
-          "name": "Game",
+          "name": "Game\u0084\u007f",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 18952
@@ -12728,7 +12039,7 @@
           "length": 769
         },
         {
-          "name": "Game2",
+          "name": "Game2\u0085\u007f",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 26793
@@ -13036,165 +12347,6 @@
       "include": null
     },
     {
-      "id": "hewsonconsultants/fantasiadiamond",
-      "title": "Fantasia Diamond",
-      "year": "198x",
-      "publishers": [
-        "Hewson Consultants"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Fantasia Diamond (198x)(Hewson Consultants)[b]/Fantasia Diamond (198x)(Hewson Consultants)[b].uef",
-        "hash": "9127c0637d82bffd",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "FANTASIA",
-          "load": "1900",
-          "exec": "1900",
-          "length": 1792
-        },
-        {
-          "name": "FD",
-          "load": "F00",
-          "exec": "1200",
-          "length": 20736
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "FANTASI"
-      },
-      "problems": [
-        "tape name \"FANTASIA\" had to become FANTASI on the disc",
-        "FD loads at &0F00, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "     HEWSON CONSULTANTS present\n          FANTASIA DIAMOND\n                 by\n             Kim Topley\n             PLEASE WAIT\n>_"
-      },
-      "disc_similarity": 86,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "chaytorjohn/felixandthefruitmonsters",
-      "title": "Felix and the Fruit Monsters",
-      "year": "198x",
-      "publishers": [
-        "Chaytor, John"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Felix and the Fruit Monsters (198x)(Chaytor, John)[b]/Felix and the Fruit Monsters (198x)(Chaytor, John)[b].uef",
-        "hash": "c53bfa867bd0a739",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "FELIX",
-          "load": "E00",
-          "exec": "E00",
-          "length": 1536
-        },
-        {
-          "name": "FRUIT2",
-          "load": "B00",
-          "exec": "D00",
-          "length": 9472
-        },
-        {
-          "name": "FRUIT3",
-          "load": "3000",
-          "exec": "3000",
-          "length": 1024
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "FELIX"
-      },
-      "problems": [
-        "FRUIT2 loads at &0B00, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"FELIX\"\nCursordown---------RightP---------LeftA---------UpZ---------DownCapslock---------DropetherCursorUp---------Pick/DropfruitTriggerPadS/Q---------Soundon/off####Author...JohnChaytor####\nLENoERL/ \nBad program\n>"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "chaytorjohn/felixinthefactory",
-      "title": "Felix In the Factory",
-      "year": "198x",
-      "publishers": [
-        "Chaytor, John"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Felix In the Factory (198x)(Chaytor, John)[b]/Felix In the Factory (198x)(Chaytor, John)[b].uef",
-        "hash": "c846a8c72756e456",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "FELIX",
-          "load": "1900",
-          "exec": "1900",
-          "length": 1536
-        },
-        {
-          "name": "Factory2",
-          "load": "B00",
-          "exec": "C90",
-          "length": 9472
-        },
-        {
-          "name": "Factory3",
-          "load": "3000",
-          "exec": "3000",
-          "length": 1024
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "FELIX"
-      },
-      "problems": [
-        "tape name \"Factory2\" had to become FACTORY on the disc",
-        "FACTORY loads at &0B00, below where DFS leaves memory free (&1D00)",
-        "tape name \"Factory3\" had to become FACTOR1 on the disc"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"FELIX\"\nCursor down ---------- RightP ---------- LeftA ---------- UpZ ----------  DownCursor Up ---------- JumpS/Q ---------- Sound on/off#### Author .... John Chaytor ####\nistake\nBad program\n>"
-      },
-      "disc_similarity": 1,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "micropower/felixmeetstheevilweevils",
       "title": "Felix Meets the Evil Weevils",
       "year": "198x",
@@ -13232,13 +12384,9 @@
         "file": "FELIX"
       },
       "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -13762,67 +12910,6 @@
       "include": null
     },
     {
-      "id": "unknown/footballeroftheyear",
-      "title": "Footballer of the Year",
-      "year": "198x",
-      "publishers": [
-        "-"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Footballer of the Year (198x)(-)[b]/Footballer of the Year (198x)(-)[b].uef",
-        "hash": "a463bb9596ff478f",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "Basic",
-          "load": "E00",
-          "exec": "E00",
-          "length": 832
-        },
-        {
-          "name": "Loader",
-          "load": "E00",
-          "exec": "E00",
-          "length": 672
-        },
-        {
-          "name": "Footpic",
-          "load": "E00",
-          "exec": "E00",
-          "length": 8781
-        },
-        {
-          "name": "TheGame",
-          "load": "E00",
-          "exec": "E00",
-          "length": 20860
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "BASIC"
-      },
-      "problems": [
-        "LOADER loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "FOOTPIC loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "THEGAME loads at &0E00, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 1,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "goredw/fourwandsthepart1",
       "title": "Four Wands, The - Part 1",
       "year": "1988",
@@ -14260,13 +13347,9 @@
       "problems": [
         "FRENZY1 loads at &1200, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -14421,13 +13504,13 @@
           "length": 2157
         },
         {
-          "name": "FRUIT2",
+          "name": "FRUIT2\u007f",
           "load": "FFFF1C00",
           "exec": "FFFF801F",
           "length": 4429
         },
         {
-          "name": "FRUIT3",
+          "name": "FRUIT3\u007f",
           "load": "D00",
           "exec": "D00",
           "length": 3668
@@ -14766,7 +13849,7 @@
           "length": 769
         },
         {
-          "name": "GAME",
+          "name": "GAME\u0081\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 12544
@@ -14833,13 +13916,13 @@
           "length": 769
         },
         {
-          "name": "Game",
+          "name": "Game\u0083\u007f",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 1024
         },
         {
-          "name": "Game2",
+          "name": "Game2\u0084\u007f",
           "load": "FFFFBBC1",
           "exec": "FFFFBBC2",
           "length": 19840
@@ -15027,67 +14110,9 @@
         "tape name \"GAUNTLET1\" had to become GAUNTL2 on the disc",
         "GAUNTL2 loads at &1100, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 99,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "malem/ghouls",
-      "title": "Ghouls",
-      "year": "198x",
-      "publishers": [
-        "Male, M."
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Ghouls (198x)(Male, M.)[b]/Ghouls (198x)(Male, M.)[b].uef",
-        "hash": "3b8aa42729706df8",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "GHOULS",
-          "load": "1900",
-          "exec": "8023",
-          "length": 6144
-        },
-        {
-          "name": "GHOULS1",
-          "load": "1900",
-          "exec": "1900",
-          "length": 9904
-        },
-        {
-          "name": "",
-          "load": "900",
-          "exec": "900",
-          "length": 6399
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "GHOULS"
-      },
-      "problems": [
-        "tape name \"\\u{83}\\u{88}\\u{80}\" had to become PART3 on the disc",
-        "PART3 loads at &0900, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 99,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -15190,78 +14215,6 @@
         "OSFILE load to &0E00 \"\"",
         "*/|M"
       ],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "tynesoft/goal",
-      "title": "Goal",
-      "year": "1986",
-      "publishers": [
-        "Tynesoft"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Goal (1986)(Tynesoft)[b]/Goal (1986)(Tynesoft)[b].uef",
-        "hash": "fe45eef1da80652a",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "LOADER",
-          "load": "E00",
-          "exec": "E00",
-          "length": 250
-        },
-        {
-          "name": "GOAL1",
-          "load": "E00",
-          "exec": "E00",
-          "length": 355
-        },
-        {
-          "name": "GOAL2",
-          "load": "4A00",
-          "exec": "4A00",
-          "length": 3072
-        },
-        {
-          "name": "GOAL3",
-          "load": "E00",
-          "exec": "E00",
-          "length": 9471
-        },
-        {
-          "name": "GOAL5",
-          "load": "E00",
-          "exec": "3800",
-          "length": 4601
-        },
-        {
-          "name": "GOAL6",
-          "load": "4A00",
-          "exec": "4A00",
-          "length": 2816
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "LOADER"
-      },
-      "problems": [
-        "GOAL3 loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "GOAL5 loads at &0E00, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "blank"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
       "notes": "",
       "include": null
     },
@@ -16316,60 +15269,6 @@
       "include": null
     },
     {
-      "id": "dorlingkindersleysoftware/greedydwarf",
-      "title": "Greedy Dwarf",
-      "year": "1984",
-      "publishers": [
-        "Dorling Kindersley Software"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Greedy Dwarf (1984)(Dorling Kindersley Software)[b]/Greedy Dwarf (1984)(Dorling Kindersley Software)[b].uef",
-        "hash": "85d7ea17512b30c8",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "ARFA",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 4724
-        },
-        {
-          "name": "ARFA¯ôæ",
-          "load": "1900",
-          "exec": "1900",
-          "length": 32
-        },
-        {
-          "name": "ARFA/el",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 18976
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "ARFA"
-      },
-      "problems": [
-        "tape name \"ARFA¯ôæ\" had to become ARFA1 on the disc",
-        "ARFA1 loads at &1900, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "adventureinternational/gremlinstheadventure",
       "title": "Gremlins - The Adventure",
       "year": "1983",
@@ -16828,7 +15727,7 @@
           "length": 604
         },
         {
-          "name": "ÿ",
+          "name": "\u00ff",
           "load": "E02",
           "exec": "1FA2",
           "length": 7584
@@ -16840,7 +15739,7 @@
       },
       "problems": [
         "tape name \"HEATHROW\" had to become HEATHRO on the disc",
-        "tape name \"ÿ\" had to become PART2 on the disc",
+        "tape name \"\u00ff\" had to become PART2 on the disc",
         "PART2 loads at &0E02, below where DFS leaves memory free (&1D00)"
       ],
       "tape_result": {
@@ -17078,84 +15977,6 @@
       "include": null
     },
     {
-      "id": "blueribbon/hiqquiz",
-      "title": "Hi-Q Quiz",
-      "year": "1989",
-      "publishers": [
-        "Blue Ribbon"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Hi-Q Quiz (1989)(Blue Ribbon)[b]/Hi-Q Quiz (1989)(Blue Ribbon)[b].uef",
-        "hash": "0c7b3370b48c0e2a",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "LOADER",
-          "load": "2000",
-          "exec": "2000",
-          "length": 32
-        },
-        {
-          "name": "PART1",
-          "load": "2000",
-          "exec": "2000",
-          "length": 816
-        },
-        {
-          "name": "DATA1",
-          "load": "8C0",
-          "exec": "8C0",
-          "length": 960
-        },
-        {
-          "name": "DATA2",
-          "load": "1100",
-          "exec": "1100",
-          "length": 1535
-        },
-        {
-          "name": "DATA3",
-          "load": "2000",
-          "exec": "2000",
-          "length": 3968
-        },
-        {
-          "name": "DATA4",
-          "load": "7440",
-          "exec": "7440",
-          "length": 2840
-        },
-        {
-          "name": "PART2",
-          "load": "2000",
-          "exec": "2000",
-          "length": 1704
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "LOADER"
-      },
-      "problems": [
-        "DATA1 loads at &08C0, below where DFS leaves memory free (&1D00)",
-        "DATA2 loads at &1100, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 100,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "parsonsdavid/hobgoblin",
       "title": "Hobgoblin",
       "year": "198x",
@@ -17239,78 +16060,6 @@
       "include": null
     },
     {
-      "id": "parsonsdavid/hobgoblin2",
-      "title": "Hobgoblin 2",
-      "year": "198x",
-      "publishers": [
-        "Parsons, David"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Hobgoblin 2 (198x)(Parsons, David)[b]/Hobgoblin 2 (198x)(Parsons, David)[b].uef",
-        "hash": "986f2d66f3edbc37",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "Hobgoblin",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 1105
-        },
-        {
-          "name": "Loader",
-          "load": "2C00",
-          "exec": "2C78",
-          "length": 511
-        },
-        {
-          "name": "HOB1",
-          "load": "3000",
-          "exec": "3000",
-          "length": 10239
-        },
-        {
-          "name": "HOB2",
-          "load": "900",
-          "exec": "1051",
-          "length": 5887
-        },
-        {
-          "name": "HOB3",
-          "load": "2000",
-          "exec": "2000",
-          "length": 1915
-        },
-        {
-          "name": "HOB4",
-          "load": "3C00",
-          "exec": "3C00",
-          "length": 4208
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "HOBGOBL"
-      },
-      "problems": [
-        "tape name \"Hobgoblin\" had to become HOBGOBL on the disc",
-        "HOB2 loads at &0900, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "micropower/hockey",
       "title": "Hockey",
       "year": "1986",
@@ -17350,336 +16099,9 @@
       "problems": [
         "CODE loads at &1400, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 99,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "fourthdimension/holedout",
-      "title": "Holed Out",
-      "year": "1989",
-      "publishers": [
-        "Fourth Dimension"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Holed Out (1989)(Fourth Dimension)[b]/Holed Out (1989)(Fourth Dimension)[b].uef",
-        "hash": "615ce3cabe73392e",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "HOLEDOUT",
-          "load": "E00",
-          "exec": "BBC",
-          "length": 345
-        },
-        {
-          "name": "HOLEDOUT2",
-          "load": "E00",
-          "exec": "BBC",
-          "length": 5291
-        },
-        {
-          "name": "SCREEN",
-          "load": "3000",
-          "exec": "3000",
-          "length": 12160
-        },
-        {
-          "name": "FFEE",
-          "load": "900",
-          "exec": "900",
-          "length": 511
-        },
-        {
-          "name": "DRIVER2",
-          "load": "450",
-          "exec": "450",
-          "length": 64
-        },
-        {
-          "name": "C.CD",
-          "load": "0",
-          "exec": "FFFF",
-          "length": 12269
-        },
-        {
-          "name": "SPT",
-          "load": "900",
-          "exec": "900",
-          "length": 736
-        },
-        {
-          "name": "DRIVER",
-          "load": "426",
-          "exec": "7C8",
-          "length": 983
-        },
-        {
-          "name": "C.A",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.B",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.C",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.D",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.E",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.F",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.G",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.H",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.I",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.J",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.K",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.L",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.M",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.N",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.O",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.P",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.Q",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "C.R",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.A",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.B",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.C",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.D",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.E",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.F",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.G",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.H",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.I",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.J",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.K",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.L",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.M",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.N",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.O",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.P",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.Q",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        },
-        {
-          "name": "P.R",
-          "load": "4100",
-          "exec": "4100",
-          "length": 768
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "HOLEDOU"
-      },
-      "problems": [
-        "44 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
-        "tape name \"HOLEDOUT\" had to become HOLEDOU on the disc",
-        "tape name \"HOLEDOUT2\" had to become HOLEDO1 on the disc",
-        "FFEE loads at &0900, below where DFS leaves memory free (&1D00)",
-        "DRIVER2 loads at &0450, below where DFS leaves memory free (&1D00)",
-        "tape name \"C.CD\" had to become CCD on the disc",
-        "CCD loads at &0000, below where DFS leaves memory free (&1D00)",
-        "SPT loads at &0900, below where DFS leaves memory free (&1D00)",
-        "DRIVER loads at &0426, below where DFS leaves memory free (&1D00)",
-        "tape name \"C.A\" had to become CA on the disc",
-        "tape name \"C.B\" had to become CB on the disc",
-        "tape name \"C.C\" had to become CC on the disc",
-        "tape name \"C.D\" had to become CD on the disc",
-        "tape name \"C.E\" had to become CE on the disc",
-        "tape name \"C.F\" had to become CF on the disc",
-        "tape name \"C.G\" had to become CG on the disc",
-        "tape name \"C.H\" had to become CH on the disc",
-        "tape name \"C.I\" had to become CI on the disc",
-        "tape name \"C.J\" had to become CJ on the disc",
-        "tape name \"C.K\" had to become CK on the disc",
-        "tape name \"C.L\" had to become CL on the disc",
-        "tape name \"C.M\" had to become CM on the disc",
-        "tape name \"C.N\" had to become CN on the disc",
-        "tape name \"C.O\" had to become CO on the disc",
-        "tape name \"C.P\" had to become CP on the disc"
-      ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 100,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -18267,125 +16689,6 @@
       "include": null
     },
     {
-      "id": "tynesoft/ianbothamstestmatch",
-      "title": "Ian Botham's Test Match",
-      "year": "198x",
-      "publishers": [
-        "Tynesoft"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Ian Botham's Test Match (198x)(Tynesoft)[b]/Ian Botham's Test Match (198x)(Tynesoft)[b].uef",
-        "hash": "3c225b87a94f4546",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "LOADER",
-          "load": "1900",
-          "exec": "8023",
-          "length": 315
-        },
-        {
-          "name": "BOTHAM",
-          "load": "1400",
-          "exec": "1400",
-          "length": 512
-        },
-        {
-          "name": "BOTHAM2",
-          "load": "1400",
-          "exec": "1400",
-          "length": 5234
-        },
-        {
-          "name": "BOTHAM3",
-          "load": "1900",
-          "exec": "8023",
-          "length": 70
-        },
-        {
-          "name": "BOTHAM4",
-          "load": "C00",
-          "exec": "C00",
-          "length": 255
-        },
-        {
-          "name": "BOTHAM5",
-          "load": "739",
-          "exec": "739",
-          "length": 30
-        },
-        {
-          "name": "BOTHAM6",
-          "load": "3000",
-          "exec": "3000",
-          "length": 768
-        },
-        {
-          "name": "BOTHAM7",
-          "load": "1900",
-          "exec": "8023",
-          "length": 155
-        },
-        {
-          "name": "BOTHAM8",
-          "load": "1300",
-          "exec": "1100",
-          "length": 246
-        },
-        {
-          "name": "BOTHAM9",
-          "load": "480",
-          "exec": "480",
-          "length": 22
-        },
-        {
-          "name": "BOTHAMA",
-          "load": "3000",
-          "exec": "3000",
-          "length": 768
-        },
-        {
-          "name": "BOTHAMB",
-          "load": "3000",
-          "exec": "3000",
-          "length": 256
-        },
-        {
-          "name": "GOFORIT",
-          "load": "1100",
-          "exec": "1DB0",
-          "length": 7936
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "LOADER"
-      },
-      "problems": [
-        "BOTHAM2 loads at &1400, below where DFS leaves memory free (&1D00)",
-        "BOTHAM4 loads at &0C00, below where DFS leaves memory free (&1D00)",
-        "BOTHAM5 loads at &0739, below where DFS leaves memory free (&1D00)",
-        "BOTHAM8 loads at &1300, below where DFS leaves memory free (&1D00)",
-        "BOTHAM9 loads at &0480, below where DFS leaves memory free (&1D00)",
-        "GOFORIT loads at &1100, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"LOADER\"\n at line 40\n>"
-      },
-      "disc_similarity": 92,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "mandarin/icarus",
       "title": "Icarus",
       "year": "1988",
@@ -18567,70 +16870,6 @@
         "result": "waiting"
       },
       "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "stell/identikit",
-      "title": "Identikit",
-      "year": "198x",
-      "publishers": [
-        "Stell"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Identikit (198x)(Stell)[b]/Identikit (198x)(Stell)[b].uef",
-        "hash": "b6f44d4552d7a216",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "I",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 17
-        },
-        {
-          "name": "IDENTIKIT",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 460
-        },
-        {
-          "name": "IDENTIKIT2",
-          "load": "D00",
-          "exec": "D00",
-          "length": 5631
-        },
-        {
-          "name": "IDENT_LAST",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 2911
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "I"
-      },
-      "problems": [
-        "tape name \"IDENTIKIT\" had to become IDENTIK on the disc",
-        "tape name \"IDENTIKIT2\" had to become IDENTI1 on the disc",
-        "IDENTI1 loads at &0D00, below where DFS leaves memory free (&1D00)",
-        "tape name \"IDENT_LAST\" had to become IDENTLA on the disc"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": "IDENT_LAST 09\nIDENT_LAST 0A\nIDENT_LAST 0B 0B5F\n1 Features   2 Move   3 GamePress SPACE for featurePress RETURNto choose\n mouth eyes ears nose hair\n>"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "Electron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>CHAIN \"I\"\n at line 500\n>"
-      },
-      "disc_similarity": 1,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -18931,13 +17170,13 @@
           "length": 769
         },
         {
-          "name": "GAME",
+          "name": "GAME\u0081\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 18944
         },
         {
-          "name": "GAME2",
+          "name": "GAME2\u0082\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 2304
@@ -19340,62 +17579,6 @@
       "include": null
     },
     {
-      "id": "unknown/innerspace",
-      "title": "Inner Space",
-      "year": "198x",
-      "publishers": [
-        "-"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Inner Space (198x)(-)[b]/Inner Space (198x)(-)[b].uef",
-        "hash": "6b3a4b08f55c65a2",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "INSP-0.1",
-          "load": "FFFF0E00",
-          "exec": "FFFF802B",
-          "length": 485
-        },
-        {
-          "name": "INSP-0.2",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 7980
-        },
-        {
-          "name": "INSP-0.3",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 11178
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "INSP-01"
-      },
-      "problems": [
-        "tape name \"INSP-0.1\" had to become INSP-01 on the disc",
-        "tape name \"INSP-0.2\" had to become INSP-02 on the disc",
-        "tape name \"INSP-0.3\" had to become INSP-03 on the disc"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"INSP-01\"\n at line 80\n>\n at line 80\n>"
-      },
-      "disc_similarity": 3,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "mrj/inu",
       "title": "Inu",
       "year": "198x",
@@ -19714,13 +17897,9 @@
         "file": "JET"
       },
       "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -21548,91 +19727,6 @@
       "include": null
     },
     {
-      "id": "durell/locksofluck",
-      "title": "Locks of Luck",
-      "year": "198x",
-      "publishers": [
-        "Durell"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Locks of Luck (198x)(Durell)[b]/Locks of Luck (198x)(Durell)[b].uef",
-        "hash": "6f81b9580d7686dd",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "MAGUS",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 1361
-        },
-        {
-          "name": "THELOCK",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 1108
-        },
-        {
-          "name": "EOBOOT",
-          "load": "C00",
-          "exec": "C00",
-          "length": 177
-        },
-        {
-          "name": "",
-          "load": "0",
-          "exec": "0",
-          "length": 1823
-        },
-        {
-          "name": "",
-          "load": "0",
-          "exec": "0",
-          "length": 6007
-        },
-        {
-          "name": "",
-          "load": "0",
-          "exec": "0",
-          "length": 13391
-        },
-        {
-          "name": "",
-          "load": "0",
-          "exec": "0",
-          "length": 454
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "MAGUS"
-      },
-      "problems": [
-        "EOBOOT loads at &0C00, below where DFS leaves memory free (&1D00)",
-        "tape name \"\\u{7f}\" had to become PART4 on the disc",
-        "PART4 loads at &0000, below where DFS leaves memory free (&1D00)",
-        "tape name \"\\u{7f}\" had to become PART5 on the disc",
-        "PART5 loads at &0000, below where DFS leaves memory free (&1D00)",
-        "tape name \"\\u{7f}\" had to become PART6 on the disc",
-        "PART6 loads at &0000, below where DFS leaves memory free (&1D00)",
-        "tape name \"\\u{7f}\" had to become PART7 on the disc",
-        "PART7 loads at &0000, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 84,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "amazonsystems/locomotion",
       "title": "Locomotion",
       "year": "1985",
@@ -21716,25 +19810,25 @@
           "length": 3326
         },
         {
-          "name": "",
+          "name": "\u0080\u0081\u0081\u0083\u0084",
           "load": "4200",
           "exec": "4200",
           "length": 3840
         },
         {
-          "name": "",
+          "name": "\u0080\u0081\u0085\u0081",
           "load": "3000",
           "exec": "3000",
           "length": 2048
         },
         {
-          "name": "2",
+          "name": "\u0080\u0081\u0081\u0083\u00842",
           "load": "3800",
           "exec": "3800",
           "length": 1792
         },
         {
-          "name": "2",
+          "name": "\u0080\u0081\u0085\u00812",
           "load": "FFFF0E00",
           "exec": "FFFF8023",
           "length": 5644
@@ -21858,7 +19952,7 @@
           "length": 160
         },
         {
-          "name": "Lunar3Ã",
+          "name": "Lunar3\u00c3",
           "load": "FFFFFFFF",
           "exec": "FFFFFFFF",
           "length": 9984
@@ -21870,7 +19964,7 @@
       },
       "problems": [
         "LUNAR2 loads at &0700, below where DFS leaves memory free (&1D00)",
-        "tape name \"Lunar3Ã\" had to become LUNAR3 on the disc"
+        "tape name \"Lunar3\u00c3\" had to become LUNAR3 on the disc"
       ],
       "tape_result": {
         "result": "running"
@@ -22676,58 +20770,6 @@
       "include": null
     },
     {
-      "id": "doctor/mexico86finals",
-      "title": "Mexico 86 Finals",
-      "year": "1985",
-      "publishers": [
-        "Doctor"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Mexico 86 Finals (1985)(Doctor)[b]/Mexico 86 Finals (1985)(Doctor)[b].uef",
-        "hash": "597a7f21a65484f8",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "INTRO",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 944
-        },
-        {
-          "name": "FINALS",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 14329
-        },
-        {
-          "name": "INFO",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 356
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "INTRO"
-      },
-      "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "Channel at line 2800\n>"
-      },
-      "disc_similarity": 98,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "qualsoft/mexico86qualifiers",
       "title": "Mexico 86 Qualifiers",
       "year": "1985",
@@ -22969,7 +21011,7 @@
           "length": 280
         },
         {
-          "name": "MIKIE3",
+          "name": "MIKIE3\u007f\u007f\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 2423
@@ -23020,19 +21062,19 @@
           "length": 2304
         },
         {
-          "name": "",
+          "name": "\u0084",
           "load": "8DF4",
           "exec": "2094",
           "length": 255
         },
         {
-          "name": "",
+          "name": "\u0085\u0085",
           "load": "200",
           "exec": "EC00",
           "length": 255
         },
         {
-          "name": "",
+          "name": "\u0086\u0086\u0086",
           "load": "6B0",
           "exec": "2094",
           "length": 79
@@ -23574,79 +21616,6 @@
         "result": "running"
       },
       "disc_similarity": 93,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "kansascitysystems/moonbuggy",
-      "title": "Moon Buggy",
-      "year": "198x",
-      "publishers": [
-        "Kansas City Systems"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Moon Buggy (198x)(Kansas City Systems)[b]/Moon Buggy (198x)(Kansas City Systems)[b].uef",
-        "hash": "3002979a03737637",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "K",
-          "load": "FFFF1900",
-          "exec": "FFFF8023",
-          "length": 674
-        },
-        {
-          "name": "BUGGY",
-          "load": "FFFF1900",
-          "exec": "FFFF8023",
-          "length": 1593
-        },
-        {
-          "name": "BUGGY1",
-          "load": "400",
-          "exec": "400",
-          "length": 1024
-        },
-        {
-          "name": "BUGGY2",
-          "load": "900",
-          "exec": "900",
-          "length": 2816
-        },
-        {
-          "name": "BUGGY3",
-          "load": "4400",
-          "exec": "4400",
-          "length": 6400
-        },
-        {
-          "name": "BUGGY4",
-          "load": "1400",
-          "exec": "238F",
-          "length": 7168
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "K"
-      },
-      "problems": [
-        "BUGGY1 loads at &0400, below where DFS leaves memory free (&1D00)",
-        "BUGGY2 loads at &0900, below where DFS leaves memory free (&1D00)",
-        "BUGGY4 loads at &1400, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -24492,68 +22461,6 @@
       },
       "disc_similarity": 0,
       "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "acornsoft/numbergulper",
-      "title": "Number Gulper",
-      "year": "198x",
-      "publishers": [
-        "Acornsoft",
-        "ASK"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Number Gulper (198x)(Acornsoft - ASK)[b]/Number Gulper (198x)(Acornsoft - ASK)[b].uef",
-        "hash": "416c5fdb6a78ecba",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "Gulper",
-          "load": "2000",
-          "exec": "2000",
-          "length": 1480
-        },
-        {
-          "name": "Prog",
-          "load": "F00",
-          "exec": "F00",
-          "length": 624
-        },
-        {
-          "name": "Program",
-          "load": "3000",
-          "exec": "3000",
-          "length": 10496
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "GULPER"
-      },
-      "problems": [
-        "PROG loads at &0F00, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 100,
-      "loader_calls": [
-        "OSFILE load to &0E00 \"\"",
-        "*FX200,3",
-        "*RUN",
-        "*load program E00",
-        "OSFILE load to the file's own address \"program E00\"",
-        "*FX201",
-        "*FX15,1"
-      ],
       "notes": "",
       "include": null
     },
@@ -25540,7 +23447,7 @@
           "length": 32
         },
         {
-          "name": "",
+          "name": "\u0094",
           "load": "900",
           "exec": "900",
           "length": 9984
@@ -25587,7 +23494,7 @@
           "length": 1744
         },
         {
-          "name": "PENGI ",
+          "name": "PENGI \u007f",
           "load": "800",
           "exec": "E51",
           "length": 11344
@@ -26753,38 +24660,6 @@
         "result": "running"
       },
       "disc_similarity": 79,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "partissoft/positron",
-      "title": "Positron",
-      "year": "1983",
-      "publishers": [
-        "Partis-Soft"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Positron (1983)(Partis-Soft)[b]/Positron (1983)(Partis-Soft)[b].uef",
-        "hash": "c9357d50d0096b67",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [],
-      "start": null,
-      "problems": [
-        "no standard files on the tape (a custom loader?)"
-      ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "nothing to start"
-      },
-      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -29834,13 +27709,9 @@
       "problems": [
         "RUBBLE3 loads at &0A00, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 3,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -31308,124 +29179,6 @@
       "include": null
     },
     {
-      "id": "micropower/spaceranger",
-      "title": "Space Ranger",
-      "year": "198x",
-      "publishers": [
-        "Micropower"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Space Ranger (198x)(Micropower)[b]/Space Ranger (198x)(Micropower)[b].uef",
-        "hash": "e0a1e132ae3d05ef",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "RANGER",
-          "load": "1900",
-          "exec": "1900",
-          "length": 355
-        },
-        {
-          "name": "RANGER1",
-          "load": "1100",
-          "exec": "1100",
-          "length": 134
-        },
-        {
-          "name": "RSCREEN",
-          "load": "1290",
-          "exec": "1290",
-          "length": 3952
-        },
-        {
-          "name": "SPRITS",
-          "load": "900",
-          "exec": "900",
-          "length": 1024
-        },
-        {
-          "name": "RANGER2",
-          "load": "1100",
-          "exec": "1ABD",
-          "length": 7936
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "RANGER"
-      },
-      "problems": [
-        "RSCREEN loads at &1290, below where DFS leaves memory free (&1D00)",
-        "SPRITS loads at &0900, below where DFS leaves memory free (&1D00)",
-        "RANGER2 loads at &1100, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 95,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "unknown/spacestationalpha",
-      "title": "Space Station Alpha",
-      "year": "198x",
-      "publishers": [
-        "-"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Space Station Alpha (198x)(-)[b]/Space Station Alpha (198x)(-)[b].uef",
-        "hash": "d805de005957a430",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "SPACE-1",
-          "load": "FF0E00",
-          "exec": "FF8023",
-          "length": 3967
-        },
-        {
-          "name": "SPACE-2",
-          "load": "2919",
-          "exec": "2919",
-          "length": 1767
-        },
-        {
-          "name": "SPACE-3",
-          "load": "FF0E00",
-          "exec": "FF8023",
-          "length": 6295
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "SPACE-1"
-      },
-      "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "englishsotfware/spacemansid",
       "title": "Spaceman Sid",
       "year": "1984",
@@ -31994,108 +29747,6 @@
       "include": null
     },
     {
-      "id": "mirrorsoft/spitfire40",
-      "title": "Spitfire 40",
-      "year": "1987",
-      "publishers": [
-        "Mirrorsoft"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Spitfire 40 (1987)(Mirrorsoft)[b]/Spitfire 40 (1987)(Mirrorsoft)[b].uef",
-        "hash": "2fac45fde313ccaf",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "SP40",
-          "load": "FFFF5500",
-          "exec": "FFFF8023",
-          "length": 461
-        },
-        {
-          "name": "SPVDU",
-          "load": "FFFF5500",
-          "exec": "FFFF8023",
-          "length": 679
-        },
-        {
-          "name": "SPIT2",
-          "load": "FFFF5500",
-          "exec": "FFFF8023",
-          "length": 221
-        },
-        {
-          "name": "UPSCR",
-          "load": "2000",
-          "exec": "2000",
-          "length": 48
-        },
-        {
-          "name": "LDSCR",
-          "load": "2800",
-          "exec": "2800",
-          "length": 10240
-        },
-        {
-          "name": "CHARST",
-          "load": "C00",
-          "exec": "C00",
-          "length": 256
-        },
-        {
-          "name": "SPRDAT2",
-          "load": "5000",
-          "exec": "5000",
-          "length": 512
-        },
-        {
-          "name": "DUALSC",
-          "load": "2800",
-          "exec": "2800",
-          "length": 10240
-        },
-        {
-          "name": "CODE",
-          "load": "1200",
-          "exec": "1200",
-          "length": 15872
-        },
-        {
-          "name": "GD",
-          "load": "5000",
-          "exec": "5000",
-          "length": 1024
-        },
-        {
-          "name": "DNLD",
-          "load": "57C0",
-          "exec": "57C0",
-          "length": 64
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "SP40"
-      },
-      "problems": [
-        "CHARST loads at &0C00, below where DFS leaves memory free (&1D00)",
-        "CODE loads at &1200, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 100,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "blueribbon/spooksville",
       "title": "Spooksville",
       "year": "1988",
@@ -32138,319 +29789,6 @@
         "result": "running"
       },
       "disc_similarity": 50,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "unknown/sportingtriangles",
-      "title": "Sporting Triangles",
-      "year": "19xx",
-      "publishers": [
-        "-"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Sporting Triangles (19xx)(-)(Side A)[b]/Sporting Triangles (19xx)(-)(Side A)[b].uef",
-        "hash": "e2214580ae401840",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "LOADER",
-          "load": "2000",
-          "exec": "2000",
-          "length": 96
-        },
-        {
-          "name": "LOADPIC",
-          "load": "4000",
-          "exec": "4C08",
-          "length": 3160
-        },
-        {
-          "name": "TQUIZ",
-          "load": "1920",
-          "exec": "1DB8",
-          "length": 16060
-        },
-        {
-          "name": "QDATA1",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1289
-        },
-        {
-          "name": "QDATA2",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1008
-        },
-        {
-          "name": "QDATA3",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1332
-        },
-        {
-          "name": "QDATA4",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1450
-        },
-        {
-          "name": "QDATA5",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1143
-        },
-        {
-          "name": "QDATA6",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1197
-        },
-        {
-          "name": "QDATA7",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 945
-        },
-        {
-          "name": "QDATA8",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 843
-        },
-        {
-          "name": "QDATA9",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1111
-        },
-        {
-          "name": "QDATAA",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1124
-        },
-        {
-          "name": "QDATAB",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 977
-        },
-        {
-          "name": "QDATAC",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1177
-        },
-        {
-          "name": "QDATAD",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1994
-        },
-        {
-          "name": "QDATAE",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 3014
-        },
-        {
-          "name": "QDATA1",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1145
-        },
-        {
-          "name": "QDATA2",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1101
-        },
-        {
-          "name": "QDATA3",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1293
-        },
-        {
-          "name": "QDATA4",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 810
-        },
-        {
-          "name": "QDATA5",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1303
-        },
-        {
-          "name": "QDATA6",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 914
-        },
-        {
-          "name": "QDATA7",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1047
-        },
-        {
-          "name": "QDATA8",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1172
-        },
-        {
-          "name": "QDATA9",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1126
-        },
-        {
-          "name": "QDATAA",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1115
-        },
-        {
-          "name": "QDATAB",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1019
-        },
-        {
-          "name": "QDATAC",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1302
-        },
-        {
-          "name": "QDATAD",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 2002
-        },
-        {
-          "name": "QDATAE",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 3096
-        },
-        {
-          "name": "QDATA1",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1074
-        },
-        {
-          "name": "QDATA2",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1190
-        },
-        {
-          "name": "QDATA3",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1245
-        },
-        {
-          "name": "QDATA4",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1132
-        },
-        {
-          "name": "QDATA5",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1306
-        },
-        {
-          "name": "QDATA6",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 997
-        },
-        {
-          "name": "QDATA7",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1220
-        },
-        {
-          "name": "QDATA8",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1185
-        },
-        {
-          "name": "QDATA9",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1205
-        },
-        {
-          "name": "QDATAA",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1120
-        },
-        {
-          "name": "QDATAB",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1213
-        },
-        {
-          "name": "QDATAC",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 1058
-        },
-        {
-          "name": "QDATAD",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 2056
-        },
-        {
-          "name": "QDATAE",
-          "load": "FFFFFFFF",
-          "exec": "FFFFFFFF",
-          "length": 3512
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "LOADER"
-      },
-      "problems": [
-        "45 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
-        "TQUIZ loads at &1920, below where DFS leaves memory free (&1D00)",
-        "tape name \"QDATA1\" had to become QDATA11 on the disc",
-        "tape name \"QDATA2\" had to become QDATA21 on the disc",
-        "tape name \"QDATA3\" had to become QDATA31 on the disc",
-        "tape name \"QDATA4\" had to become QDATA41 on the disc",
-        "tape name \"QDATA5\" had to become QDATA51 on the disc",
-        "tape name \"QDATA6\" had to become QDATA61 on the disc",
-        "tape name \"QDATA7\" had to become QDATA71 on the disc"
-      ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -33277,13 +30615,9 @@
       "problems": [
         "CAR loads at &0D00, below where DFS leaves memory free (&1D00)"
       ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "waiting"
-      },
-      "disc_similarity": 99,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -33536,101 +30870,6 @@
         "result": "waiting"
       },
       "disc_similarity": 100,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "mirrorsoft/strikeforceharrier",
-      "title": "Strike Force Harrier",
-      "year": "1985",
-      "publishers": [
-        "Mirrorsoft"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Strike Force Harrier (1985)(Mirrorsoft)[b]/Strike Force Harrier (1985)(Mirrorsoft)[b].uef",
-        "hash": "84cfffa0e6625d16",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "STRIKE",
-          "load": "FFFF0E00",
-          "exec": "FFFF8023",
-          "length": 78
-        },
-        {
-          "name": "STRIKE",
-          "load": "FFFF1900",
-          "exec": "FFFF8023",
-          "length": 25
-        },
-        {
-          "name": "FORCE",
-          "load": "1900",
-          "exec": "1900",
-          "length": 448
-        },
-        {
-          "name": "LOGO",
-          "load": "C00",
-          "exec": "C00",
-          "length": 256
-        },
-        {
-          "name": "FRONT",
-          "load": "2000",
-          "exec": "2000",
-          "length": 2019
-        },
-        {
-          "name": "PAGE",
-          "load": "1400",
-          "exec": "1400",
-          "length": 140
-        },
-        {
-          "name": "SND",
-          "load": "1400",
-          "exec": "1400",
-          "length": 256
-        },
-        {
-          "name": "O.CPI",
-          "load": "6D40",
-          "exec": "6D40",
-          "length": 4800
-        },
-        {
-          "name": "ATTACK",
-          "load": "1400",
-          "exec": "1400",
-          "length": 21632
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "STRIKE"
-      },
-      "problems": [
-        "tape name \"STRIKE\" had to become STRIKE1 on the disc",
-        "LOGO loads at &0C00, below where DFS leaves memory free (&1D00)",
-        "PAGE loads at &1400, below where DFS leaves memory free (&1D00)",
-        "SND loads at &1400, below where DFS leaves memory free (&1D00)",
-        "tape name \"O.CPI\" had to become OCPI on the disc",
-        "ATTACK loads at &1400, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": ">CHAIN \"\"\nSearching\nLoading\nSTRIKE     00 004E\nBad command at line 1\n>_"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 1,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -34557,14 +31796,9 @@
         "tape name \"$WAG2\" had to become WAG2 on the disc",
         "tape name \"$WAG\" had to become WAG3 on the disc"
       ],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "W\nE\nR\nBy Dave Herbert\nNot found at line 50\n>"
-      },
-      "disc_similarity": 0,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -35021,7 +32255,7 @@
           "length": 1536
         },
         {
-          "name": "TARBOY",
+          "name": "\u0081\u0084TARBOY\u0083\u0082",
           "load": "1900",
           "exec": "4332",
           "length": 10897
@@ -35623,68 +32857,6 @@
       "include": null
     },
     {
-      "id": "aligata/thecrownjewels",
-      "title": "The Crown Jewels",
-      "year": "198x",
-      "publishers": [
-        "Aligata"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Crown Jewels, The (198x)(Aligata)[b]/Crown Jewels, The (198x)(Aligata)[b].uef",
-        "hash": "e0a298447e88a927",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "CROWN1",
-          "load": "1900",
-          "exec": "1900",
-          "length": 752
-        },
-        {
-          "name": "CROWN2",
-          "load": "1900",
-          "exec": "1900",
-          "length": 1920
-        },
-        {
-          "name": "",
-          "load": "1900",
-          "exec": "1900",
-          "length": 16921
-        },
-        {
-          "name": "CROWN4",
-          "load": "1900",
-          "exec": "1900",
-          "length": 1536
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "CROWN1"
-      },
-      "problems": [
-        "tape name \"\\u{81}\\u{82}\\u{83}\\u{84}\" had to become PART3 on the disc",
-        "PART3 loads at &1900, below where DFS leaves memory free (&1D00)",
-        "CROWN4 loads at &1900, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "waiting"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "BASIC\n>\nAcorn Electron ?\nElectron MMFS SWRAM EPP\nBASIC\n>"
-      },
-      "disc_similarity": 94,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "ivanbergsoftware/thedatinggame",
       "title": "The Dating Game",
       "year": "1983",
@@ -36194,13 +33366,9 @@
         "file": "TRADER"
       },
       "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 98,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -36387,7 +33555,7 @@
           "length": 5410
         },
         {
-          "name": "SWORD1",
+          "name": "\u0081SWORD1\u0088",
           "load": "1000",
           "exec": "3900",
           "length": 10580
@@ -36976,86 +34144,6 @@
       "include": null
     },
     {
-      "id": "potterprograms/thetwinorbsofaalinor",
-      "title": "The Twin Orbs of Aalinor",
-      "year": "1985",
-      "publishers": [
-        "Potter Programs"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Twin Orbs of Aalinor, The (1985)(Potter Programs)[b]/Twin Orbs of Aalinor, The (1985)(Potter Programs)[b].uef",
-        "hash": "329e6d1712759391",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "Loader",
-          "load": "D75",
-          "exec": "E37",
-          "length": 2714
-        },
-        {
-          "name": "Orb 1",
-          "load": "404",
-          "exec": "404",
-          "length": 102
-        },
-        {
-          "name": "Orb 2",
-          "load": "610",
-          "exec": "610",
-          "length": 1880
-        },
-        {
-          "name": "Orb 3",
-          "load": "70",
-          "exec": "70",
-          "length": 31
-        },
-        {
-          "name": "Bigorb",
-          "load": "E00",
-          "exec": "16FB",
-          "length": 20992
-        },
-        {
-          "name": "Orb",
-          "load": "D00",
-          "exec": "D00",
-          "length": 255
-        }
-      ],
-      "start": {
-        "kind": "run",
-        "file": "LOADER"
-      },
-      "problems": [
-        "LOADER loads at &0D75, below where DFS leaves memory free (&1D00)",
-        "tape name \"Orb 1\" had to become ORB1 on the disc",
-        "ORB1 loads at &0404, below where DFS leaves memory free (&1D00)",
-        "tape name \"Orb 2\" had to become ORB2 on the disc",
-        "ORB2 loads at &0610, below where DFS leaves memory free (&1D00)",
-        "tape name \"Orb 3\" had to become ORB3 on the disc",
-        "ORB3 loads at &0070, below where DFS leaves memory free (&1D00)",
-        "BIGORB loads at &0E00, below where DFS leaves memory free (&1D00)",
-        "ORB loads at &0D00, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": ">CHAIN \"\"\nSearching\nLoading\nLoader     0A 0A9A\nBad program\n>_"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "superiorsoftware/thrust",
       "title": "Thrust",
       "year": "1986",
@@ -37108,168 +34196,6 @@
         "result": "running"
       },
       "disc_similarity": 99,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "mindmaster/thunderstruck",
-      "title": "Thunderstruck",
-      "year": "1986",
-      "publishers": [
-        "Mindmaster"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Thunderstruck (1986)(Mindmaster)[b]/Thunderstruck (1986)(Mindmaster)[b].uef",
-        "hash": "cd498d1dcfaab180",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "THUNSTRUCK",
-          "load": "1850",
-          "exec": "1850",
-          "length": 1711
-        },
-        {
-          "name": "SCREEN",
-          "load": "6AC0",
-          "exec": "6AC0",
-          "length": 1920
-        },
-        {
-          "name": "A-CODE",
-          "load": "900",
-          "exec": "900",
-          "length": 2048
-        },
-        {
-          "name": "C-CODE",
-          "load": "1100",
-          "exec": "1100",
-          "length": 2304
-        },
-        {
-          "name": "B-CODE",
-          "load": "7100",
-          "exec": "7100",
-          "length": 3840
-        },
-        {
-          "name": "D-CODE",
-          "load": "2CF0",
-          "exec": "2CF0",
-          "length": 11024
-        },
-        {
-          "name": "THUNDER",
-          "load": "1A00",
-          "exec": "1A00",
-          "length": 4223
-        }
-      ],
-      "start": {
-        "kind": "run",
-        "file": "THUNSTR"
-      },
-      "problems": [
-        "tape name \"THUNSTRUCK\" had to become THUNSTR on the disc",
-        "THUNSTR loads at &1850, below where DFS leaves memory free (&1D00)",
-        "A-CODE loads at &0900, below where DFS leaves memory free (&1D00)",
-        "C-CODE loads at &1100, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": ">CHAIN \"\"\nSearching\nLoading\nTHUNSTRUCK 06 06AF\nBad program\n>_"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "mindmaster/thunderstruckii",
-      "title": "Thunderstruck II",
-      "year": "1986",
-      "publishers": [
-        "Mindmaster"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Thunderstruck II (1986)(Mindmaster)[b]/Thunderstruck II (1986)(Mindmaster)[b].uef",
-        "hash": "8bd3a3ba638816f3",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "T",
-          "load": "1A50",
-          "exec": "1A50",
-          "length": 1456
-        },
-        {
-          "name": "MIND1",
-          "load": "6700",
-          "exec": "6700",
-          "length": 3840
-        },
-        {
-          "name": "MIND2",
-          "load": "900",
-          "exec": "900",
-          "length": 2048
-        },
-        {
-          "name": "MIND3",
-          "load": "1100",
-          "exec": "1100",
-          "length": 2559
-        },
-        {
-          "name": "MIND4",
-          "load": "2690",
-          "exec": "2690",
-          "length": 12656
-        },
-        {
-          "name": "MIND5",
-          "load": "5800",
-          "exec": "5800",
-          "length": 3840
-        },
-        {
-          "name": "MIND6",
-          "load": "1B00",
-          "exec": "1B00",
-          "length": 2687
-        }
-      ],
-      "start": {
-        "kind": "run",
-        "file": "T"
-      },
-      "problems": [
-        "T loads at &1A50, below where DFS leaves memory free (&1D00)",
-        "MIND2 loads at &0900, below where DFS leaves memory free (&1D00)",
-        "MIND3 loads at &1100, below where DFS leaves memory free (&1D00)"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": ">CHAIN \"\"\nSearching\nLoading\nT          05 05B0\nBad program\n>_"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": ">PA.=&1B00\n>O.\n>RUN\n$.MIND2       000900 000900 000800 017\n at line 200\n>"
-      },
-      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -38207,76 +35133,6 @@
       "include": null
     },
     {
-      "id": "robico/villageoflostsouls",
-      "title": "Village of Lost Souls",
-      "year": "1987",
-      "publishers": [
-        "Robico"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Village of Lost Souls (1987)(Robico)[b]/Village of Lost Souls (1987)(Robico)[b].uef",
-        "hash": "1e2053ffaf8612db",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "VILLAGE",
-          "load": "FFFF1900",
-          "exec": "FFFF8023",
-          "length": 455
-        },
-        {
-          "name": "VEBOOT",
-          "load": "2000",
-          "exec": "2000",
-          "length": 226
-        },
-        {
-          "name": "V1E",
-          "load": "2000",
-          "exec": "2000",
-          "length": 1488
-        },
-        {
-          "name": "V2E",
-          "load": "2000",
-          "exec": "2000",
-          "length": 7762
-        },
-        {
-          "name": "V3E",
-          "load": "2000",
-          "exec": "2000",
-          "length": 16777
-        },
-        {
-          "name": "V4E",
-          "load": "2000",
-          "exec": "2000",
-          "length": 422
-        }
-      ],
-      "start": {
-        "kind": "chain",
-        "file": "VILLAGE"
-      },
-      "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": ">\n      Robico Software Presents:\n        Village of Lost Souls\n  Copyright (c) Robico Software, 1987.\n     Bad program\n     >_"
-      },
-      "disc_similarity": 0,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "tynesoft/vindaloo",
       "title": "Vindaloo",
       "year": "1986",
@@ -38795,13 +35651,9 @@
         "file": "WHERE"
       },
       "problems": [],
-      "tape_result": {
-        "result": "running"
-      },
-      "disc_result": {
-        "result": "running"
-      },
-      "disc_similarity": 99,
+      "tape_result": null,
+      "disc_result": null,
+      "disc_similarity": null,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -39451,71 +36303,6 @@
       "include": null
     },
     {
-      "id": "unknown/wizzysmansion",
-      "title": "Wizzy's Mansion",
-      "year": "198x",
-      "publishers": [
-        "-"
-      ],
-      "source": {
-        "archive": "games_uef.zip",
-        "entry": "Wizzy's Mansion (198x)(-)[b]/Wizzy's Mansion (198x)(-)[b].uef",
-        "hash": "7dfc16d194c1e7c1",
-        "flags": [
-          "b"
-        ]
-      },
-      "tape_files": [
-        {
-          "name": "WIZZY!",
-          "load": "5F00",
-          "exec": "5F00",
-          "length": 47
-        },
-        {
-          "name": "MOTORHEAD",
-          "load": "1000",
-          "exec": "BBC1",
-          "length": 18432
-        },
-        {
-          "name": "MOTORHEAD",
-          "load": "8C0",
-          "exec": "AECF",
-          "length": 1280
-        },
-        {
-          "name": "MOTORHEAD",
-          "load": "7500",
-          "exec": "FFFC",
-          "length": 256
-        }
-      ],
-      "start": {
-        "kind": "run",
-        "file": "WIZZY!"
-      },
-      "problems": [
-        "tape name \"MOTORHEAD\" had to become MOTORHE on the disc",
-        "MOTORHE loads at &1000, below where DFS leaves memory free (&1D00)",
-        "tape name \"MOTORHEAD\" had to become MOTORH1 on the disc",
-        "MOTORH1 loads at &08C0, below where DFS leaves memory free (&1D00)",
-        "tape name \"MOTORHEAD\" had to become MOTORH2 on the disc"
-      ],
-      "tape_result": {
-        "result": "stopped",
-        "detail": ">CHAIN \"\"\nSearching\nLoading\nWIZZY!     00 002F\nBad program\n>_"
-      },
-      "disc_result": {
-        "result": "stopped",
-        "detail": "Acorn Electron ?\nElectron MMFS SWRAM EPP\nBASIC\n>*DIN 0 1\n>*RUN WIZZY!\n>"
-      },
-      "disc_similarity": 20,
-      "loader_calls": [],
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "articcomputing/woks",
       "title": "Woks",
       "year": "1986",
@@ -40078,7 +36865,7 @@
           "length": 769
         },
         {
-          "name": "GAME",
+          "name": "GAME\u007f\u0082",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 18944
@@ -40156,7 +36943,7 @@
           "length": 280
         },
         {
-          "name": "YIE3",
+          "name": "YIE3\u007f\u007f\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 1203
@@ -40224,7 +37011,7 @@
           "length": 1025
         },
         {
-          "name": "GAME",
+          "name": "GAME\u0082\u007f",
           "load": "BBC1BBC2",
           "exec": "BBC1BBC2",
           "length": 256
@@ -40524,22 +37311,6 @@
       "entry": "Adventure (1983)(Program Power)/Adventure (1983)(Program Power).ssd",
       "disc_result": {
         "result": "running"
-      },
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "superiorsoftware/airlift",
-      "title": "Airlift",
-      "year": "19xx",
-      "publishers": [
-        "Superior Software"
-      ],
-      "url": "",
-      "entry": "Airlift (19xx)(Superior Software)[b]/Airlift (19xx)(Superior Software)[b].ssd",
-      "disc_result": {
-        "result": "stopped",
-        "detail": ">\nAcorn Electron ?\nElectron MMFS SWRAM EPP\nBASIC\n>*DBOOT 1\n>_"
       },
       "notes": "",
       "include": null
@@ -40873,9 +37644,7 @@
       ],
       "url": "",
       "entry": "Cybertron (1983)(Micropower - Program Power)/Cybertron (1983)(Micropower - Program Power).ssd",
-      "disc_result": {
-        "result": "running"
-      },
+      "disc_result": null,
       "notes": "",
       "include": null
     },
@@ -40964,9 +37733,7 @@
       ],
       "url": "",
       "entry": "Electron Invaders (19xx)(Micropower)/Electron Invaders (19xx)(Micropower).ssd",
-      "disc_result": {
-        "result": "running"
-      },
+      "disc_result": null,
       "notes": "",
       "include": null
     },
@@ -41210,21 +37977,6 @@
       "include": null
     },
     {
-      "id": "players/joeblade",
-      "title": "Joe Blade",
-      "year": "1999",
-      "publishers": [
-        "Players"
-      ],
-      "url": "",
-      "entry": "Joe Blade (1999)(Players)[b]/Joe Blade (1999)(Players)[b].ssd",
-      "disc_result": {
-        "result": "running"
-      },
-      "notes": "",
-      "include": null
-    },
-    {
       "id": "players/joeblade2",
       "title": "Joe Blade 2",
       "year": "1988",
@@ -41339,22 +38091,6 @@
       ],
       "url": "",
       "entry": "Mango (1987)(Blue Ribbon)/Mango (1987)(Blue Ribbon).ssd",
-      "disc_result": {
-        "result": "running"
-      },
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "acornsoft/masterbreak",
-      "title": "Master Break",
-      "year": "19xx",
-      "publishers": [
-        "Acornsoft",
-        "Superior Software"
-      ],
-      "url": "",
-      "entry": "Master Break (19xx)(Acornsoft - Superior Software)[b]/Master Break (19xx)(Acornsoft - Superior Software)[b].ssd",
       "disc_result": {
         "result": "running"
       },
@@ -41658,9 +38394,7 @@
       ],
       "url": "",
       "entry": "Rubble Trouble (1984)(Micropower)/Rubble Trouble (1984)(Micropower).ssd",
-      "disc_result": {
-        "result": "running"
-      },
+      "disc_result": null,
       "notes": "",
       "include": null
     },
@@ -41769,8 +38503,8 @@
         "result": "stopped",
         "detail": "Press PLAY\nBad command at line 1180\n>"
       },
-      "notes": "",
-      "include": null
+      "notes": "The disc version asks for a tape (Press PLAY) after the title screen; the tape version is used instead.",
+      "include": false
     },
     {
       "id": "bugbyte/starforceseven",
@@ -41902,9 +38636,7 @@
       ],
       "url": "",
       "entry": "Swag! (19xx)(Micropower)/Swag! (19xx)(Micropower).ssd",
-      "disc_result": {
-        "result": "running"
-      },
+      "disc_result": null,
       "notes": "",
       "include": null
     },
@@ -42118,22 +38850,6 @@
       "entry": "Video Card Arcade v3.86 (1986)(Williams, M.)/Video Card Arcade v3.86 (1986)(Williams, M.).ssd",
       "disc_result": {
         "result": "waiting"
-      },
-      "notes": "",
-      "include": null
-    },
-    {
-      "id": "tynesoft/wetzone",
-      "title": "Wetzone",
-      "year": "19xx",
-      "publishers": [
-        "Tynesoft"
-      ],
-      "url": "",
-      "entry": "Wetzone (19xx)(Tynesoft)[b]/Wetzone (19xx)(Tynesoft)[b].ssd",
-      "disc_result": {
-        "result": "stopped",
-        "detail": ">*DBOOT 1\n>*B.\nBASIC\n>CH.\"WETZONE\"\nBad program\n>_"
       },
       "notes": "",
       "include": null

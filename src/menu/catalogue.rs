@@ -187,7 +187,11 @@ pub fn scan_discs(entries: &[Entry], company: &str, previous: &[DiscTitle]) -> V
             continue;
         };
         let file = entry.path.rsplit('/').next().unwrap_or("");
-        if !name.published_by(company) || file.contains("Disk ") || file.contains("Disc ") {
+        if !name.published_by(company)
+            || name.is_bad_dump()
+            || file.contains("Disk ")
+            || file.contains("Disc ")
+        {
             continue;
         }
         let id = format!("{}/{}", slug(company), slug(&name.title));
@@ -293,7 +297,7 @@ pub fn scan(
         let Some(name) = TosecName::parse(&entry.path) else {
             continue;
         };
-        if !name.published_by(company) {
+        if !name.published_by(company) || name.is_bad_dump() {
             continue;
         }
         let id = format!("{}/{}", slug(company), slug(&name.title));
@@ -517,6 +521,22 @@ mod tests {
             path: path.to_string(),
             bytes: vec![0; 10],
         }
+    }
+
+    #[test]
+    fn bad_dumps_are_left_out_of_tapes_and_discs() {
+        let tapes = [
+            entry("Good (1983)(Acornsoft)/Good (1983)(Acornsoft).uef", "A"),
+            entry("Bad (1983)(Acornsoft)[b]/Bad (1983)(Acornsoft)[b].uef", "B"),
+        ];
+        let c = scan("t", &tapes, "Acornsoft", None);
+        assert_eq!(c.titles.len(), 1);
+        assert_eq!(c.titles[0].title, "Good");
+        let discs = [
+            disc("Good (1983)(Acornsoft)/Good (1983)(Acornsoft).ssd"),
+            disc("Bad (1983)(Acornsoft)[b]/Bad (1983)(Acornsoft)[b].ssd"),
+        ];
+        assert_eq!(scan_discs(&discs, "Acornsoft", &[]).len(), 1);
     }
 
     #[test]

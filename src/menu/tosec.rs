@@ -70,6 +70,14 @@ impl TosecName {
         }
     }
 
+    /// Is this copy marked a bad dump (`[b]`, `[b1]`...)? Such an image is damaged or
+    /// incomplete, so it is left out of the process altogether.
+    pub fn is_bad_dump(&self) -> bool {
+        self.flags
+            .iter()
+            .any(|f| f.starts_with('b') && f[1..].chars().all(|c| c.is_ascii_digit()))
+    }
+
     /// Is `company` the one this title is filed under (ignoring case)?
     pub fn published_by(&self, company: &str) -> bool {
         self.owner().eq_ignore_ascii_case(company)
@@ -122,6 +130,19 @@ pub fn slug(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_bad_dump_is_recognised() {
+        let flags = |text: &str| TosecName::parse(text).unwrap().is_bad_dump();
+        assert!(flags("Airlift (19xx)(Superior Software)[b].ssd"));
+        assert!(flags("X (1984)(Y)[b2][a].uef"));
+        assert!(!flags("X (1984)(Y)[a].uef"));
+        assert!(
+            !flags("X (1984)(Y)[bf].uef"),
+            "[bf] is a bad-dump fix, not a bad dump"
+        );
+        assert!(!flags("X (1984)(Y).uef"));
+    }
 
     #[test]
     fn a_title_is_filed_under_its_first_publisher() {
