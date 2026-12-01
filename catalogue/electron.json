@@ -2449,7 +2449,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -2623,7 +2623,7 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 99,
       "loader_calls": [],
@@ -4161,7 +4161,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 90,
+      "disc_similarity": 91,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -5323,7 +5323,7 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
       "disc_similarity": 100,
       "loader_calls": [],
@@ -6006,7 +6006,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 87,
+      "disc_similarity": 89,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -6749,9 +6749,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 71,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -9361,7 +9361,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 96,
+      "disc_similarity": 95,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -16485,9 +16485,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 1,
+      "disc_similarity": 91,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -19947,7 +19947,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 94,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -20913,7 +20913,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 98,
+      "disc_similarity": 94,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -21800,7 +21800,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 70,
+      "disc_similarity": 71,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -25090,7 +25090,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 20,
+      "disc_similarity": 22,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -27801,7 +27801,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 95,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -29482,9 +29482,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -29716,9 +29716,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 98,
+      "disc_similarity": 91,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -30105,9 +30105,10 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "stopped",
+        "detail": "CHAIN \"STARW\"\n   DOMARK PRESENT\nNot found at line 190\n>"
       },
-      "disc_similarity": 93,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -31266,7 +31267,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 100,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -31947,9 +31948,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 73,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -34670,7 +34671,7 @@
       "disc_result": {
         "result": "running"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -35641,9 +35642,9 @@
         "result": "waiting"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 95,
+      "disc_similarity": 0,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -36613,9 +36614,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "running"
+        "result": "waiting"
       },
-      "disc_similarity": 99,
+      "disc_similarity": 100,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX202,32",

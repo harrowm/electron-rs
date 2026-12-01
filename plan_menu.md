@@ -342,3 +342,11 @@ Still not running (14): Astroplumber, Beach-Head, Bomber Baron, Cylon Invasion, 
 Trilogy Part 1, The Last Ninja, Last Ninja 2, Mikie, Millionaire, Night World, Pinball Arcade, The Staff of Law. Several
 end with a blank screen after a long load, or an error with no message (a bad line from a BASIC program that expects
 memory left as a tape machine leaves it). They are listed in the catalogue with what each did.
+
+* **Later fixes (7.6 continued):** a program running from RAM has the language ROM paged in (MMFS's `*RUN` left its own ROM
+  selected; Beach-Head and Mikie call into BASIC ROM), junk in the high bits of a tape address becomes `&FFFFxxxx`, and the
+  verifier waits for a game to show a picture (Cylon Invasion). **Now 563 of 578 tapes run; 15 do not.**
+* **Open regression:** Star Wars passed in the first full run and now stops with `Not found at line 190` (it asks for a file
+  `STARscr` that is not on the tape, after `*SHADOW 1`). It is not the language-ROM change (it fails the same with that
+  switched off). A random sample of 60 passing titles was re-checked after the latest changes: 59 still pass, Star Wars is
+  the one that does not. Look at it first next time.
