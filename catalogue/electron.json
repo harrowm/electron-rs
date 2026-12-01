@@ -12362,10 +12362,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"F14-TOM\"\nBad command"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 99,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -34923,10 +34922,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"LOADER\"\nBad command at line 70\n>"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 100,
       "loader_calls": [],
       "notes": "",
       "include": null

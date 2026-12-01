@@ -43,6 +43,11 @@ pub struct TapeShim {
     /// that does what `*TAPE` does) and the emulator puts these back before the
     /// next call.
     pub vectors: Option<[u8; 14]>,
+    /// The OS's table of what is in each sideways ROM socket (`&2A1` to `&2B0`) when
+    /// the title was chosen. A loader may zero it to keep disc ROMs out of the way
+    /// of its tape loading; the OS then finds no commands in the disc filing system,
+    /// so the emulator puts it back before the next call.
+    pub rom_table: Option<[u8; 16]>,
     /// The file the last request was about (taken by [`take_file`](Self::take_file)).
     last_file: Option<usize>,
     /// Waiting out the time a tape would have taken to load a file (see
@@ -102,6 +107,7 @@ impl TapeShim {
             files,
             cursor: None,
             vectors: None,
+            rom_table: None,
             last_file: None,
             stall: None,
             hle: false,

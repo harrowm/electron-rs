@@ -269,6 +269,9 @@ impl Electron {
                 }
             }
         }
+        if let Some(table) = self.bus.shim.as_ref().and_then(|s| s.rom_table) {
+            self.bus.memory.ram[0x2A1..0x2B1].copy_from_slice(&table);
+        }
         const STALL_AT: u16 = 0xFBF0;
         let mut stall_started = false;
         let mut run_at: Option<u16> = None;

@@ -181,6 +181,9 @@ impl ElectronBus {
                 let mut vectors = [0u8; 14];
                 vectors.copy_from_slice(&self.memory.ram[0x212..0x220]);
                 shim.vectors = Some(vectors);
+                let mut table = [0u8; 16];
+                table.copy_from_slice(&self.memory.ram[0x2A1..0x2B1]);
+                shim.rom_table = Some(table);
                 let catalogue = image.catalogue();
                 shim.attach_data(|name| {
                     let entry = catalogue
