@@ -421,3 +421,10 @@ and MMFS's `RTS` landed in the middle of a BASIC instruction. The paging is now 
 is restored at the `RTI`. Re-verified: 40 random passes and the earlier troubled titles still run. **New stale result found: Psycastria**
 fails from the card (its BASIC loader is overwritten by `THE-GAME` loading at `&900` and BASIC resumes in the wreck: "at line 120"); it
 fails the same at the previous commit, so it is not from this change. Spaceman Sid and Tarzan Boy fail on the tape itself.
+
+**Full re-verify (overnight, 2026-12-02).** Every card result was cleared and run again. 12 titles went from working to not working;
+8 were caused by the `&F4` write at the `RTI` (added in c234554): Circus, Football Manager, Mexico 86 Qualifiers, Dracula Island v1.1,
+The Banished Prince, Uranians, Subway Vigilante and Ransack's fix is kept without it (paging is already skipped during an interrupt). The write is
+removed. The other 5 fail the same at f505444, so their old results were stale: Pengwyn (blank), BBC Video Fruit Machine and Tennis
+(stop at a BASIC prompt), Condition Red (Syntax error while loading), Sphere of Destiny (garbage text at line 140). Overdrive and
+Terrormolinos went from blank to running. Disc images unchanged (Elite untried).

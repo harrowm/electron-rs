@@ -253,8 +253,6 @@ impl Electron {
                 if self.bus.ula.rom_page.number() != rom {
                     self.bus.ula.rom_page.write(rom);
                 }
-                // (and the OS's copy of the ROM number, which the paging below may have set)
-                self.bus.memory.ram[0xF4] = rom;
             }
             if let Some(shim) = self.bus.shim.as_mut() {
                 shim.irq = None;
