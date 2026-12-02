@@ -42,6 +42,8 @@ pub struct ElectronApp {
     rom_dir: PathBuf,
     rom_error: Option<String>,
     keymap: KeyMap,
+    /// The host keys held down, by position on the keyboard (see `update_keyboard`).
+    held_keys: std::collections::HashSet<Key>,
     texture: Option<TextureHandle>,
     /// Running or stopped, and why; the debugger's view of the machine.
     session: DebugSession,
@@ -111,6 +113,7 @@ impl ElectronApp {
             rom_dir,
             rom_error,
             keymap: KeyMap::default(),
+            held_keys: Default::default(),
             texture: None,
             session: DebugSession::default(),
             debug_windows: DebugWindows::default(),
@@ -460,10 +463,10 @@ impl ElectronApp {
     }
 
     fn update_keyboard(&mut self, ctx: &egui::Context) {
-        let (keys_down, modifiers, screenshot_key, quick_save, quick_load, help_key) =
+        let (events, modifiers, screenshot_key, quick_save, quick_load, help_key) =
             ctx.input(|i| {
                 (
-                    i.keys_down.clone(),
+                    i.events.clone(),
                     i.modifiers,
                     i.key_pressed(Key::F10),
                     i.key_pressed(Key::F6),
@@ -471,7 +474,28 @@ impl ElectronApp {
                     i.key_pressed(Key::F1),
                 )
             });
-        let mut held: std::collections::HashSet<Key> = keys_down.into_iter().collect();
+        // Keys are tracked by their position (`physical_key`), not by what they type:
+        // with Shift down the `1` key arrives as `!`, and the keymap is by position.
+        for event in events {
+            match event {
+                egui::Event::Key {
+                    key,
+                    physical_key,
+                    pressed,
+                    ..
+                } => {
+                    let key = physical_key.unwrap_or(key);
+                    if pressed {
+                        self.held_keys.insert(key);
+                    } else {
+                        self.held_keys.remove(&key);
+                    }
+                }
+                egui::Event::WindowFocused(false) => self.held_keys.clear(),
+                _ => {}
+            }
+        }
+        let mut held = self.held_keys.clone();
         if self.joystick_keys
             && let Some(plus1) = &mut self.electron.bus.plus1
         {
@@ -1344,6 +1368,50 @@ mod expansion_tests {
                 .keyboard
                 .is_down(crate::machine::keyboard::find_key("RIGHT").unwrap()),
             "the arrow did not also type"
+        );
+    }
+
+    #[test]
+    fn shift_and_the_one_key_type_a_bang_by_the_keys_position() {
+        let Some(mut app) = app_with(Options::default()) else {
+            return;
+        };
+        let ctx = egui::Context::default();
+        // What the host sends for Shift+1: the key arrives as `!`, from the `1` position.
+        let mut input = egui::RawInput::default();
+        input
+            .events
+            .push(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));
+        input.events.push(egui::Event::Key {
+            key: Key::Exclamationmark,
+            physical_key: Some(Key::Num1),
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::SHIFT,
+        });
+        let mut output = ctx.run_ui(input, |_| {});
+        output.textures_delta.clear();
+        app.update_keyboard(&ctx);
+        let kb = &app.electron.bus.keyboard;
+        let down = |name: &str| kb.is_down(crate::machine::keyboard::find_key(name).unwrap());
+        assert!(down("SHIFT") && down("1"));
+        // Released: the next frame has nothing held.
+        let mut input = egui::RawInput::default();
+        input.events.push(egui::Event::Key {
+            key: Key::Exclamationmark,
+            physical_key: Some(Key::Num1),
+            pressed: false,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+        let mut output = ctx.run_ui(input, |_| {});
+        output.textures_delta.clear();
+        app.update_keyboard(&ctx);
+        assert!(
+            !app.electron
+                .bus
+                .keyboard
+                .is_down(crate::machine::keyboard::find_key("1").unwrap())
         );
     }
 }
