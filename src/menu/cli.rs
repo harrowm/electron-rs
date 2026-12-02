@@ -223,6 +223,13 @@ fn do_verify(o: &Options, mut catalogue: Catalogue) -> Result<Catalogue, String>
         o.shots.as_deref(),
         &|line| println!("{line}"),
     );
+    verify::verify_url_discs(
+        &mut catalogue,
+        &source::cache_folder(o.cache.as_deref()),
+        &o.roms,
+        o.shots.as_deref(),
+        &|line| println!("{line}"),
+    );
     catalogue.save(&o.catalogue_path())?;
     Ok(catalogue)
 }
@@ -359,15 +366,23 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), String> {
                 let disc = c
                     .discs
                     .iter()
-                    .find(|d| d.entry.is_some() && d.title.to_ascii_lowercase().contains(name))
+                    .find(|d| d.title.to_ascii_lowercase().contains(name))
                     .ok_or(format!("no disc image matches {name:?}"))?;
-                let ssds = source::read_ssds(&o.ssd_path()?)?;
-                let entry = ssds
-                    .iter()
-                    .find(|e| Some(&e.path) == disc.entry.as_ref())
-                    .ok_or("the disc image is not in the collection")?;
+                let image = if disc.entry.is_some() {
+                    let ssds = source::read_ssds(&o.ssd_path()?)?;
+                    ssds.iter()
+                        .find(|e| Some(&e.path) == disc.entry.as_ref())
+                        .map(|e| e.bytes.clone())
+                        .ok_or("the disc image is not in the collection")?
+                } else {
+                    // Given by an address: fetched once into the cache.
+                    let file = source::cache_folder(o.cache.as_deref())
+                        .join(format!("{}.ssd", super::tosec::slug(&disc.id)));
+                    source::download(&disc.url, &file)?;
+                    std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display()))?
+                };
                 println!("== {} ({}) disc image", disc.title, disc.year);
-                print!("{}", verify::diagnose_disc_image(&o.roms, &entry.bytes)?);
+                print!("{}", verify::diagnose_disc_image(&o.roms, &image)?);
                 return Ok(());
             }
             let title = c
@@ -381,7 +396,7 @@ pub fn run(args: impl IntoIterator<Item = String>) -> Result<(), String> {
                 .find(|e| e.path == title.source.entry)
                 .ok_or("the title's file is not in the archive")?;
             let tape = crate::machine::tape::TapeImage::from_uef(&entry.bytes)?;
-            let conversion = super::convert::convert(&tape.files());
+            let conversion = super::convert::convert_tape(&tape, title.tape_backed);
             println!("== {} ({})", title.title, title.year);
             print!("{}", verify::diagnose(&o.roms, &conversion)?);
         }

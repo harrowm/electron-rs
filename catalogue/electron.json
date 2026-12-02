@@ -11576,8 +11576,8 @@
         }
       ],
       "start": {
-        "kind": "chain",
-        "file": "ELITE"
+        "kind": "tapechain",
+        "file": ""
       },
       "problems": [
         "78 files on the tape: too many for a disc (the tape is read block by block, as a custom loader)",
@@ -11632,9 +11632,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 29,
+      "disc_similarity": 96,
       "loader_calls": [
         "OSFILE load to &0E00 \"\"",
         "*FX200 2",
@@ -11642,7 +11642,8 @@
         "*/ELITEcode"
       ],
       "notes": "The tape is a custom loader reading 76 one-block files by name; there is no filing-system request to answer. The disc version in `discs` is used instead.",
-      "include": false
+      "include": false,
+      "tape_backed": true
     },
     {
       "id": "superiorsoftware/elixir",
@@ -37793,7 +37794,9 @@
       ],
       "url": "https://elite.bbcelite.com/versions/elite/elite-electron-ib-acornsoft.ssd",
       "entry": null,
-      "disc_result": null,
+      "disc_result": {
+        "result": "running"
+      },
       "notes": "Elite as a disc image from Mark Moxon's elite.bbcelite.com (built from Ian Bell's Acornsoft UEF): boots with Shift-Break (*DBOOT on the card). Saving and loading commanders still goes to cassette: the disc loads the cassette version.",
       "include": null
     },

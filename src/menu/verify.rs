@@ -8,7 +8,7 @@
 
 use super::build;
 use super::catalogue::Catalogue;
-use super::convert;
+use super::convert::{self, Start};
 use super::source::Entry;
 use crate::machine::Electron;
 use crate::machine::disk::DiskImage;
@@ -610,7 +610,7 @@ pub fn verify_catalogue(
                         .map(|i| {
                             let t = &titles[i];
                             let entry = entries.iter().find(|e| e.path == t.source.entry);
-                            let (tape, disc) = try_title(rom_dir, entry);
+                            let (tape, disc) = try_title(rom_dir, entry, t.tape_backed);
                             if let Some(folder) = shots {
                                 let stem = t.id.replace('/', "-");
                                 for (kind, run) in [("tape", &tape), ("disc", &disc)] {
@@ -677,7 +677,11 @@ fn failed(why: impl std::fmt::Display) -> Run {
 }
 
 /// Play the title's tape, then start the disc made from it, from an SD card.
-fn try_title(rom_dir: &Path, entry: Option<&Entry>) -> (Option<Run>, Option<Run>) {
+fn try_title(
+    rom_dir: &Path,
+    entry: Option<&Entry>,
+    tape_backed: bool,
+) -> (Option<Run>, Option<Run>) {
     let Some(entry) = entry else {
         return (
             Some(failed("the archive entry is not in this archive")),
@@ -688,10 +692,10 @@ fn try_title(rom_dir: &Path, entry: Option<&Entry>) -> (Option<Run>, Option<Run>
         Ok(tape) => tape,
         Err(e) => return (Some(failed(&e)), Some(failed(e))),
     };
-    let conversion = convert::convert(&tape.files());
+    let conversion = convert::convert_tape(&tape, tape_backed);
     let tape_result = run_tape(rom_dir, tape).unwrap_or_else(failed);
     let disc_result = match (&conversion.start, build::title_disc(&conversion, '$')) {
-        (Some(start), Ok(disc)) => run_card(rom_dir, disc, &start.command()).unwrap_or_else(failed),
+        (Some(start), Ok(disc)) => run_card(rom_dir, disc, start).unwrap_or_else(failed),
         (None, _) => failed("nothing to start"),
         (_, Err(e)) => failed(e),
     };
@@ -701,7 +705,7 @@ fn try_title(rom_dir: &Path, entry: Option<&Entry>) -> (Option<Run>, Option<Run>
 /// Put the disc on an SD card (as disc 1 of an MMB), start the machine with MMFS
 /// on it, mount the disc with `*DIN`, type the start command, wait, and look.
 /// This is the machine the menu is for: `PAGE` is `&E00`, as on a tape machine.
-pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, String> {
+pub fn run_card(rom_dir: &Path, disc: DiskImage, start: &Start) -> Result<Run, String> {
     let mut mmb = Mmb::new();
     mmb.set_disc(1, "TITLE", &disc, mmb::READ_WRITE)?;
     let mut e = Electron::new();
@@ -719,7 +723,11 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
     // As the menu does after mounting a title: say which one it is.
     rig.e.bus.select_title(1, '$');
     rig.clear();
-    rig.type_line(command);
+    if let Some(preface) = start.preface() {
+        rig.type_line(preface);
+        rig.frames(60);
+    }
+    rig.type_line(&start.command());
     settle(&mut rig);
     Ok(judge(&mut rig))
 }
@@ -730,6 +738,12 @@ pub fn run_card(rom_dir: &Path, disc: DiskImage, command: &str) -> Result<Run, S
 /// holding the CPU, and a little longer, but not for ever.
 fn settle(rig: &mut Rig) {
     rig.frames(1500);
+    // A tape-backed title is read from the cassette deck, at tape speed.
+    let mut tape_frames = 0;
+    while rig.e.bus.tape.has_tape() && !rig.e.bus.tape.at_end() && tape_frames < MAX_TAPE_FRAMES {
+        rig.frame();
+        tape_frames += 1;
+    }
     for _ in 0..120 {
         let before = rig.e.bus.mmc.as_ref().map_or(0, |m| m.card.blocks_read);
         rig.frames(250);
@@ -864,15 +878,47 @@ pub fn verify_discs(
     }
 }
 
+/// Boot every disc image given by an address (Elite's, from its own web page) that has not
+/// been tried, fetching it into `cache` if need be, and record what happened.
+pub fn verify_url_discs(
+    catalogue: &mut Catalogue,
+    cache: &Path,
+    rom_dir: &Path,
+    shots: Option<&Path>,
+    log: &(dyn Fn(&str) + Sync),
+) {
+    for d in catalogue
+        .discs
+        .iter_mut()
+        .filter(|d| d.entry.is_none() && !d.url.is_empty() && d.disc_result.is_none())
+    {
+        let file = cache.join(format!("{}.ssd", super::tosec::slug(&d.id)));
+        let run = super::source::download(&d.url, &file)
+            .and_then(|_| std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display())))
+            .and_then(|image| run_disc_image(rom_dir, &image))
+            .unwrap_or_else(failed);
+        if let Some(folder) = shots {
+            let _ = write_shot(
+                folder,
+                &format!("{}-disc-image", d.id.replace('/', "-")),
+                &run,
+            );
+        }
+        log(&format!(
+            "{:<40} disc image: {}",
+            d.title,
+            run.outcome.word()
+        ));
+        d.disc_result = Some(run.outcome);
+    }
+}
+
 /// Start a title from a card as `run_card` does, and describe what happened in
 /// words: the files and the start command, every filing-system call the program
 /// made, what it printed, where the CPU is, and what is on the screen.
 pub fn diagnose(rom_dir: &Path, conversion: &convert::Conversion) -> Result<String, String> {
-    let start = conversion
-        .start
-        .as_ref()
-        .ok_or("nothing to start")?
-        .command();
+    let start_info = conversion.start.as_ref().ok_or("nothing to start")?;
+    let start = start_info.command();
     let disc = build::title_disc(conversion, '$')?;
     let mut mmb = Mmb::new();
     mmb.set_disc(1, "TITLE", &disc, mmb::READ_WRITE)?;
@@ -892,10 +938,20 @@ pub fn diagnose(rom_dir: &Path, conversion: &convert::Conversion) -> Result<Stri
     rig.trace_calls = true;
     rig.every_osbyte = true;
     rig.clear();
+    if let Some(preface) = start_info.preface() {
+        rig.type_line(preface);
+        rig.frames(60);
+    }
     rig.type_line(&start);
     rig.frames(2500);
     while rig.e.shim_stalling() {
         rig.frames(500);
+    }
+    // A tape-backed title is read from the cassette deck, at tape speed.
+    let mut tape_frames = 0;
+    while rig.e.bus.tape.has_tape() && !rig.e.bus.tape.at_end() && tape_frames < MAX_TAPE_FRAMES {
+        rig.frame();
+        tape_frames += 1;
     }
     rig.frames(500);
     let mut out = String::new();

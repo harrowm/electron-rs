@@ -7,7 +7,7 @@
 //! where they must be; whether the result still starts is for [`super::verify`]
 //! to find out by running it.
 
-use crate::machine::tape::TapeFileData;
+use crate::machine::tape::{TapeFileData, TapeImage};
 use serde::{Deserialize, Serialize};
 
 /// A file ready to go on a disc.
@@ -33,6 +33,11 @@ pub struct Start {
 pub enum StartKind {
     Chain,
     Run,
+    /// The title is the tape itself, played into the emulator's cassette deck (see
+    /// [`tape_backed`]): `*TAPE`, then `CHAIN ""`.
+    TapeChain,
+    /// As `TapeChain`, then `*RUN ""`.
+    TapeRun,
 }
 
 impl Start {
@@ -41,7 +46,20 @@ impl Start {
         match self.kind {
             StartKind::Chain => format!("CHAIN \"{}\"", self.file),
             StartKind::Run => format!("*RUN {}", self.file),
+            StartKind::TapeChain => "CHAIN \"\"".to_string(),
+            StartKind::TapeRun => "*RUN \"\"".to_string(),
         }
+    }
+
+    /// A line to type before [`command`](Self::command): a tape-backed title selects the
+    /// cassette filing system first.
+    pub fn preface(&self) -> Option<&'static str> {
+        self.is_tape().then_some("*TAPE")
+    }
+
+    /// Is the title played from a tape held on the card?
+    pub fn is_tape(&self) -> bool {
+        matches!(self.kind, StartKind::TapeChain | StartKind::TapeRun)
     }
 }
 
@@ -60,6 +78,51 @@ pub struct Conversion {
     pub start: Option<Start>,
     /// Anything that makes it unlikely to work from a disc, in words.
     pub problems: Vec<String>,
+}
+
+/// The name of the disc file that holds a tape-backed title's tape (a UEF file).
+pub const TAPE_FILE: &str = "TAPE";
+
+/// A title kept as its tape. Some tapes cannot be turned into disc files: Elite's loader
+/// reads 76 one-block files by name with the cassette OS itself, under interrupts, and
+/// never asks the filing system for them. The card keeps the tape (as a UEF file, the one
+/// file on the title's disc, with a `#tape` line in `SEQ`) and the emulator plays it into
+/// its cassette deck when the title is selected; the title then starts as it does from
+/// the tape (`*TAPE`, `CHAIN ""` or `*RUN ""`).
+pub fn tape_backed(files: &[TapeFileData], uef: Vec<u8>) -> Conversion {
+    let real = files
+        .iter()
+        .find(|f| !(f.data.is_empty() && f.load_address == 0xFFFF_FFFF));
+    let kind = match real {
+        Some(f) if is_basic(&f.data) => StartKind::TapeChain,
+        _ => StartKind::TapeRun,
+    };
+    Conversion {
+        files: vec![DiscFile {
+            name: TAPE_FILE.to_string(),
+            load_address: 0,
+            exec_address: 0,
+            data: uef,
+        }],
+        tape_names: vec![TAPE_FILE.to_string()],
+        spares: Vec::new(),
+        blocks: Vec::new(),
+        start: Some(Start {
+            kind,
+            file: String::new(),
+        }),
+        problems: Vec::new(),
+    }
+}
+
+/// Convert a tape: to disc files, or, if `backed`, to a tape-backed title.
+pub fn convert_tape(tape: &TapeImage, backed: bool) -> Conversion {
+    let files = tape.files();
+    if backed {
+        tape_backed(&files, tape.to_uef())
+    } else {
+        convert(&files)
+    }
 }
 
 /// The most files one title may have: a disc catalogue holds 31, and the menu
@@ -354,5 +417,39 @@ mod tests {
         assert!(!c.problems.is_empty());
         let c = convert(&[]);
         assert!(c.start.is_none());
+    }
+
+    #[test]
+    fn a_tape_backed_title_is_one_file_that_holds_the_tape_and_starts_from_the_deck() {
+        let basic = file(
+            "LOADER",
+            0x1900,
+            &[0x0D, 0x00, 0x0A, 0x04, 0xF1, 0x0D, 0xFF],
+            true,
+        );
+        let code = file("CODE", 0x2000, &[0xEA, 0x60], true);
+        let c = tape_backed(&[basic.clone(), code.clone()], vec![1, 2, 3]);
+        assert_eq!(c.files.len(), 1);
+        assert_eq!(
+            (c.files[0].name.as_str(), c.files[0].data.as_slice()),
+            ("TAPE", &[1u8, 2, 3][..])
+        );
+        let start = c.start.unwrap();
+        assert_eq!(start.kind, StartKind::TapeChain);
+        assert_eq!(
+            (start.preface(), start.command().as_str()),
+            (Some("*TAPE"), "CHAIN \"\"")
+        );
+        assert!(start.is_tape());
+        // A tape that starts with machine code is run.
+        let start = tape_backed(&[code], vec![]).start.unwrap();
+        assert_eq!(start.kind, StartKind::TapeRun);
+        assert_eq!(start.command(), "*RUN \"\"");
+        // The other kinds need no `*TAPE`.
+        let plain = Start {
+            kind: StartKind::Run,
+            file: "G".into(),
+        };
+        assert_eq!((plain.preface(), plain.is_tape()), (None, false));
     }
 }

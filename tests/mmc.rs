@@ -179,6 +179,7 @@ fn star_menu_starts_the_menu_from_the_card() {
         loader_calls: vec![],
         notes: String::new(),
         include: None,
+        tape_backed: false,
     };
     let conversion = Conversion {
         tape_names: vec![],
@@ -277,6 +278,7 @@ fn start_title_from_the_menu(conversion: &electron_rs::menu::convert::Conversion
         loader_calls: vec![],
         notes: String::new(),
         include: None,
+        tape_backed: false,
     };
     let placed = layout_card(&[(&title, conversion)]);
     let card = build_mmb(&placed, &[], "TESTSOFT").unwrap();
@@ -569,4 +571,66 @@ fn a_tape_option_set_by_osbyte_is_ignored_instead_of_refused_by_the_card() {
         "{:?}",
         rig.printed
     );
+}
+
+#[test]
+fn a_tape_backed_title_puts_its_tape_in_the_cassette_deck_and_takes_it_out_again() {
+    use electron_rs::machine::tape::TapeFileData;
+    use electron_rs::menu::build::title_disc;
+    use electron_rs::menu::convert::tape_backed;
+    // A UEF with a second of carrier tone is a tape the deck can hold.
+    let mut uef = b"UEF File!\0".to_vec();
+    uef.extend([10, 0]);
+    uef.extend(0x0110u16.to_le_bytes());
+    uef.extend(2u32.to_le_bytes());
+    uef.extend(1200u16.to_le_bytes());
+    let basic = TapeFileData {
+        name: "LOADER".into(),
+        load_address: 0x1900,
+        exec_address: 0x8023,
+        data: PROGRAM.to_vec(),
+        blocks: 1,
+        spare: [0; 4],
+        last_block: [0; 5],
+        complete: true,
+    };
+    let conversion = tape_backed(&[basic], uef);
+    let disc = title_disc(&conversion, '$').unwrap();
+    assert_eq!(
+        disc.read_file_in('$', "SEQ").as_deref(),
+        Some(&b"#tape\n"[..])
+    );
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "T", &disc, READ_WRITE).unwrap();
+    let Some(mut rig) = machine(SdCard::from_bytes(mmb.to_bytes().to_vec())) else {
+        return;
+    };
+    run(&mut rig, "*DIN 0 1", 300);
+    assert!(!rig.e.bus.tape.has_tape());
+    rig.e.bus.select_title(1, '$');
+    assert!(rig.e.bus.tape.has_tape(), "the tape is in the deck");
+    assert!(rig.e.bus.shim.is_none(), "a tape-backed title has no shim");
+    // The menu (disc 0) takes it out again.
+    rig.e.bus.select_title(0, '$');
+    assert!(!rig.e.bus.tape.has_tape());
+}
+
+#[test]
+fn a_tape_the_user_put_in_the_deck_is_left_alone_when_a_title_is_selected() {
+    use electron_rs::machine::tape::TapeImage;
+    use electron_rs::menu::build::title_disc;
+    let conversion = nameless_title(&[0xD7, b'"', b'"']);
+    let disc = title_disc(&conversion, '$').unwrap();
+    let mut mmb = Mmb::new();
+    mmb.set_disc(1, "T", &disc, READ_WRITE).unwrap();
+    let Some(mut rig) = machine(SdCard::from_bytes(mmb.to_bytes().to_vec())) else {
+        return;
+    };
+    let mut uef = b"UEF File!\0".to_vec();
+    uef.extend([10, 0]);
+    rig.e.bus.tape.insert(TapeImage::from_uef(&uef).unwrap());
+    run(&mut rig, "*DIN 0 1", 300);
+    rig.e.bus.select_title(1, '$');
+    rig.e.bus.select_title(0, '$');
+    assert!(rig.e.bus.tape.has_tape());
 }

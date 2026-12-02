@@ -33,7 +33,7 @@ pub fn conversions<'a>(
             .find(|e| e.path == title.source.entry)
             .ok_or(format!("{} is not in the archive", title.source.entry))?;
         let tape = TapeImage::from_uef(&entry.bytes)?;
-        out.push((title, convert::convert(&tape.files())));
+        out.push((title, convert::convert_tape(&tape, title.tape_backed)));
     }
     Ok(out)
 }

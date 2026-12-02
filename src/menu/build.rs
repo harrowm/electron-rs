@@ -26,6 +26,19 @@ pub fn add_seq(
     directory: char,
     conversion: &Conversion,
 ) -> Result<(), String> {
+    let text = seq_text(conversion);
+    if text.is_empty() {
+        return Ok(());
+    }
+    disc.add_file_in(directory, "SEQ", 0, 0, text.as_bytes())
+}
+
+/// The text of a title's `SEQ` file (empty if it has none). A tape-backed title's only says
+/// so; the emulator plays the `TAPE` file.
+pub fn seq_text(conversion: &Conversion) -> String {
+    if conversion.start.as_ref().is_some_and(|s| s.is_tape()) {
+        return "#tape\n".to_string();
+    }
     let pairs: Vec<(&str, &str, usize)> = conversion
         .files
         .iter()
@@ -33,10 +46,9 @@ pub fn add_seq(
         .map(|(f, t)| (f.name.as_str(), t.as_str(), f.data.len()))
         .collect();
     if pairs.is_empty() {
-        return Ok(());
+        return String::new();
     }
-    let text = TapeShim::seq_text_with_headers(pairs, &conversion.spares, &conversion.blocks);
-    disc.add_file_in(directory, "SEQ", 0, 0, text.as_bytes())
+    TapeShim::seq_text_with_headers(pairs, &conversion.spares, &conversion.blocks)
 }
 
 /// Make a disc with a title's files in directory `directory`.
@@ -103,7 +115,8 @@ pub struct MenuEntry {
     /// The disc it is on (a floppy's number, or a disc number on the card).
     pub disc: usize,
     pub directory: String,
-    /// `C` chain a BASIC program, `R` run machine code, `B` boot the disc (`*DBOOT`).
+    /// `C` chain a BASIC program, `R` run machine code, `B` boot the disc (`*DBOOT`), `T` or
+    /// `U` play the title's tape (`*TAPE`, then `CHAIN ""` or `*RUN ""`).
     pub kind: &'static str,
     pub file: String,
 }
@@ -127,6 +140,8 @@ impl From<&Placed<'_>> for MenuEntry {
             directory: p.directory.to_string(),
             kind: match start.map(|s| s.kind) {
                 Some(StartKind::Chain) => "C",
+                Some(StartKind::TapeChain) => "T",
+                Some(StartKind::TapeRun) => "U",
                 _ => "R",
             },
             file: start.map_or(String::new(), |s| s.file.clone()),
@@ -224,8 +239,8 @@ pub fn layout_card<'a>(items: &[(&'a Title, &'a Conversion)]) -> Vec<Placed<'a>>
     // Per disc: files used, sectors used, directory letters used.
     let mut discs: Vec<(usize, usize, usize)> = Vec::new();
     let need = |c: &Conversion| -> (usize, usize) {
-        let sectors: usize = c.files.iter().map(|f| sectors(f.data.len())).sum();
-        (c.files.len() + 1, sectors + 1)
+        let data: usize = c.files.iter().map(|f| sectors(f.data.len())).sum();
+        (c.files.len() + 1, data + sectors(seq_text(c).len()).max(1))
     };
     let mut order: Vec<usize> = (0..items.len()).collect();
     order.sort_by_key(|&i| std::cmp::Reverse(need(items[i].1).1));
@@ -519,6 +534,8 @@ pub fn card_menu_program(count: usize, name: &str) -> String {
     add("1870IF K$=\"B\" THEN OSCLI(\"DBOOT \"+STR$(DN%)):END");
     add("1880?&FC9E=ASC(DR$):?&FC9D=DN% DIV 256:?&FC9F=DN% MOD 256");
     add("1890OSCLI(\"DIR \"+DR$)");
+    add("1892IF K$=\"T\" THEN OSCLI(\"TAPE\"):CHAIN \"\"");
+    add("1893IF K$=\"U\" THEN OSCLI(\"TAPE\"):OSCLI(\"RUN \"\"\"\"\")");
     add("1895IF K$=\"C\" THEN CHAIN FL$ ELSE OSCLI(\"RUN \"+FL$)");
     add("1899ENDPROC");
     add("RUN");
@@ -589,6 +606,7 @@ mod tests {
             loader_calls: vec![],
             notes: String::new(),
             include: None,
+            tape_backed: false,
         }
     }
 
@@ -828,5 +846,62 @@ mod tests {
         assert!(cat.iter().all(|f| f.directory == 'Q'));
         let too_big = conversion(1, 300_000, StartKind::Run);
         assert!(title_disc(&too_big, 'A').is_err());
+    }
+
+    #[test]
+    fn a_tape_backed_title_has_a_seq_that_says_so_and_a_menu_entry_that_plays_the_tape() {
+        let mut c = conversion(1, 1000, StartKind::TapeChain);
+        c.files[0].name = "TAPE".into();
+        assert_eq!(seq_text(&c), "#tape\n");
+        let t = title("ELITE");
+        let p = Placed {
+            title: &t,
+            conversion: &c,
+            disc: 1,
+            directory: 'A',
+        };
+        assert_eq!(MenuEntry::from(&p).kind, "T");
+        c.start = Some(Start {
+            kind: StartKind::TapeRun,
+            file: String::new(),
+        });
+        let p = Placed {
+            title: &t,
+            conversion: &c,
+            disc: 1,
+            directory: 'A',
+        };
+        assert_eq!(MenuEntry::from(&p).kind, "U");
+        let menu = card_menu_program(1, "X");
+        assert!(
+            menu.contains("IF K$=\"T\" THEN OSCLI(\"TAPE\"):CHAIN \"\""),
+            "{menu}"
+        );
+        assert!(
+            menu.contains("IF K$=\"U\" THEN OSCLI(\"TAPE\"):OSCLI(\"RUN \"\"\"\"\")"),
+            "{menu}"
+        );
+    }
+
+    #[test]
+    fn the_card_layout_counts_the_sectors_a_long_seq_takes() {
+        // 24 files with long names: the SEQ file is several sectors, not one.
+        let mut c = conversion(24, 10, StartKind::Run);
+        c.tape_names = (0..24).map(|i| format!("A LONG TAPE NAME {i}")).collect();
+        let seq = seq_text(&c).len();
+        assert!(seq > 512, "{seq}");
+        // A plain title of 772 sectors leaves 26 of the 798: room for this one's 24 files and
+        // a one-sector SEQ, but not for its real SEQ.
+        let titles = [title("A"), title("B")];
+        let filler = conversion(1, 772 * 256, StartKind::Run);
+        let items = [(&titles[0], &filler), (&titles[1], &c)];
+        let placed = layout_card(&items);
+        assert_ne!(placed[0].disc, placed[1].disc);
+        for n in 1..=2 {
+            let mut disc = DiskImage::blank_80_track(1);
+            for p in placed.iter().filter(|p| p.disc == n) {
+                add_title(&mut disc, p.directory, p.conversion).unwrap();
+            }
+        }
     }
 }

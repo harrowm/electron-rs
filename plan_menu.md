@@ -77,7 +77,7 @@ Deterministic, sorted, pretty-printed (readable diffs). Per title: `id`, `title`
 `start` (`{"kind": "chain"|"run", "file": "..."}`, the equivalent of the Atom's `To Run`), `problems`
 (what stands in the way of a disc version, in words), `tape_result` and `disc_result`
 (`running` / `waiting` / `stopped` + the screen text / `blank`), and two **hand-written** fields that a
-refresh never overwrites: `notes` and `include` (force a title on or off the menu).
+refresh never overwrites: `notes`, `include` (force a title on or off the menu) and `tape_backed` (keep the title as its tape, see `plan_elite.md`).
 
 ### 2.2 How a title is started
 
@@ -438,3 +438,10 @@ disc catalogue: both bits 16 and 17 set means `&FFFF`) and the last block's numb
 90 titles (80 random and the header-buffer ones: Hobgoblin, Astroplumber, Ket Trilogy, both Last Ninjas...) with no change for the worse.
 Still not working: Pengwyn (both pictures are black and 97% of RAM is the same: the verifier's blank check, not the disc) and Condition Red
 (its tape fails the same: its loader prints a harmless "Syntax error" and goes on to "Press SPACE", which the error detector reads as a stop).
+
+**Tape-backed titles (Elite).** A title with `"tape_backed": true` is stored on the card as its own tape: one file `TAPE` (a UEF) and a
+`SEQ` that says `#tape`. `Bus::select_title` puts the tape in the cassette deck and installs no shim; the menu starts it with kind `T`
+or `U` (`*TAPE`, then `CHAIN ""` or `*RUN ""`). This is for a tape whose loader reads its blocks with the cassette OS itself, which no
+disc can answer (Elite's 76 `ELITEcode` blocks; see `plan_elite.md` for the trace). Elite from its tape: tape running, card running,
+96% like the tape. `verify` also runs the disc images given by an address now (Moxon's Elite: running); the card layout counts the
+real size of every title's `SEQ` (a long one is several sectors; it was counted as one, which a 114-sector title exposed as a full disc).

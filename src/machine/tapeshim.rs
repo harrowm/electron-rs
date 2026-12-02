@@ -621,7 +621,11 @@ mod tests {
         assert_eq!(s.last_block(), Some([0x03, 0x00, 0x40, 0x00, 0x81]));
         assert_eq!(s.last_addresses(), Some((0xFFFF_3000, 0xFFFF_3000)));
         s.attach_high(|_| Some((0x3000, 0x3000)));
-        assert_eq!(s.last_addresses(), Some((0x3000, 0x3000)), "no top bits: &0000");
+        assert_eq!(
+            s.last_addresses(),
+            Some((0x3000, 0x3000)),
+            "no top bits: &0000"
+        );
     }
 
     #[test]

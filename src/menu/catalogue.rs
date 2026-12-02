@@ -74,6 +74,11 @@ pub struct Title {
     /// leave it off even if it worked. Never replaced by a refresh.
     #[serde(default)]
     pub include: Option<bool>,
+    /// Hand-written: keep the title as its tape on the card, played into the emulator's
+    /// cassette deck, for a tape whose loader cannot be turned into disc files (Elite's
+    /// reads 76 blocks with the cassette OS itself). See [`super::convert::tape_backed`].
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub tape_backed: bool,
 }
 
 impl Title {
@@ -313,6 +318,7 @@ pub fn scan(
         let hash = fingerprint(&entry.bytes);
         let old = previous.and_then(|p| p.find(&id));
         let same_file = old.is_some_and(|o| o.source.hash == hash);
+        let tape_backed = old.is_some_and(|o| o.tape_backed);
         let (tape_files, start, problems) = match TapeImage::from_uef(&entry.bytes) {
             Ok(tape) => {
                 let files = tape.files();
@@ -325,7 +331,7 @@ pub fn scan(
                         length: f.data.len(),
                     })
                     .collect();
-                let c = convert::convert(&files);
+                let c = convert::convert_tape(&tape, tape_backed);
                 (infos, c.start, c.problems)
             }
             Err(e) => (Vec::new(), None, vec![format!("not a readable UEF: {e}")]),
@@ -357,6 +363,7 @@ pub fn scan(
                 .unwrap_or_default(),
             notes: old.map(|o| o.notes.clone()).unwrap_or_default(),
             include: old.and_then(|o| o.include),
+            tape_backed,
         });
     }
     titles.sort_by_key(|t| t.title.to_lowercase());
@@ -453,6 +460,33 @@ mod tests {
         assert_eq!(third.titles[0].notes, "fun");
         assert_eq!(third.titles[0].include, Some(true));
         assert!(third.titles[0].disc_result.is_none());
+    }
+
+    #[test]
+    fn a_refresh_keeps_a_title_tape_backed_and_starts_it_from_the_deck() {
+        let entries = [entry(
+            "Zap (1983)(Acornsoft)/Zap (1983)(Acornsoft).uef",
+            "ZAP",
+        )];
+        let mut first = scan("test", &entries, "Acornsoft", None);
+        assert!(!first.titles[0].tape_backed);
+        assert!(!first.titles[0].start.as_ref().unwrap().is_tape());
+        first.titles[0].tape_backed = true;
+        let second = scan("test", &entries, "Acornsoft", Some(&first));
+        assert!(second.titles[0].tape_backed);
+        assert!(second.titles[0].start.as_ref().unwrap().is_tape());
+        // The flag is only written when set.
+        assert!(
+            serde_json::to_string(&first.titles[0])
+                .unwrap()
+                .contains("tape_backed")
+        );
+        first.titles[0].tape_backed = false;
+        assert!(
+            !serde_json::to_string(&first.titles[0])
+                .unwrap()
+                .contains("tape_backed")
+        );
     }
 
     #[test]

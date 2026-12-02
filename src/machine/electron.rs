@@ -249,10 +249,8 @@ impl Electron {
         if let Some((_, rom, at)) = self.bus.shim.as_ref().and_then(|s| s.irq)
             && (self.bus.peek(pc) == 0x40 || self.bus.ticks > at + 100_000)
         {
-            if self.bus.peek(pc) == 0x40 {
-                if self.bus.ula.rom_page.number() != rom {
-                    self.bus.ula.rom_page.write(rom);
-                }
+            if self.bus.peek(pc) == 0x40 && self.bus.ula.rom_page.number() != rom {
+                self.bus.ula.rom_page.write(rom);
             }
             if let Some(shim) = self.bus.shim.as_mut() {
                 shim.irq = None;

@@ -37,6 +37,7 @@ fn title(name: &str) -> Title {
         loader_calls: vec![],
         notes: String::new(),
         include: None,
+        tape_backed: false,
     }
 }
 

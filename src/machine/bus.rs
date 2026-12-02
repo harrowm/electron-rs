@@ -35,6 +35,8 @@ pub struct ElectronBus {
     pub shim: Option<TapeShim>,
     /// The directory letter the menu last wrote to `&FC9E` (see [`SHIM_DIR_PORT`]).
     pub shim_dir: u8,
+    /// Did the card put the tape in the cassette deck (a tape-backed title)?
+    pub card_tape: bool,
     /// The high byte of the disc number last written to `&FC9D` (a card has up to 510).
     pub shim_disc_high: u8,
     /// The speaker, turned into audio samples (off until a sound card wants them).
@@ -68,6 +70,7 @@ impl ElectronBus {
             mmc: None,
             shim: None,
             shim_dir: b'$',
+            card_tape: false,
             shim_disc_high: 0,
             sampler: Sampler::new(super::electron::CLOCK_HZ, 44_100.0),
             ticks: 0,
@@ -163,8 +166,16 @@ impl ElectronBus {
     /// Make `disc` (a disc number on the card) the title whose tape-style requests
     /// the shim answers: its `SEQ` file lists the files in tape order. Disc 0 (the
     /// menu) or a disc with no `SEQ` switches the shim off.
+    ///
+    /// A title kept as its tape (`SEQ` says `#tape`; see `menu::convert::tape_backed`) has
+    /// its `TAPE` file (a UEF) put in the cassette deck instead, and no shim: it loads as
+    /// from the tape. A tape the card put in the deck is taken out when another title is
+    /// selected.
     pub fn select_title(&mut self, disc: u16, directory: char) {
         self.shim = None;
+        if std::mem::take(&mut self.card_tape) {
+            self.tape.eject();
+        }
         let Some(mmc) = self.mmc.as_mut() else {
             return;
         };
@@ -176,6 +187,15 @@ impl ElectronBus {
         if let Ok(image) = super::disk::DiskImage::from_bytes(bytes, 1)
             && let Some(seq) = image.read_file_in(directory, "SEQ")
         {
+            if seq.starts_with(b"#tape") {
+                if let Some(uef) = image.read_file_in(directory, "TAPE")
+                    && let Ok(tape) = super::tape::TapeImage::from_uef(&uef)
+                {
+                    self.tape.insert(tape);
+                    self.card_tape = true;
+                }
+                return;
+            }
             let mut shim = TapeShim::parse(&String::from_utf8_lossy(&seq));
             if !shim.is_empty() {
                 let mut vectors = [0u8; 14];
