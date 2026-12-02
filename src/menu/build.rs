@@ -230,6 +230,18 @@ pub fn menu_program(entries: &[MenuEntry], disc: usize, name: &str, medium: Medi
     lines.iter().map(|l| format!("{l}\r")).collect()
 }
 
+/// The sectors the floppy menu program (`!BOOT`, a DATA line per title) takes on every disc
+/// of a set made from `items`, with a little to spare: what `layout` must reserve.
+pub fn floppy_menu_sectors(items: &[(&Title, &Conversion)], series_name: &str) -> usize {
+    let probe = layout(items, 0);
+    let mut entries: Vec<MenuEntry> = probe.iter().map(MenuEntry::from).collect();
+    for e in &mut entries {
+        e.disc = 999; // as many digits as a disc number can have
+    }
+    let menu = menu_program(&entries, 999, series_name, Medium::Floppies);
+    sectors(menu.len()) + 2
+}
+
 /// Lay the titles out for a card (disc 0 is the menu): packed several to a disc, each in
 /// a directory of its own, the biggest first and each on the first disc with room for its
 /// files (and `SEQ`), sectors and a free directory letter. A card holds 510 discs, far

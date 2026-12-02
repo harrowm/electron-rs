@@ -34,6 +34,8 @@ options:
   --roms DIR         the ROM folder (default roms)
   --out DIR          where the discs go (default menu-out)
   --shots DIR        with verify: write a picture of how every run ended
+  --only TEXT        with build: just the titles whose names contain TEXT (repeat for several);
+                     a small floppy set is the way to try games on a disc
   --format mmb|ssd   with build: one MMB for an SD card (default), or floppy .ssd discs
 ";
 
@@ -54,6 +56,8 @@ pub struct Options {
     pub out: PathBuf,
     pub shots: Option<PathBuf>,
     pub format: Format,
+    /// With `build`: only the titles whose names contain one of these (any case).
+    pub only: Vec<String>,
 }
 
 /// What `build` writes.
@@ -92,6 +96,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
         out: PathBuf::from("menu-out"),
         shots: None,
         format: Format::Mmb,
+        only: Vec::new(),
     };
     while let Some(arg) = args.next() {
         let mut value = |name: &str| args.next().ok_or(format!("{name} needs a value"));
@@ -105,6 +110,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> 
             "--roms" => o.roms = value("--roms")?.into(),
             "--out" => o.out = value("--out")?.into(),
             "--shots" => o.shots = Some(value("--shots")?.into()),
+            "--only" => o.only.push(value("--only")?),
             "--format" => {
                 o.format = match value("--format")?.as_str() {
                     "mmb" => Format::Mmb,
@@ -235,6 +241,26 @@ fn do_verify(o: &Options, mut catalogue: Catalogue) -> Result<Catalogue, String>
 }
 
 fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
+    let chosen;
+    let catalogue = if o.only.is_empty() {
+        catalogue
+    } else {
+        let mut c = catalogue.clone();
+        let wanted = |name: &str| {
+            let name = name.to_ascii_lowercase();
+            o.only
+                .iter()
+                .any(|t| name.contains(&t.to_ascii_lowercase()))
+        };
+        for t in &mut c.titles {
+            t.include = Some(t.on_menu() && wanted(&t.title));
+        }
+        for d in &mut c.discs {
+            d.include = Some(d.on_menu() && wanted(&d.title));
+        }
+        chosen = c;
+        &chosen
+    };
     let entries = source::read_uefs(&o.archive_path()?)?;
     let conversions = super::archive::conversions(catalogue, &entries)?;
     let items: Vec<_> = conversions.iter().map(|(t, c)| (*t, c)).collect();
@@ -265,7 +291,8 @@ fn do_build(o: &Options, catalogue: &Catalogue) -> Result<(), String> {
             );
         }
         Format::Ssd => {
-            let placed: Vec<Placed> = build::layout(&items, 24);
+            let reserved = build::floppy_menu_sectors(&items, name);
+            let placed: Vec<Placed> = build::layout(&items, reserved);
             let discs = build::build_discs(&placed, name)?;
             for d in &discs {
                 let path = o.out.join(format!("{stem}{}.ssd", d.number));
