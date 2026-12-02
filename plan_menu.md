@@ -424,7 +424,17 @@ fails the same at the previous commit, so it is not from this change. Spaceman S
 
 **Full re-verify (overnight, 2026-12-02).** Every card result was cleared and run again. 12 titles went from working to not working;
 8 were caused by the `&F4` write at the `RTI` (added in c234554): Circus, Football Manager, Mexico 86 Qualifiers, Dracula Island v1.1,
-The Banished Prince, Uranians, Subway Vigilante and Ransack's fix is kept without it (paging is already skipped during an interrupt). The write is
+The Banished Prince, Uranians and Subway Vigilante (Ransack still runs without it: paging is already skipped during an interrupt). The write is
 removed. The other 5 fail the same at f505444, so their old results were stale: Pengwyn (blank), BBC Video Fruit Machine and Tennis
 (stop at a BASIC prompt), Condition Red (Syntax error while loading), Sphere of Destiny (garbage text at line 140). Overdrive and
 Terrormolinos went from blank to running. Disc images unchanged (Elite untried).
+
+**The tape OS header buffer, in full.** Three of the five stale failures were programs that read the buffer the tape OS keeps at `&3BE`
+to `&3CE`, which the shim filled only in part: Sphere of Destiny's `S.O.D.` decrypts itself with `&3C1 EOR &3C3` (the high bytes of
+`&FFFF3000`, which were 0); Tennis's `CODE` tests `&3CA` (the last block's flags, `&81`) and otherwise jumps to the OS reset (it looked like
+a BREAK); the Video Fruit Machine needed the same. The shim now writes the full 32-bit load and exec addresses (the top bits come from the
+disc catalogue: both bits 16 and 17 set means `&FFFF`) and the last block's number, length and flags (`#block` line in the `SEQ` file, from
+`TapeFileData::last_block`). Sphere of Destiny now waits like its tape, Tennis reaches its name prompt, the Fruit Machine runs. Re-verified
+90 titles (80 random and the header-buffer ones: Hobgoblin, Astroplumber, Ket Trilogy, both Last Ninjas...) with no change for the worse.
+Still not working: Pengwyn (both pictures are black and 97% of RAM is the same: the verifier's blank check, not the disc) and Condition Red
+(its tape fails the same: its loader prints a harmless "Syntax error" and goes on to "Press SPACE", which the error detector reads as a stop).

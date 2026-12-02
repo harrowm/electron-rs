@@ -183,6 +183,7 @@ fn star_menu_starts_the_menu_from_the_card() {
     let conversion = Conversion {
         tape_names: vec![],
         spares: vec![],
+        blocks: vec![],
         files: vec![DiscFile {
             name: "GAME".into(),
             load_address: 0x1900,
@@ -230,6 +231,7 @@ fn nameless_title(loader_line: &[u8]) -> electron_rs::menu::convert::Conversion 
     Conversion {
         tape_names: vec!["LOADER".into(), "\r".into()],
         spares: vec![],
+        blocks: vec![],
         files: vec![
             DiscFile {
                 name: "LOADER".into(),

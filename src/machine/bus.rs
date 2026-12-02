@@ -204,6 +204,12 @@ impl ElectronBus {
                         entry.exec_address as u16,
                     ))
                 });
+                shim.attach_high(|name| {
+                    let entry = catalogue
+                        .iter()
+                        .find(|f| f.directory == directory && f.name.eq_ignore_ascii_case(name))?;
+                    Some((entry.load_address, entry.exec_address))
+                });
                 self.shim = Some(shim);
             }
         }

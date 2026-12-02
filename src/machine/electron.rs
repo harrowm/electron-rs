@@ -439,8 +439,11 @@ impl Electron {
         // `JMP (&3C2)` starts the program it has just loaded (Hobgoblin).
         if let Some((load, exec)) = self.bus.shim.as_ref().and_then(|s| s.last_addresses()) {
             let ram = &mut self.bus.memory.ram;
-            ram[0x3BE..0x3C2].copy_from_slice(&[load as u8, (load >> 8) as u8, 0, 0]);
-            ram[0x3C2..0x3C6].copy_from_slice(&[exec as u8, (exec >> 8) as u8, 0, 0]);
+            ram[0x3BE..0x3C2].copy_from_slice(&load.to_le_bytes());
+            ram[0x3C2..0x3C6].copy_from_slice(&exec.to_le_bytes());
+            if let Some(block) = self.bus.shim.as_ref().and_then(|s| s.last_block()) {
+                ram[0x3C6..0x3CB].copy_from_slice(&block);
+            }
         }
         // The tape OS leaves the name of the file it read at `&3B2`, ended with a zero. A
         // program can jump through it (Astroplumber's `JMP (&3B7)` lands on the two

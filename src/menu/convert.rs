@@ -54,6 +54,9 @@ pub struct Conversion {
     /// The spare header bytes of each file's last tape block (see
     /// [`TapeFileData::spare`]), in the same order as `files`; empty when not known.
     pub spares: Vec<[u8; 4]>,
+    /// The last block's number, length and flags of each file's tape header (see
+    /// [`TapeFileData::last_block`]), in the same order as `files`; empty when not known.
+    pub blocks: Vec<[u8; 5]>,
     pub start: Option<Start>,
     /// Anything that makes it unlikely to work from a disc, in words.
     pub problems: Vec<String>,
@@ -116,6 +119,7 @@ fn join_pieces<'a>(files: impl Iterator<Item = &'a TapeFileData>) -> Vec<TapeFil
                 last.data.extend_from_slice(&f.data);
                 last.blocks += f.blocks;
                 last.spare = f.spare;
+                last.last_block = f.last_block;
                 last.complete = f.complete;
             }
             _ => out.push(f.clone()),
@@ -152,6 +156,7 @@ pub fn convert(files: &[TapeFileData]) -> Conversion {
             files: Vec::new(),
             tape_names: Vec::new(),
             spares: Vec::new(),
+            blocks: Vec::new(),
             start: None,
             problems: vec!["no standard files on the tape (a custom loader?)".into()],
         };
@@ -203,10 +208,12 @@ pub fn convert(files: &[TapeFileData]) -> Conversion {
         .map(|f| f.name.clone())
         .collect();
     let spares = real.iter().take(MAX_FILES).map(|f| f.spare).collect();
+    let blocks = real.iter().take(MAX_FILES).map(|f| f.last_block).collect();
     Conversion {
         files: out,
         tape_names,
         spares,
+        blocks,
         start: Some(start),
         problems,
     }
@@ -224,6 +231,7 @@ mod tests {
             data: data.to_vec(),
             blocks: 1,
             spare: [0; 4],
+            last_block: [0; 5],
             complete,
         }
     }
@@ -338,6 +346,7 @@ mod tests {
             data: vec![],
             blocks: 1,
             spare: [0; 4],
+            last_block: [0; 5],
             complete: true,
         };
         let c = convert(&[marker]);

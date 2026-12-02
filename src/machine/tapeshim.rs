@@ -32,8 +32,13 @@ struct Entry {
     /// Where the file loads and runs (from the disc's catalogue).
     load: u16,
     exec: u16,
+    /// The top 16 bits of the two addresses (`&FFFF` for a file saved with `&FFFFxxxx`).
+    load_high: u16,
+    exec_high: u16,
     /// The spare bytes of the tape header's last block (see [`TapeShim::last_spare`]).
     spare: [u8; 4],
+    /// The last tape block's number, length and flags (see [`TapeShim::last_block`]).
+    block: [u8; 5],
 }
 
 /// Bytes of the OS's extended vector table that are copied (see [`TapeShim::ext_vectors`]).
@@ -135,7 +140,10 @@ impl TapeShim {
                     data: Vec::new(),
                     load: 0,
                     exec: 0,
+                    load_high: 0,
+                    exec_high: 0,
                     spare: [0; 4],
+                    block: [0; 5],
                 })
             })
             .collect();
@@ -147,6 +155,19 @@ impl TapeShim {
                 && let Some(entry) = files.iter_mut().find(|e| e.disc == name)
             {
                 for (i, byte) in entry.spare.iter_mut().enumerate() {
+                    *byte = u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap_or(0);
+                }
+            }
+        }
+        // `#block<TAB>DISCNAME<TAB>10 hex digits`: the tape header's block number (2 bytes),
+        // length (2) and flags (1) of a file's last block.
+        for line in seq.lines().filter(|l| l.starts_with("#block\t")) {
+            let mut columns = line.trim_end_matches('\r').split('\t').skip(1);
+            if let (Some(name), Some(hex)) = (columns.next(), columns.next())
+                && hex.len() == 10
+                && let Some(entry) = files.iter_mut().find(|e| e.disc == name)
+            {
+                for (i, byte) in entry.block.iter_mut().enumerate() {
                     *byte = u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap_or(0);
                 }
             }
@@ -196,6 +217,16 @@ impl TapeShim {
         files: impl IntoIterator<Item = (&'a str, &'a str, usize)>,
         spares: &[[u8; 4]],
     ) -> String {
+        Self::seq_text_with_headers(files, spares, &[])
+    }
+
+    /// As [`seq_text_with_spares`](Self::seq_text_with_spares), with a `#block` line for
+    /// each file whose last tape block header is known (`blocks[i]` belongs to the i-th file).
+    pub fn seq_text_with_headers<'a>(
+        files: impl IntoIterator<Item = (&'a str, &'a str, usize)>,
+        spares: &[[u8; 4]],
+        blocks: &[[u8; 5]],
+    ) -> String {
         let files: Vec<_> = files.into_iter().collect();
         let mut text = Self::seq_text(files.iter().copied());
         for (disc, tape, _) in &files {
@@ -212,7 +243,23 @@ impl TapeShim {
                 ));
             }
         }
+        for ((disc, _, _), b) in files.iter().zip(blocks) {
+            if *b != [0; 5] {
+                text.push_str(&format!(
+                    "#block\t{disc}\t{:02X}{:02X}{:02X}{:02X}{:02X}\n",
+                    b[0], b[1], b[2], b[3], b[4]
+                ));
+            }
+        }
         text
+    }
+
+    /// The last tape block's number, length and flags of the file the last request was
+    /// about, if known. The tape OS keeps them at `&3C6` to `&3CA` (call before
+    /// [`take_file_len`](Self::take_file_len)).
+    pub fn last_block(&self) -> Option<[u8; 5]> {
+        let e = self.files.get(self.last_file?)?;
+        (e.block != [0; 5]).then_some(e.block)
     }
 
     /// The spare header bytes of the file the last request was about, if it had any.
@@ -231,9 +278,23 @@ impl TapeShim {
 
     /// The load and execution addresses (low 16 bits) of the file the last request was
     /// about, as the tape OS keeps them in its header buffer, if the shim knows them.
-    pub fn last_addresses(&self) -> Option<(u16, u16)> {
+    pub fn last_addresses(&self) -> Option<(u32, u32)> {
         let e = self.files.get(self.last_file?)?;
-        (!e.data.is_empty()).then_some((e.load, e.exec))
+        (!e.data.is_empty()).then_some((
+            (e.load_high as u32) << 16 | e.load as u32,
+            (e.exec_high as u32) << 16 | e.exec as u32,
+        ))
+    }
+
+    /// Give the shim the top 16 bits of each file's load and execution addresses, from
+    /// `read` (by disc name). A disc keeps 18 bits; both top bits set mean `&FFFF`.
+    pub fn attach_high(&mut self, read: impl Fn(&str) -> Option<(u32, u32)>) {
+        let high = |a: u32| if (a >> 16) & 3 == 3 { 0xFFFF } else { 0 };
+        for e in &mut self.files {
+            if let Some((load, exec)) = read(&e.disc) {
+                (e.load_high, e.exec_high) = (high(load), high(exec));
+            }
+        }
     }
 
     /// Give the shim each file's contents, load address and execution address, from
@@ -543,6 +604,24 @@ mod tests {
         assert_eq!(s.file_name("JUG"), Some("JUG2".into()));
         assert_eq!(s.file_name("JUG"), None, "rewound to the first");
         assert_eq!(s.cursor(), Some(2));
+    }
+
+    #[test]
+    fn the_last_block_header_and_the_high_address_bytes_are_given_back() {
+        let text = TapeShim::seq_text_with_headers(
+            [("CODE", "CODE", 100)],
+            &[],
+            &[[0x03, 0x00, 0x40, 0x00, 0x81]],
+        );
+        assert!(text.contains("#block\tCODE\t0300400081\n"));
+        let mut s = TapeShim::parse(&text);
+        s.attach_data(|_| Some((vec![1], 0x3000, 0x3000)));
+        s.attach_high(|_| Some((0x3F000 | 0x3000, 0x3F000 | 0x3000)));
+        s.file_name("CODE");
+        assert_eq!(s.last_block(), Some([0x03, 0x00, 0x40, 0x00, 0x81]));
+        assert_eq!(s.last_addresses(), Some((0xFFFF_3000, 0xFFFF_3000)));
+        s.attach_high(|_| Some((0x3000, 0x3000)));
+        assert_eq!(s.last_addresses(), Some((0x3000, 0x3000)), "no top bits: &0000");
     }
 
     #[test]

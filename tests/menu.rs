@@ -44,6 +44,7 @@ fn conversion(program: &[u8], padding: usize) -> Conversion {
     Conversion {
         tape_names: vec![],
         spares: vec![],
+        blocks: vec![],
         files: vec![
             DiscFile {
                 name: "MAIN".into(),

@@ -4815,10 +4815,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "BASIC\n>\nAcorn Electron\nElectron MMFS SWRAM EPP\nBASIC\n>_"
+        "result": "running"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 95,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -21240,9 +21239,9 @@
         "detail": "Acorn Electron ?\nBASIC\n>CHAIN \"\"\nSearching\nLocked\n>_"
       },
       "disc_result": {
-        "result": "waiting"
+        "result": "running"
       },
-      "disc_similarity": 25,
+      "disc_similarity": 1,
       "loader_calls": [],
       "notes": "",
       "include": null
@@ -29671,10 +29670,9 @@
         "result": "running"
       },
       "disc_result": {
-        "result": "stopped",
-        "detail": "CHAIN \"LOADER\"\nSphere of Destiny!\nSTR$rUNTILUNTILVrTRACEUNTILV~]OSCLI_ at line 140\n>"
+        "result": "waiting"
       },
-      "disc_similarity": 0,
+      "disc_similarity": 91,
       "loader_calls": [],
       "notes": "",
       "include": null
