@@ -113,6 +113,12 @@ cargo run --release --bin electron-menu -- all --company Acornsoft
 cargo run --release -- --card menu-out/acornsoft.mmb --run '*MENU\n'
 ```
 
+Other commands: `verify` (play every tape and start every converted title from the card; `scripts/overnight_verify.sh`
+re-runs them all, about two hours), `why TITLE` (what one title asked for and where it ended), `list`, and
+`build --format ssd --only TEXT` (a small set of floppy discs of the titles whose names contain TEXT; the whole
+collection only fits on a card). A tape whose loader reads its blocks with the cassette OS itself (Elite's) is kept on the
+card as its own tape and played into the emulated cassette deck (`tape_backed` in the catalogue; see `plan_elite.md`).
+
 See `plan_menu.md` for how it works, what it found, and what it cannot do.
 
 ## Limitations
